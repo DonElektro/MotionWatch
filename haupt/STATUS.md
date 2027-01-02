@@ -1,9 +1,9 @@
-Zeit: 02.01. 15:15
-Teil: Drei kleine Fehler in den Hilfen
+Zeit: 02.01. 15:28
+Teil: Regel: höchstens zwei Bau-Chats
 Ampel: 🟢
 Prozent: 100
-Macht gerade: die drei Fehler sind behoben, wartet auf die Schlussprüfung von 5.50.0
-Fertig: 02.01. 15:14
+Macht gerade: Regel eingetragen, überwacht die Bau-Chats
+Fertig: 02.01. 15:28
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -11,9 +11,11 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: Sim 3.160.0, sobald Gras und Häuser fertig sind
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-169
+Reihenfolge: gilt ab 04.01., legt der Haupt-Chat am 03.01. abends fest
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-170
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
+Teile: Höchstens zwei Bau-Chats | 100 | 02.01. 15:28
 Teile: Drei kleine Fehler in den Hilfen | 100 | 02.01. 15:14
 Teile: MoveEye 5.50.0 mit Kanex | 100 | 02.01. 15:10
 Teile: Zwei Skript-Fehler (haupt-165) | 100 | 01.01. 06:05

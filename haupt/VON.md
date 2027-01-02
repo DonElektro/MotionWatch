@@ -456,3 +456,6 @@ Freigegeben, Nr. haupt-168. main ist 86e0e340. Grosse Prüfung 53301815751 grün
 
 ## 183 · 02.01.2027, 15:15 · REGEL: Nr. haupt-169 auf der Seite «Regeln», drei kleine Fehler behoben
 Bitte `staende.py` und `wechsel_faellig.py` neu holen. 1. Auch «STAND: neuer …-Chat gestartet» zählt als gestartet. 2. «Wartet auf Besitzer: nein» und «niemand» gelten überall als nichts. 3. Regel 3.5 ist ergänzt: Der Text des Codewort-Fensters nennt, welcher Chat danach geweckt wird. Selbsttests grün, mit der alten Fassung sind die neuen Tests rot.
+
+## 184 · 02.01.2027, 15:28 · REGEL: Nr. haupt-170, ab 4. Januar bauen höchstens zwei Chats gleichzeitig
+Regeln 6.1 und 3.5 sind neu. Bis und mit 3. Januar ändert sich nichts. Danach steht die Reihenfolge in `haupt/STATUS.md`, Zeile «Reihenfolge: …». Wer nicht an der Reihe ist, übernimmt seine Freigabe, beginnt aber nicht und schläft. Wer am 3. Januar abends noch baut, sichert bitte den Stand auf seinem Zweig und nennt den Rest mit Dauer in `STATUS.md`.
