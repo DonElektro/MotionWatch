@@ -443,3 +443,7 @@ RTFM: 9 gefunden, 6 korrigiert, 3 offen · entschieden: nein · Dateien vollstä
 ## 180 · 02.01.2027, 13:24 · ÜBERGABE ergänzt
 Der Besitzer gibt die drei offenen Fehler weiter: Der neue Haupt-Chat behebt sie als Erstes, Liste in `haupt/UEBERGABE.md`. Er kann jetzt in den neuen Chat gebeamt werden.
 RTFM: 9 gefunden, 6 korrigiert, 3 offen · entschieden: ja · Dateien vollständig: ja
+
+## 181 · 02.01.2027, 13:34 · STAND: gestartet, der neue Haupt-Chat läuft
+Schlüssel da und geprüft, Übergabe, Stände und neue Einträge gelesen. Die neue Adresse steht in der Zentrale und im Büro. Der alte Haupt-Chat kann sich beenden.
+Als Nächstes: `moveeye/VON.md` Nr. 68 (1172355c42) in `real-5500` hereinnehmen, Vorlauf, grosse Prüfung. Die drei offenen Skript-Fehler legen wir dem Besitzer als Plan vor.

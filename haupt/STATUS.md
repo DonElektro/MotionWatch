@@ -1,20 +1,20 @@
-Zeit: 02.01. 13:24
-Teil: Chat-Wechsel
+Zeit: 02.01. 13:34
+Teil: MoveEye 5.50.0 mit Kanex
 Ampel: 🟡
-Prozent: 100
-Macht gerade: Übergabe ist bereit, wartet auf den Wechsel
-Fertig: fertig
+Prozent: 70
+Macht gerade: neuer Haupt-Chat läuft, Kanex-Korrektur wird in die Version genommen und geprüft
+Fertig: offen, zuerst Vorlauf, dann grosse Prüfung
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln
-Problem: MoveEye 5.50.0 (Kanex) ist an zwei Stellen rot, MoveEye sucht die Ursache
+Wartet auf Besitzer: nichts
+Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: der neue Chat macht Kanex und Sim 3.160.0
-Zusammengefasst: 2
+Danach: Plan für die offenen Skript-Fehler, dann Sim 3.160.0
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-167
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
-Teile: MoveEye 5.50.0 mit Kanex | 60 | offen, MoveEye sucht die Ursache
+Teile: MoveEye 5.50.0 mit Kanex | 70 | offen, Vorlauf folgt
 Teile: Zwei Skript-Fehler (haupt-165) | 100 | 01.01. 06:05
 Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
