@@ -9,7 +9,7 @@ extends "res://scripts/haeuser_netz.gd"
 const LACK := 8                                # Art 8 (Blech) mit UV 0: glatter, leicht glänzender Lack ohne Falze
 const HOLZ := 6
 const LIGUSTER := "res://texturen/baum_liguster.webp"
-enum { F_HAUS, F_GLAS, F_LAUB, F_LICHT, F_WASSER }
+enum { F_HAUS, F_GLAS, F_LAUB, F_LICHT, F_WASSER, F_BLATT }
 
 var _lv := PackedVector3Array()                # Licht
 var _ln := PackedVector3Array()
@@ -23,7 +23,7 @@ var _bn := PackedVector3Array()
 var _bu := PackedVector2Array()
 var _b0 := PackedFloat32Array()
 var _b1 := PackedFloat32Array()
-var blattbild := false                         # leichte Hecke: das Feste bekommt das Blattbild aus dem Code (blatt_stoff)
+var blattbild := false                         # Hecke: das Feste bekommt das Blattbild aus dem Code (blatt_stoff) statt der Haus-Oberfläche
 static var _blatt: StandardMaterial3D
 static var _wasser: ShaderMaterial
 static var _lampe: StandardMaterial3D
@@ -421,8 +421,8 @@ static func laub_stoff(farbe: Color, rauschen: Texture2D) -> ShaderMaterial:
 
 
 static func blatt_stoff() -> StandardMaterial3D:
-	"""dichtes Laub als kleines Bild aus dem Code (keine Datei, 0.6 m breit, schliesst ringsum an) für die Hecke der leichten Fassung:
-	das Blattmuster der leichten Häuser gäbe in der Nähe grobe Klötzchen. Die Farbe kommt aus den Ecken"""
+	"""dichtes Laub als kleines Bild aus dem Code (keine Datei, 0.6 m breit, schliesst ringsum an) für den Körper der Hecken: in der
+	leichten Fassung allein, sonst hinter den Zweigen. Viel schneller als die Haus-Oberfläche, deren leichtes Muster grobe Klötzchen gäbe. Die Farbe kommt aus den Ecken"""
 	if _blatt == null:
 		var n := 128
 		var b := Image.create(n, n, false, Image.FORMAT_RGB8)
@@ -489,7 +489,7 @@ func zahl_dreiecke() -> int:
 
 
 func daten() -> Array:
-	"""[haus, glas, laub, licht, wasser] als Flächen (oder null)"""
+	"""[haus, glas, laub, licht, wasser, blatt] als Flächen (oder null)"""
 	var u := _u.duplicate()
 	var w := _w.duplicate()
 	for i in range(w.size()):                                   # wie bau_netz.gd: Bretter und Fliesen ohne verrauschte Zahl, Lack ohne Falze
@@ -508,9 +508,9 @@ func daten() -> Array:
 				c[i] = Color(pow(c[i].r, 0.4545), pow(c[i].g, 0.4545), pow(c[i].b, 0.4545))
 	var leer := PackedVector2Array()
 	if blattbild:
-		return [null, null, _flaeche(_v, _n, _c, _u, leer), null, null]
+		return [null, null, _blaetter(), null, null, _flaeche(_v, _n, _c, _u, leer)]
 	return [_flaeche(_v, _n, c, u, w), _flaeche(_gv, _gn, PackedColorArray(), leer, leer), _blaetter(),
-			_flaeche(_lv, _ln, PackedColorArray(), leer, leer), _flaeche(_wv, _wn, _wc, _wu, _ws)]
+			_flaeche(_lv, _ln, PackedColorArray(), leer, leer), _flaeche(_wv, _wn, _wc, _wu, _ws), null]
 
 
 static func _flaeche(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, u: PackedVector2Array, w: PackedVector2Array) -> Variant:
@@ -552,17 +552,14 @@ func _blaetter() -> Variant:
 static func aus_daten(d: Array, laub: Material = null, licht: Material = null) -> ArrayMesh:
 	"""ein Netz aus daten(); ohne laub-Material bleiben die Zweige weg (Pi-Paket ohne texturen/)"""
 	var am := ArrayMesh.new()
-	for i in range(5):
-		if d[i] == null:
-			continue
-		var zweige: bool = i == F_LAUB and d[i][Mesh.ARRAY_CUSTOM0] != null
-		if zweige and laub == null:
+	for i in range(6):
+		if d[i] == null or (i == F_LAUB and laub == null):
 			continue
 		var art := 0
-		if zweige:
+		if i == F_LAUB:
 			art = (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d[i], [], {}, art)
-		var mt: Material = [stoff(), glas(), laub if zweige else blatt_stoff(), licht if licht != null else lampen_stoff(), wasser_stoff()][i]
+		var mt: Material = [stoff(), glas(), laub, licht if licht != null else lampen_stoff(), wasser_stoff(), blatt_stoff()][i]
 		am.surface_set_material(am.get_surface_count() - 1, mt)
 	return am
 

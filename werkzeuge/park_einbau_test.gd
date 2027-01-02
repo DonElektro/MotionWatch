@@ -190,7 +190,7 @@ func _ist_alt(e: Dictionary) -> bool:
 func _schalter(w: String, v) -> void:
 	var altes := func() -> bool:
 		v.stand()
-		var g: bool = v.formen.values().all(func(f: Dictionary) -> bool: return f["mm"].all(func(p: Array) -> bool: return p.all(func(x: Variant) -> bool: return x == null or not x.visible)))
+		var g: bool = v.formen.values().all(func(f: Dictionary) -> bool: return (f["schatten"] == null or not f["schatten"].visible) and f["mm"].all(func(p: Array) -> bool: return p.all(func(x: Variant) -> bool: return x == null or not x.visible)))
 		return g and v.teile.all(_ist_alt)
 	var neues := func() -> bool:
 		v.stand()

@@ -56,7 +56,7 @@ static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void
 	for j in range(profil.size()):                                # an den Enden wie im Inneren: keine Naht
 		nn[0][j] = Vector3(0, nn[0][j].y, nn[0][j].z).normalized()
 		nn[ni][j] = nn[0][j]
-	var dunkel := col.darkened(0.25)
+	var dunkel := Color(col.r * 1.06, col.g * 0.98, col.b * 0.9)
 	var hell := dunkel.lightened(0.05) if fein else col.lightened(0.05)
 	var grund := dunkel if fein else col.darkened(0.12)
 	var farbe := func(_i: int, j: int) -> Color:
@@ -65,10 +65,10 @@ static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void
 	n.gitter(Netz.LAUB, p, nn, farbe)
 	for s: int in [0, ni]:
 		n.faecher(Netz.LAUB, p[s], Vector3.LEFT if s == 0 else Vector3.RIGHT, grund)
+	n.blattbild = true
 	if not fein:
-		n.blattbild = true
 		return
-	var schritt: float = [0.0, 0.24, 0.185][n.stufe]
+	var schritt: float = [0.0, 0.265, 0.205][n.stufe]
 	var gross: float = [0.0, 0.54, 0.46][n.stufe]
 	var nx := maxi(1, int(l / schritt))
 	var ny := maxi(1, int(h / schritt))

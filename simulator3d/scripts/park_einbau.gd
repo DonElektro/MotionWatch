@@ -23,6 +23,7 @@ const SPIEL := ["swing", "slide", "sandpit", "climbing", "seesaw"]
 const WEGE := ["hedge", "fountain", "trough", "bench", "lamp"]
 const WEIT := [INF, 35.0, 12.0]                # m: bis hier gilt die Stufe
 const LUFT := 2.0                              # m: so viel später wieder zurück (kein Hin und Her)
+const SCHATTEN := 150.0                        # m: weiter weg wirft nichts mehr Schatten (wie many() in bib_objekte.gd)
 const TAKT := 0.25
 const HECKE_LANG := 6.0                        # m: längere Hecken aus mehreren Stücken
 
@@ -154,7 +155,7 @@ func _dazu(bib, kind: String, q: Dictionary, xf: Transform3D, anker: Node3D, alt
 			stueck.append([kind, form, xf * Transform3D(Basis.from_scale(Vector3(l / n / fl, h / fh, 1.0)), Vector3(l * ((i + 0.5) / n - 0.5), 0, 0))])
 	var e := {}
 	for i in range(stueck.size()):
-		e = {"kind": kind, "q": _nur(kind, stueck[i][1], bib, stueck[i][2]), "lokal": stueck[i][2], "anker": anker, "haengt": anker != null, "lage": stueck[i][2], "stufe": -2,
+		e = {"kind": kind, "q": _nur(kind, stueck[i][1], bib, stueck[i][2]), "lokal": stueck[i][2], "anker": anker, "haengt": anker != null, "lage": stueck[i][2], "stufe": -2, "fern": INF,
 				"weit": _weit(bib, kind, q), "alte": alte if i == 0 else [], "bib": bib if anker == null and alte.is_empty() else null, "alt_q": q, "glut": null}
 		if anker != null:
 			e["lage"] = _von(anker) * (stueck[i][2] as Transform3D)
@@ -272,7 +273,7 @@ func _form(e: Dictionary, bib) -> String:
 	var k: String = str(e["kind"]) + str(e["q"]) + ("" if bib != null else "_s")
 	if formen.has(k):
 		return k
-	var f := {"netze": netze_fuer(m, e["kind"], e["q"], 1 if leicht(m) else 3), "mm": [], "kind": e["kind"]}
+	var f := {"netze": netze_fuer(m, e["kind"], e["q"], 1 if leicht(m) else 3), "mm": [], "kind": e["kind"], "schatten": null}
 	var klein: bool = float(e["weit"]) < 100.0
 	for s in range((f["netze"] as Array).size()):
 		var paar := []
@@ -291,14 +292,27 @@ func _form(e: Dictionary, bib) -> String:
 			mi.multimesh = mm
 			mi.layers = 1
 			mi.visible = false
-			# Schatten wie bei den alten Teilen, dazu die nahen kleinen Dinge; Segel sind hauchdünn und würden sich selbst streifen
-			var wirft: bool = i == 0 and e["kind"] != "sailboat" and not (bib != null and bib.is_lite()) and (not klein or s > 0)
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if wirft else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if i == 1:
 				mi.material_override = bib._gmat(bib.cc("ffe2a8" if str(e["q"]["style"]) == "lantern" or not str(e["q"]["style"]) in ["path", "street"] else "fff0c8"))
 			add_child(mi, true)
 			paar.append(mi)
 		f["mm"].append(paar)
+	# Schatten wirft immer die leichte Fassung (wie bau_einbau.gd); wer: wie bei den alten Teilen, dazu die nahen kleinen Dinge. Segel sind
+	# hauchdünn und würden sich selbst streifen
+	if e["kind"] != "sailboat" and not (bib != null and bib.is_lite()) and not (klein and leicht(m)):
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = f["netze"][0][0]
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "%s_schatten" % e["kind"]
+		mi.multimesh = mm
+		mi.layers = 1
+		mi.visible = false
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		add_child(mi, true)
+		f["schatten"] = mi
+	f["klein"] = klein
 	formen[k] = f
 	return k
 
@@ -430,6 +444,8 @@ func stand() -> void:
 		var d := INF
 		for p: Vector3 in a:
 			d = minf(d, p.distance_to((e["lage"] as Transform3D).origin))
+		neu = neu or (d < SCHATTEN) != (float(e["fern"]) < SCHATTEN)
+		e["fern"] = d
 		var s := 0
 		if d > float(e["weit"]) + 8.0 or alt:
 			s = -1
@@ -454,21 +470,31 @@ func _verteilen() -> void:
 			if not l.has(k):
 				l[k] = []
 			l[k].append(e["lage"])
+			if float(e["fern"]) < SCHATTEN and (int(e["stufe"]) > 0 or not formen[e["form"]]["klein"]):
+				var k2 := [e["form"], "schatten"]
+				if not l.has(k2):
+					l[k2] = []
+				l[k2].append(e["lage"])
 	for name: String in formen:
 		var mm: Array = formen[name]["mm"]
 		for s in range(mm.size()):
 			var lagen: Array = l.get([name, s], [])
 			for mi: MultiMeshInstance3D in mm[s]:
-				if mi == null:
-					continue
-				mi.visible = not lagen.is_empty()
-				if mi.multimesh.instance_count != lagen.size():
-					mi.multimesh.instance_count = lagen.size()
-				for i in range(lagen.size()):
-					mi.multimesh.set_instance_transform(i, lagen[i])
-					if mi.multimesh.use_custom_data:
-						mi.multimesh.set_instance_custom_data(i, Color(0, 0, 0, 0))
-						mi.multimesh.set_instance_color(i, Color.WHITE)
+				if mi != null:
+					_fuellen(mi, lagen)
+		if formen[name]["schatten"] != null:
+			_fuellen(formen[name]["schatten"], l.get([name, "schatten"], []))
+
+
+static func _fuellen(mi: MultiMeshInstance3D, lagen: Array) -> void:
+	mi.visible = not lagen.is_empty()
+	if mi.multimesh.instance_count != lagen.size():
+		mi.multimesh.instance_count = lagen.size()
+	for i in range(lagen.size()):
+		mi.multimesh.set_instance_transform(i, lagen[i])
+		if mi.multimesh.use_custom_data:
+			mi.multimesh.set_instance_custom_data(i, Color(0, 0, 0, 0))
+			mi.multimesh.set_instance_color(i, Color.WHITE)
 
 
 static func _schnee_da(main, war := false) -> bool:
