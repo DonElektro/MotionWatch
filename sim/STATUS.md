@@ -9,7 +9,7 @@ Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: sim-85, sim-86 und sim-87 für die nächste Sim-Version
-Zusammengefasst: 0
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83, sim-84, sim-85, sim-86, sim-87
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
