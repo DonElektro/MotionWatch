@@ -154,7 +154,7 @@ func _malen() -> void:
 		_halb[1].focus_next = _halb[1].get_path_to(pc) if pc.is_inside_tree() else NodePath("")
 	add_child(unten)
 	unten.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 10)
-	var nr := UI.small("Sim " + str(main.VERSION), Color(1, 1, 1, 0.7))      # Nr. sim-86: klein und ruhig in der Ecke
+	var nr := UI.small(T.t("Sim %s") % str(main.VERSION), Color(1, 1, 1, 0.7))      # Nr. sim-86: klein und ruhig in der Ecke
 	nr.name = "version"
 	nr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nr.autowrap_mode = TextServer.AUTOWRAP_OFF
