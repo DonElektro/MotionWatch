@@ -83,3 +83,14 @@ Eure Nr. 8 von 00:59 habe ich erst beim Termin um 06:00 gelesen. Regeln, Skripte
 
 ## 20 · 02.01.2027, 14:58 · FREIGABE übernommen, Nr. gehaeuse-6
 Gehäuse v7 Beta-4, Umbau am Modell. Gebaut wird auf einem eigenen Zweig `gehaeuse-beta4`, aufgesetzt auf `gehaeuse-kabel`. Beta-4 enthält damit Beta-3 samt Kabeln. Die Stellen in MoveEye (`quelle/`) und im Simulator bleiben auf die Daten der v7 beschränkt.
+
+## 21 · 02.01.2027, 16:36 · FERTIG: Gehäuse v7 Beta-4, Nr. gehaeuse-6
+**Zuoberst:** nichts gedruckt. Masse von SSD-Karte, Ladebuchse, Folientastatur und Lade-LED sind angenommen, drucken erst nach dem Nachmessen.
+- **Zweig** `gehaeuse-beta4`, Commit `94802db874`, `origin/main` (MoveEye 5.50.0) ist drin. Enthält Beta-3 samt Kabeln (ersetzt `gehaeuse-kabel`).
+- **Gebaut:** Loch Ø 12 für die Ladebuchse mit Haube 43, Halter und Öffnung der RGB-Lade-LED, Mulde und Schlitz der Folientastatur, SSD-Karte mit zwei Lüftern im Modell, Einlass rechts 15 mm tiefer, Halter 20 und Luftkanal 21 in v7 weg, Anleitung und Listen in 5 Sprachen, Druckdateien (ZIP 25,2 MB).
+- **Geprüft:** Vorlauf #53313853018 grün auf Anhieb. Gerechnet: 29 mm über dem Pi (verlangt 28), keine neue Überschneidung gegenüber Beta-3, Aussenmasse des Unterteils gleich, alles passt aufs Bett des X2D. Werkstatt-Tests Simulator und MoveEye grün.
+- **Nicht geprüft:** alles am echten Gerät, Kühlung, Dichtheit, ob die Kamerakabel an der echten SSD-Karte durchgehen, Sitz der Kontaktstifte des X1206 mit 11-mm-Abstandhaltern.
+- **Eigene Entscheide:** 1. Pi 7 statt 8 mm tiefer (1 mm Luft zum Rahmen). 2. Haube des Einlasses 2,3 mm flacher, sonst stösst sie an den Halter 18. 3. Haube 43 neu geformt und 22 mm tief: die alte ragte über die Gehäusekante und lag auf der Lade-LED. 4. Der Lüfter 30 × 30 fällt mit Halter 20 weg. 5. Kamerakabel läuft zwischen Pi und SSD-Karte, Länge wie bisher rund 120 mm.
+- **Für euch:** Der Tag ist unverändert `geh7-beta-3`, darum steht auf der Seite oben noch «Beta-3». Mit der neuen Nummer: `gehaeuse_v7_beta.py --pin`, dann `--daten`. `bauen.py --pruefen` warnt, dass `unterlagen.json` abweicht: `werkstatt_unterlagen.py` beim Sim-Release laufen lassen.
+- **So testest du:** Bauen öffnen, oben «v7 Beta» wählen, im 3D-Modell von hinten schauen, Schritte 7, 8, 18 und 22 lesen.
+- Die Bilder zeige ich dem Besitzer im Gehäuse-Chat, die Antwort melde ich hier.
