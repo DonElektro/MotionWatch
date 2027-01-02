@@ -95,6 +95,8 @@ const Veg = preload("res://scripts/vegetation.gd")
 const Wege = preload("res://scripts/wege.gd")        # «Wege und Strassen»: Asphalt, Feldwege (Normal / Hoch)
 const Schoen = preload("res://scripts/camping_schoen.gd")   # Grafik «Campingplatz» (22.12.2026): neue Formen an denselben Orten
 const Haeuser = preload("res://scripts/haeuser_einbau.gd")   # schöne Gebäude (Nr. haeuser-1)
+const AutoEinbau = preload("res://scripts/auto_einbau.gd")   # schöne Fahrzeuge (haeuser-3)
+const BauEinbau = preload("res://scripts/bau_einbau.gd")   # schöne Baustelle (haeuser-3)
 var clip := 0.0
 var excl: Array = []
 var no_road := false
@@ -647,6 +649,8 @@ func static_car(p: Vector3, rot_y: float, col: Color) -> void:
 	m.set_obstacle_height(1.5)
 	if m.simreal != null:
 		m.simreal.note_car(c)                      # 3D-4.4: number plates that reflect; a cat may sit on the roof
+	if AutoEinbau.an(m):
+		AutoEinbau.parkiert(self, c, col)
 
 
 func mushroom(p: Vector3, s := 1.0) -> void:
@@ -1256,6 +1260,7 @@ const PROP_KINDS := ["bush", "bush", "hedge", "woodpile", "crates", "barrels", "
 func prop(kind: String, p: Vector3, rot_y: float) -> void:
 	"""one hiding place at p (on the ground), turned by rot_y"""
 	p.y = m.ground_y(p.x, p.z)
+	var n0 := root.get_child_count()
 	match kind:
 		"bush":                                                   # a big round bush (1.2 - 1.8 m)
 			var s := rng.randf_range(0.8, 1.25)
@@ -1382,6 +1387,8 @@ func prop(kind: String, p: Vector3, rot_y: float) -> void:
 			bench(p, rot_y)
 		_:
 			prop("bush", p, rot_y)
+	if BauEinbau.an(m):
+		BauEinbau.versteck(self, kind, p, rot_y, root.get_children().slice(n0))
 
 
 func hide_props(n: int, dmin: float, dmax: float, kinds: Array, keep_clear := Callable()) -> int:
@@ -1689,6 +1696,7 @@ func _seeufer() -> void:
 func _baustelle() -> void:
 	"""a building site at night: a site fence, a container (door), an excavator, pallets, pipes, a crane"""
 	road(-36.0)
+	var n0 := root.get_child_count()
 	_fence(Vector3(-22, 0, -4), Vector3(22, 0, -4), 2.0, Color(0.75, 0.75, 0.78))
 	_fence(Vector3(-22, 0, -4), Vector3(-22, 0, -30), 2.0, Color(0.75, 0.75, 0.78))
 	_fence(Vector3(22, 0, -4), Vector3(22, 0, -30), 2.0, Color(0.75, 0.75, 0.78))
@@ -1720,6 +1728,8 @@ func _baustelle() -> void:
 	m.obj["pir"] = Vector3(0, 0, -6)
 	for x in [-18.0, 0.0, 18.0]:
 		lamp_post(Vector3(x, 0, -6))
+	if BauEinbau.an(m):
+		BauEinbau.platz(self, c, ex, tools, root.get_children().slice(n0))
 	meadow(300, 30.0, 60.0)
 	for i in range(30):
 		tree(root, m.pos_of(rng.randf_range(-180, 180), rng.randf_range(50, 120)), rng.randf_range(0.8, 1.4))

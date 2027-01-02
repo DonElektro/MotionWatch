@@ -138,6 +138,7 @@ const Kleidung = preload("res://scripts/kleidung.gd")   # «Kleidung nach Jahres
 const Quality = preload("res://scripts/quality.gd")
 const Flora = preload("res://scripts/flora.gd")            # «Flora und Fauna» Phase 1
 const TierModell = preload("res://scripts/tier_modell.gd") # Tier als Modell mit Skelett (zuerst der Fuchs)
+const AutoEinbau = preload("res://scripts/auto_einbau.gd")   # schöne Fahrzeuge (haeuser-3)
 var kontakt: MeshInstance3D = null   # kontaktschatten.gd: die Scheibe unter den Füssen (Menschen, nicht in der Vorschau)
 var _kontakt_t := 0.0
 var fig = null                # the figure with a skeleton (null = built from shapes)
@@ -190,6 +191,8 @@ func setup(m, k: String, from: Vector3, to: Vector3, spd: float) -> void:
 				kontakt = Kontakt.bauen(self)
 		"car":
 			_build_car()
+			if not preview and AutoEinbau.an(main):
+				AutoEinbau.fahrend(self)
 			radius = 1.2 if variant != "moto" else 0.6
 		_:
 			_build_animal()
