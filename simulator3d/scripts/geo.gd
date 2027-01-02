@@ -7,6 +7,7 @@ extends Node
 ## Data: © swisstopo (free use with source, OGD; also swissBUILDINGS3D) · © OpenStreetMap contributors (ODbL) · Terrarium: Mapzen / AWS open data.
 
 const Wege = preload("res://scripts/wege.gd")    # «Wege und Strassen»: Asphalt, Feldwege (Normal / Hoch)
+const HaeuserOrte = preload("res://scripts/haeuser_orte.gd")   # schöne Häuser (Nr. haeuser-1)
 const NEAR := 200.0              # half side of the detailed square around the head (m)
 const NEAR_STEP := 2.5           # grid of the near terrain (m)
 const FAR := 1600.0              # half side of the far terrain (only the look: hills, valleys, forests far away)
@@ -977,6 +978,7 @@ func _building(poly: PackedVector2Array, tg: Dictionary) -> void:
 			var pb := poly[tri[q + 1]]
 			var pc := poly[tri[q + 2]]
 			_tri_up(rst, Vector3(pa.x, top, pa.y), Vector3(pb.x, top, pb.y), Vector3(pc.x, top, pc.y))
+	HaeuserOrte.dazu(self, poly, {"y0": y0, "top": top, "roof_h": roof_h, "gable": gable and not r.is_empty(), "r": r, "kind": kind, "boden": hi})
 	# obstacle (visitors go round) with its height for the line of sight of the game
 	if not r.is_empty():
 		var c3 := Vector3(r["c"].x, 0, r["c"].y)
@@ -1093,6 +1095,7 @@ func _facade_tex(plain: bool) -> Array:
 
 
 func _finish_buildings() -> void:
+	var alt: bool = not HaeuserOrte.fertig(self)          # false: the old walls and roofs only for the thermal camera
 	var tex := _facade_tex(false)
 	var tex_p := _facade_tex(true)
 	var dark := Image.create(4, 4, false, Image.FORMAT_RGB8)
@@ -1110,13 +1113,13 @@ func _finish_buildings() -> void:
 		if not plain:
 			lit.append(mat)
 		var st: SurfaceTool = wall_st[key]
-		main.add_mesh(sc.root, st.commit(), Vector3.ZERO, mat, "caravan")
+		main.add_mesh(sc.root, st.commit(), Vector3.ZERO, mat, "caravan").visible = alt
 	for key in roof_st:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = ROOFS[int(key)]
 		mat.roughness = 0.8
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		main.add_mesh(sc.root, (roof_st[key] as SurfaceTool).commit(), Vector3.ZERO, mat, "stone")
+		main.add_mesh(sc.root, (roof_st[key] as SurfaceTool).commit(), Vector3.ZERO, mat, "stone").visible = alt
 	if not lit.is_empty():
 		main.anims.append(func(_dt, _t):
 			var e := 1.2 if main.is_dark() else 0.0

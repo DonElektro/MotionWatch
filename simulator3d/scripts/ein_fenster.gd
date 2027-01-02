@@ -62,6 +62,7 @@ func _gross() -> Array:
 		["maggie", func(): return _an(main.maggie != null and not main.maggie.running and main.maggie._card != null),
 				func(): main.maggie._close_cards()],
 		["controller", func(): return _an(_rollen() != null and _rollen().visible), func(): _rollen().visible = false],   # (close() startet ein Spiel)
+		["anlernen", func(): return _an(_lernen() != null and _lernen().visible), func(): _lernen().schliessen()],
 		["parcours", func(): return _an(main.parcours != null and main.parcours._card != null and main.parcours._card.visible),
 				func(): main.parcours._card_hide()],
 		["sieger", func(): return _an(_spiel("rules") != null and _spiel("rules").panel != null and _spiel("rules").panel.visible),
@@ -85,6 +86,10 @@ func _rundgang() -> bool:
 
 func _rollen():
 	return main.padmap.roles_ui if main.padmap != null else null
+
+
+func _lernen():
+	return main.padlernen.fenster if main.padlernen != null else null
 
 
 func _spiel(teil: String):
@@ -152,6 +157,8 @@ func _knoten(id: String) -> Control:
 			return main.maggie._card
 		"controller":
 			return _rollen()
+		"anlernen":
+			return _lernen()
 		"parcours":
 			return main.parcours._card
 		"sieger":

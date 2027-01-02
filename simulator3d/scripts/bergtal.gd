@@ -1233,6 +1233,7 @@ func _build(sc) -> void:
 	Laden.puls()
 	if place == "":
 		_own_spot()
+	preload("res://scripts/maschinen_orte.gd").stelle(m, tal, "bergtal", P, bib._cleared)     # Nr. sim-74
 	bib.finish()
 	Laden.puls()
 	_lights_and_fx()
@@ -2435,9 +2436,50 @@ func _side_valleys() -> void:
 		bib._part(Bib.B(0.03, 0.03, 0.5, p.x, p.y, p.z, "8a8a8a", 0, 0, 0, "metal"), Transform3D.IDENTITY, "metal", "small", bib._cell_key(p))
 	bib.add("hiking_sign", P(a0.x + 4.0, a0.y - 2.0), PI / 2.0, {"here": "Klettersteig Gratspitz (K3)", "arms": [["Gratspitz", "1 h 30 min", 2]]})
 	via_ferrata = [a0, a1]
+	_steige()
 
 
 var via_ferrata := []
+
+
+func _steige() -> void:
+	"""Nr. sim-81: where a marked way or one of the climbing routes (erkunden_hang.gd) is steeper than 42 degrees: iron rungs
+	in the rock and a steel cable beside them, a sign at the foot of each route"""
+	const Hang = preload("res://scripts/erkunden_hang.gd")
+	for tr in Hang.STEIGE + TRAILS:
+		var steig := (tr as Array).size() == 2
+		var weit := (0.5 if steig else 1.3) * (2.0 if lite else 1.0)   # m between two rungs, along the rock
+		var pts := dense(tr[1], 0.05 if steig else 0.4)
+		var rest := 0.0
+		var seil = null
+		var schild := false
+		for i in range(1, pts.size() - 1):
+			var q := pts[i]
+			var gx := (H(q.x + 0.6, q.y) - H(q.x - 0.6, q.y)) / 1.2
+			var gz := (H(q.x, q.y + 0.6) - H(q.x, q.y - 0.6)) / 1.2
+			var p := P(q.x, q.y)
+			rest += p.distance_to(P(pts[i - 1].x, pts[i - 1].y))
+			if Vector2(gx, gz).length() <= Hang.HAENDE:
+				seil = null
+				continue
+			if rest < weit:
+				continue
+			rest = 0.0
+			var n := Vector3(-gx, 1.0, -gz).normalized()
+			var quer := Vector3(-gz, 0.0, gx).normalized()      # level, across the slope
+			var zelle = bib._cell_key(p)
+			var o := p + n * 0.16
+			bib._part(Bib.ROD(o - quer * 0.24, o + quer * 0.24, 0.025, "9a9a9a"), Transform3D.IDENTITY, "metal", "mid", zelle)
+			for sd in [-0.2, 0.2]:
+				bib._part(Bib.ROD(o + quer * sd, p + quer * sd - n * 0.05, 0.016, "6a6a6a"), Transform3D.IDENTITY, "metal", "small", zelle)
+			var s := p + n * 0.22 + quer * 0.55
+			if seil != null and (seil as Vector3).distance_to(s) < 4.0:
+				bib._part(Bib.ROD(seil, s, 0.016, "b0b0b0"), Transform3D.IDENTITY, "metal", "mid", zelle)
+			seil = s
+			if steig and not schild:
+				schild = true
+				var f: Vector2 = pts[maxi(0, i - 50)]
+				bib.add("hiking_sign", P(f.x, f.y + 1.6), 0.0, {"here": str(tr[0]), "arms": []})
 
 
 func _cairn_grove() -> void:

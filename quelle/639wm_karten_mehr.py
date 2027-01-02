@@ -77,7 +77,7 @@ function gi(e) { const s = document.createElement("span"); s.className = "gi";
 function card(sec, head, body, id, e) {
   const d = document.createElement("details"), sm = document.createElement("summary"), tt = document.createElement("span"), sub = document.createElement("small");
   tt.className = "kmt"; sub.className = "kms"; tt.append(head, sub); sm.append(gi(e), tt);
-  body.classList.add("kmb"); d.dataset.wkq = "1"; d.append(sm, body); sec.appendChild(d); sec.classList.add("kmc");
+  body.classList.add("kmb"); d.dataset.wkq = "1"; if (window.MWSG) d.dataset.wkseite = "1"; d.append(sm, body); sec.appendChild(d); sec.classList.add("kmc");
   window.wkBind(d, id, false); return d; }
 const name = r => ((r.querySelector(":scope > span > b, .tln > b, b") || {}).textContent || "").trim();
 const shown = r => !r.hidden && r.style.display !== "none";
@@ -86,7 +86,7 @@ function subs() {
     const ns = Q(".kmb > .mi, .kmb > .tli", sec).filter(shown).map(name).filter(Boolean);
     const tx = ns.slice(0, 3).join(", ") + (ns.length > 3 ? " …" : ""); if (sub.textContent !== tx) sub.textContent = tx; });
   // the tool that is open (pick: .tli.on): open its card - not remembered (data-wkq)
-  Q("nav.tlist.kmk .tli.on").forEach(r => { const d = r.closest("details"); if (d && !d.open) d.open = true; });
+  if (!window.MWSG) Q("nav.tlist.kmk .tli.on").forEach(r => { const d = r.closest("details"); if (d && !d.open) d.open = true; });
 }
 // (2) «Mehr» › Übersicht: from «Fragen & Assistenten» on (owner: «Unterwegs kannst du sein lassen»)
 function more() {
@@ -124,16 +124,11 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 
 # the manual (HELP_PAGE 540 + HELP_X): one sentence in the chapter «Schnellstart» (start), after the one about folding (639wl)
 _HELP_KM = {
-    "de": "<b>Karten:</b> eine offene Karte hat einen blauen Rahmen, ihre Zeilen liegen auf einer dunkleren Fläche. Auch unter Mehr (ab «Fragen & "
-          "Assistenten») und Mehr › Werkzeuge ist jede Gruppe eine Karte – antippen klappt sie auf, der Browser merkt es sich.",
-    "en": "<b>Cards:</b> an open card has a blue frame, its rows lie on a darker area. Under More (from «Questions & assistants» on) and More › "
-          "Tools every group is a card too – tap it to open it, the browser remembers it.",
-    "fr": "<b>Cartes :</b> une carte ouverte a un cadre bleu, ses lignes sont sur une surface plus foncée. Sous Plus (à partir de « Questions et "
-          "assistants ») et Plus › Outils, chaque groupe est aussi une carte – la toucher l’ouvre, le navigateur s’en souvient.",
-    "it": "<b>Schede:</b> una scheda aperta ha una cornice blu, le sue righe stanno su una superficie più scura. Anche in Altro (da «Domande e "
-          "assistenti») e Altro › Strumenti ogni gruppo è una scheda – toccarla la apre, il browser se lo ricorda.",
-    "rm": "<b>Cartas:</b> ina carta averta ha in rom blau, sias lingias èn sin ina surfatscha pli stgira. Er sut Dapli (a partir da «Dumondas ed "
-          "assistents») e Dapli › Utensils è mintga gruppa ina carta – tutgar l’avra, il navigatur sa regorda.",
+    "de": "<b>Karten:</b> auch unter Mehr (ab «Fragen & Hilfe») und Mehr › Werkzeuge ist jede Gruppe eine Karte – antippen öffnet sie als Seite, «‹ Zurück» führt zurück.",
+    "en": "<b>Cards:</b> under More (from «Questions & help» on) and More › Tools every group is a card too – tap it to open it as a page, «‹ Back» leads back.",
+    "fr": "<b>Cartes :</b> sous Plus (à partir de « Questions et aide ») et Plus › Outils, chaque groupe est aussi une carte – la toucher l’ouvre comme une page, « ‹ Retour » ramène.",
+    "it": "<b>Schede:</b> anche in Altro (da «Domande e aiuto») e Altro › Strumenti ogni gruppo è una scheda – toccarla la apre come pagina, «‹ Indietro» riporta indietro.",
+    "rm": "<b>Cartas:</b> er sut Dapli (a partir da «Dumondas ed agid») e Dapli › Utensils è mintga gruppa ina carta – tutgar l’avra sco pagina, «‹ Enavos» maina enavos.",
 }
 
 

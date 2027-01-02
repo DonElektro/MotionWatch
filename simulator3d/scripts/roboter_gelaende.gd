@@ -134,6 +134,85 @@ static func build(world: Node3D) -> Dictionary:
 	return out
 
 
+# Auto-Power (Nr. sim-68): eigene Bahnen südlich der Prüfstrecken, je eine Insel für sich, so gross wie der Roboter (s = 1, 2, 4)
+const AP_STRECKEN := [["ap_absatz", "Absatz, kein Umweg"], ["ap_mauer", "Mauer mit Umweg"], ["ap_quer", "Mauer ganz quer"], ["ap_fels", "Steiler Fels"]]
+const AP_ABSATZ_H := 0.35
+const AP_MAUER_H := 0.60
+const AP_QUER_H := 0.30
+const AP_FELS_GRAD := 35.0          # mittlere Neigung der Felsstufen, gemessen mit roboter_sechs_klettern_test.gd (fels:35)
+const AP_FELS_H := 0.75
+const AP_FELS_SAAT := 6806
+
+
+static func autopower(world: Node3D, s: float) -> Dictionary:
+	"""breiter Absatz ohne Umweg (dahinter eine Rampe hinab) · Mauer mit gutem Umweg · Mauer quer über die ganze Bahn ·
+	Fels aus unregelmässigen Stufen (für den Sechsbeiner, dahinter eine Rampe hinab); -> Starts"""
+	for c in world.get_children():
+		if c.is_in_group("autopower"):
+			world.remove_child(c)
+			c.queue_free()
+	var da := world.get_children()
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = GRID_SHADER
+	mat.shader = sh
+	var stein := _plain(Color("#8f8a80"))
+	var out := {}
+	var z := -12.0
+	for e in AP_STRECKEN:
+		var k: String = e[0]
+		var b: float = {"ap_mauer": 7.0, "ap_fels": 5.0}.get(k, 3.0) * s
+		var m := z - b * 0.5
+		_box(world, Vector3(-6.0 * s, -0.5, z - b), Vector3(8.0 * s, 0.0, z), mat, 1.0, k + "_boden")
+		match k:
+			"ap_absatz":
+				_box(world, Vector3(0, 0, z - b), Vector3(3.0 * s, AP_ABSATZ_H * s, z), stein, 1.0, k)
+				_slab(world, Vector3(3.0 * s, 0, m), 2.0 * s, AP_ABSATZ_H * s, b, true)
+			"ap_mauer":
+				_box(world, Vector3(0, 0, m - 0.8 * s), Vector3(0.12 * s, AP_MAUER_H * s, m + 0.8 * s), stein, 1.0, k)
+			"ap_quer":
+				_box(world, Vector3(0, 0, z - b), Vector3(0.12 * s, AP_QUER_H * s, z), stein, 1.0, k)
+			"ap_fels":
+				var x1 := _fels(world, m, s, stein)
+				_box(world, Vector3(x1, 0, m - 1.0 * s), Vector3(x1 + 2.5 * s, AP_FELS_H * s, m + 1.0 * s), stein, 0.9, k)
+				_slab(world, Vector3(x1 + 2.5 * s, 0, m), 3.0 * s, AP_FELS_H * s, 2.0 * s, true)
+		_sign(world, Vector3(-0.3 * s, 0.9 * s, m), T.t(e[1]))
+		out[k] = Transform3D(Basis(), Vector3(-2.0 * s, 0.0, m))
+		z -= b + 1.0 * s
+	for c in world.get_children():
+		if not da.has(c):
+			c.add_to_group("autopower")
+	return out
+
+
+static func _fels(world: Node3D, m: float, s: float, mat: Material) -> float:
+	"""neun Säulen nebeneinander, jede mit eigenen Stufen (4,5 bis 10,5 cm) und leicht gekippten Tritten; der Fuss liegt bei x = 0.
+	Gleicher Aufbau wie bauen("fels") in roboter_sechs_klettern_test.gd, dort sind die Grenzen gemessen; -> Länge bis zum Plateau (m)"""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = AP_FELS_SAAT
+	var hoch := AP_FELS_H * s
+	var bz := 0.22 * s
+	var ln := 0.0
+	for k in range(-4, 5):
+		var x := 0.0
+		var y := 0.0
+		while y < hoch - 0.001 * s:
+			var h := minf(rng.randf_range(0.045, 0.105) * s, hoch - y)
+			if hoch - y - h < 0.03 * s:
+				h = hoch - y
+			y += h
+			var t := h / tan(deg_to_rad(AP_FELS_GRAD)) * rng.randf_range(0.8, 1.2)
+			var b := Basis(Vector3.BACK, deg_to_rad(rng.randf_range(-7.0, 7.0))) * Basis(Vector3.RIGHT, deg_to_rad(rng.randf_range(-5.0, 5.0)))
+			if y >= hoch - 0.001 * s:
+				b = Basis()
+			var g := Vector3(1.6 * s, 0.6 * s, bz) * 0.5
+			_box(world, -g, g, mat, 0.9, "ap_fels_stein")
+			(world.get_child(-1) as Node3D).transform = Transform3D(b, Vector3(x, y, m + k * bz) + b * Vector3(g.x, -g.y, 0))
+			x += t
+		ln = maxf(ln, x)
+	return ln
+
+
 static func _floor(world: Node3D, area: Rect2, holes: Array, mat: Material) -> void:
 	"""the floor slab (top y = 0, 0.5 m thick) over «area» without the «holes» (Rect2 in x / z): split in bands along z"""
 	var zs := [area.position.y, area.end.y]

@@ -42,6 +42,8 @@ var vh := Vector3.ZERO               # in the air: horizontal speed (world)
 var _p0 := Vector3.ZERO              # end of the last nach()
 var t := 0.0                         # time in the state
 var akt := {}                        # the running action: what it needs
+var steil := STEIL                    # «Frei erkunden» (erkunden_hang.gd): auf gesicherten Wegen höher
+var grenze := Callable()             # … und darf man von hier dorthin hinauf? (von, nach) -> bool; leer = überall (Geschichten)
 var nass := 0                        # how often in the water (badge «Trockene Füsse»)
 var hoch := 0.0                      # pulling up: 0..1
 var balance := 0.0                   # −1..1 on the log
@@ -309,15 +311,17 @@ func _boden_teil(dt: float, vh_voll: Vector3) -> int:
 	var block := false
 	if L > 0.0005:
 		var rise := g - y
-		if rise > STUFE or (rise > 0.08 and rise / L > STEIL * 6.0):
+		if rise > STUFE or (rise > 0.08 and rise / L > steil * 6.0):
 			block = true                                  # a wall / a step too high
 		else:
 			var probe := Vector3(p.x, 0, p.z) + Vector3(mv.x, 0, mv.y) / L * 0.3
 			var gp: float = main.ground_y(probe.x, probe.z)
-			if (gp - g) / 0.3 > STEIL and gp - g > 0.12:
+			if (gp - g) / 0.3 > steil and gp - g > 0.12:
 				block = true                              # the gorge wall: too steep
-			elif y - g > FALL_OK or y - gp > FALL_OK + 0.3:
+			elif y - g > FALL_OK * maxf(1.0, steil / STEIL) or y - gp > (FALL_OK + 0.3) * maxf(1.0, steil / STEIL):
 				block = true                              # an edge: only with a jump
+		if not block and rise > 0.0 and grenze.is_valid() and not bool(grenze.call(_p0, p)):
+			block = true                                  # «Frei erkunden»: too steep to go on up (Nr. sim-81)
 	if block and L > 0.0005:
 		# a small step (up to 0.6 m) is stepped up by itself (21.11.) - when its top is flat a little further on
 		var dir := Vector3(mv.x, 0, mv.y) / L
@@ -335,7 +339,7 @@ func _boden_teil(dt: float, vh_voll: Vector3) -> int:
 		a.position.z = _p0.z
 		a.cur_speed = minf(float(a.cur_speed), 0.4)
 		g = main.ground_y(_p0.x, _p0.z)
-	var ab_ok := maxf(0.22, L * STEIL) if not block else 0.22   # down a walkable slope (fast: a long step) - on the ground
+	var ab_ok := maxf(0.22, L * steil) if not block else 0.22   # down a walkable slope (fast: a long step) - on the ground
 	if y - g > ab_ok:                                     # a small step down: a short fall
 		vy = 0.0
 		vh = vh_voll if not block else Vector3.ZERO       # (the speed of the whole frame, not of the step)

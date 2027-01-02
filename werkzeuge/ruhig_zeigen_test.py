@@ -181,9 +181,9 @@ def main():
             pg.goto(base + "/more"); pg.wait_for_function("() => !!window.MWFX && !!MWFX.openFrame")
             pg.evaluate("() => MWFX.openFrame('/settings')")
             pg.wait_for_timeout(150)
-            xs = pg.evaluate(r"""() => [...document.querySelectorAll('button, a')].filter(e => /^(×|✕)$/.test((e.textContent || '').trim())
+            xs = pg.evaluate(r"""() => [...document.querySelectorAll('button, a')].filter(e => /^(×|✕|‹ .+)$/.test((e.textContent || '').trim())
                  && e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden').length""")
-            ok(xs >= 1, "Hülle: × sofort sichtbar")
+            ok(xs >= 1, "Hülle: × bzw. «‹ Zurück» sofort sichtbar")
             # wait for the page in the frame itself instead of a fixed 4 s (a busy computer needs longer for /settings)
             da = "() => !!document.querySelector('body>main') && !document.documentElement.classList.contains('mw-bau') && getComputedStyle(document.querySelector('body>main')).opacity === '1'"
             for _i in range(120):

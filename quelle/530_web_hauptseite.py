@@ -731,6 +731,9 @@ const $ = s => document.querySelector(s);
 const post = (u, b) => fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b || {})})
     .then(r => r.json()).catch(() => ({ok: false, error: "connection"}));
 const ctrl = {};
+// a value that was just set: an answer of /api/state that was asked for before it arrived there still has the old one (x.neu = from when on it counts)
+const ctrlSend = (k, v) => { const x = ctrl[k] || {}, n = x.nr = (x.nr || 0) + 1; x.neu = Infinity;
+  return post("/api/set", {key: k, value: v}).then(r => { if (x.nr === n) x.neu = performance.now(); return r; }); };
 let editing = null;
 const I18N_EN = {"🖨 Quick start (QR)": "🖨 QR codes for connecting", "night-desc": "switches on what a night needs, arms with the countdown and tells what is missing", "cp-desc": "Own Wi-Fi on, the camera stays where it is (no patrol / tracking / timelapse), alarms and recordings on, armed after the countdown. Switching it off restores your settings.", "lock-note": "Everything may be changed (except Wi-Fi, password, autostart). Unlocking with the PIN puts everything back.", "g-note": "A link for family or fellow campers: they only see the live picture and cannot change anything. The guest must be able to reach the Pi – same Wi-Fi / hotspot or via Tailscale. A new link makes the old one invalid.",
   "b-note": "UPS HAT (battery pack on the Pi): found by itself, real measurement. Otherwise powerbank estimate: capacity minus what was used since «Battery is full now»."};
@@ -2263,7 +2266,7 @@ async function build() {
     sec.toggles.forEach(tg => {
       const row = el("label", "row tg" + (tg.key === "kopf_round" ? " subtg" : "")); row.dataset.key = tg.key;   // 2.98.41: sub-switch of «Patrouille»
       const cb = el("input"); cb.type = "checkbox"; cb.className = "sw";
-      cb.onchange = () => { post("/api/set", {key: tg.key, value: cb.checked}); try { mainPaint(); } catch (e) {} };
+      cb.onchange = () => { ctrlSend(tg.key, cb.checked); try { mainPaint(); } catch (e) {} };
       row.append(el("span", "", tg.label), cb);
       d.appendChild(mnMark(row, tg)); ctrl[tg.key] = {type: "bool", input: cb};
     });
@@ -2331,7 +2334,7 @@ async function build() {
       top.append(el("span", "", s.label), val);
       const r = el("input"); r.type = "range"; r.min = s.min; r.max = s.max; r.step = s.step;
       let timer = null;
-      const send = () => post("/api/set", {key: s.key, value: parseFloat(r.value)});
+      const send = () => ctrlSend(s.key, parseFloat(r.value));
       r.oninput = () => {
         editing = s.key; val.textContent = r.value;
         if (!timer) timer = setTimeout(() => { timer = null; send(); }, 100);   // throttle while dragging
@@ -3228,7 +3231,7 @@ Object.assign(I18N.de, {"Install simulator on the Pi": "Simulator auf dem Pi ins
     simTouchPad(VI.parentElement, VB, () => vOn && (vctl || VW.classList.contains("big")));
     $("#lv-vbig").onclick = () => { VW.classList.toggle("big"); $("#lv-vbig").textContent = VW.classList.contains("big") ? "✕" : "⛶"; };
     const vtick = () => {
-      const S_ = QSJ && QSJ.state && QSJ.state.sim, want = !!(S_ && S_.on && S_.ok && S_.view) && D.open && !document.hidden && !W.hidden && !document.body.classList.contains("pv-on");   // 538: the controller view has its own picture
+      const S_ = QSJ && QSJ.state && QSJ.state.sim, want = !!(S_ && S_.on && S_.ok && S_.view) && D.open && !document.hidden && !W.hidden && !document.body.classList.contains("pv-on") && !document.body.classList.contains("sv-on");   // 538 / 639zt: the controller view and the Sim-Ansicht have their own picture (this one is covered)
       VW.hidden = !(S_ && S_.view);
       if (!VW.hidden) { const h = t("sim-view-help"); if (h !== "sim-view-help") $("#lv-vhelp").textContent = h; }
       if (want && !vOn) { vOn = true; VP.start(); }
@@ -4190,7 +4193,7 @@ async function healthLoad() {
     r.append(d, b); L.appendChild(r); });
 }
 // 5.18.0: on Schutz the card is put aside (639zzzg #ms-hide, no row there since 21.12.2026) - 🩺 opens it in Einstellungen
-function healthOpen() { const c = $("#hcard"); if (!c) return; if (c.closest("#ms-hide") && document.body.dataset.tab !== "settings") { location.href = "/settings?health=1"; return; } let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
+function healthOpen() { const c = $("#hcard"); if (!c) return; if (c.closest("#ms-hide") && document.body.dataset.tab !== "settings") { location.href = "/settings?health=1"; return; } if (window.MWSG && MWSG.auf(c)) { healthLoad(); return; } let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
   healthLoad(); c.scrollIntoView({behavior: "smooth", block: "start"}); }
 (function () { const c = document.getElementById("hcard"); if (!c) return;
   if (/[?&]health=1\b/.test(location.search)) setTimeout(healthOpen, 1200);              // 5.18.0: from 🩺 on Schutz / an old favourite
@@ -4363,7 +4366,7 @@ function refresh() {
   return rRun = refresh1().finally(() => { rRun = null; });
 }
 async function refresh1() {
-  let j; const ctl = MWP.ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), MWP.limit); MWP.start();
+  let j; const ab = performance.now(), ctl = MWP.ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), MWP.limit); MWP.start();
   try { const r = await fetch("/api/state?lang=" + LANG, {signal: ctl.signal}); j = await r.json(); if (!r.ok || !j.state) return; }
   catch (e) { if (!ctl.signal.aborted) badge("#b-conn", t("Pi not reachable"), "red"); return; }
   finally { clearTimeout(tm); }
@@ -4438,7 +4441,7 @@ async function refresh1() {
 
   for (const k in ctrl) {
     if (k === editing || !(k in c)) continue;
-    const x = ctrl[k];
+    const x = ctrl[k]; if (x.neu > ab) continue;
     if (x.type === "bool") x.input.checked = !!c[k];
     else if (document.activeElement !== x.input) { x.input.value = c[k]; x.val.textContent = Math.round(c[k] * 100) / 100; }
     if (k === "kopf_round") { const r_ = x.input.closest(".row"); if (r_) r_.hidden = !c.patrol; }   // 2.98.41: only while «Patrouille» is on

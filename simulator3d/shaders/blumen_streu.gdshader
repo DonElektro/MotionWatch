@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform sampler2D noise_tex : repeat_enable;
 uniform float wind = 3.0;
@@ -22,6 +23,10 @@ void vertex() {
 	float s = sin(1.6 * pf_t() + 0.04 * pf_w() + w.x * 0.7 + w.z * 0.5) * (0.02 + 0.004 * pf_ruhe(wind)) * h * 4.0 * pflanzen_wind.z;
 	VERTEX.x += s;
 	VERTEX.z += s * 0.6;
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
+	if (sd > 0.0) {                        // Schnee: einzeln darunter verschwinden
+		VERTEX *= 1.0 - smoothstep(rnd * 0.45, rnd * 0.45 + 0.5, sd);
+	}
 }
 
 void fragment() {

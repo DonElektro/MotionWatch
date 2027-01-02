@@ -1,6 +1,170 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.154.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.159.0: zum Korrekturlesen.",
  "sim": {
+  "3.159.0": {
+   "punkte": [
+    {
+     "id": "baeume",
+     "ziel": {
+      "sim_einstellung": "jahr_tag"
+     },
+     "name": {
+      "de": "Echte Bäume statt Kugeln",
+      "en": "Proper trees instead of balls",
+      "fr": "De vrais arbres au lieu de boules",
+      "it": "Veri alberi al posto delle sfere",
+      "rm": "Vairas plantas enstagl da cullas"
+     },
+     "text": {
+      "de": "Schöne Bäume statt Kugeln: Im Ferienpark, Bergdorf, Hofladen, Pfadilager und Festival stehen jetzt echte Tannen, Laub- und Obstbäume, im Herbst bunt und im Winter kahl.",
+      "fr": "De beaux arbres au lieu de boules : le parc de vacances, le village de montagne, la ferme, le camp scout et le festival ont de vrais sapins, feuillus et arbres fruitiers, colorés en automne et nus en hiver.",
+      "it": "Begli alberi al posto delle sfere: nel parco vacanze, nel villaggio di montagna, alla fattoria, al campo scout e al festival ci sono veri abeti, latifoglie e alberi da frutto, colorati in autunno e spogli in inverno.",
+      "rm": "Bellas plantas enstagl da cullas: en il parc da vacanzas, en il vitg da muntogna, tar la butia dal bain, en il champ da battasendas ed al festival stattan ussa vairs pigns, plantas da feglia e da fritga, d'atun coluradas e d'enviern nivas.",
+      "en": "Proper trees instead of balls: the holiday park, mountain village, farm shop, scout camp and festival now have real firs, broadleaf and fruit trees, colourful in autumn and bare in winter."
+     },
+     "link": {
+      "de": "Zur Jahreszeit ›",
+      "en": "To the season ›",
+      "fr": "Vers la saison ›",
+      "it": "Alla stagione ›",
+      "rm": "Tar la stagiun ›"
+     }
+    }
+   ]
+  },
+  "3.158.0": {
+   "punkte": [
+    {
+     "id": "schnee_finger",
+     "ziel": {
+      "sim_einstellung": "jahr_tag"
+     },
+     "name": {
+      "de": "Neuer Schnee, Tasten für den Finger",
+      "en": "New snow, buttons for your fingers",
+      "fr": "Nouvelle neige, touches pour les doigts",
+      "it": "Nuova neve, tasti per le dita",
+      "rm": "Nova naiv, tastas per ils dets"
+     },
+     "text": {
+      "de": "Der Schnee ist neu: Er liegt tiefer an Wänden und Hecken, bedeckt Bäume, Dächer und Zelte, wirbelt im Wind, und deine Figur sinkt ein und hinterlässt Spuren. Dazu Tasten auf dem Bildschirm: Mit dem Schalter «Tablet» spielst du ganz mit den Fingern, und auf iPad und Handy kannst du beim Grossvater gehen und zugleich springen.",
+      "en": "The snow is new: deeper along walls and hedges, it covers trees, roofs and tents, swirls in the wind, and your character sinks in and leaves tracks. Plus buttons on the screen: with the switch «Tablet» you play entirely with your fingers, and on iPad and phone you can walk and jump at the same time in the grandfather story.",
+      "fr": "La neige est nouvelle : plus profonde le long des murs et des haies, elle couvre arbres, toits et tentes, tourbillonne au vent, et ton personnage s'y enfonce et laisse des traces. En plus, des touches à l'écran : avec l'interrupteur «Tablet» tu joues entièrement avec les doigts, et sur iPad et téléphone tu peux marcher et sauter en même temps chez le grand-père.",
+      "it": "La neve è nuova: più alta lungo muri e siepi, copre alberi, tetti e tende, turbina nel vento, e il tuo personaggio affonda e lascia impronte. Inoltre tasti sullo schermo: con l'interruttore «Tablet» giochi solo con le dita, e su iPad e telefono puoi camminare e saltare insieme nella storia del nonno.",
+      "rm": "La naiv è nova: ella è pli auta sper mirs e saivs, cuvra plantas, tetgs e tendas, sgola en il vent, e tia figura sfundra e lascha fastizs. Plinavant tastas sin il visur: cun l'interruptur «Tablet» giogas ti dal tut cun ils dets, e sin iPad e telefonin pos ti ir e siglir a medem temp tar il tat."
+     },
+     "link": {
+      "de": "Zur Jahreszeit ›",
+      "en": "To the season ›",
+      "fr": "Vers la saison ›",
+      "it": "Alla stagione ›",
+      "rm": "Tar la stagiun ›"
+     }
+    }
+   ]
+  },
+  "3.157.0": {
+   "punkte": [
+    {
+     "id": "wanderwagen",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Wanderwagen zum Mitfahren, Robi rennt und springt",
+      "en": "Ride on the hiking cart, Robi runs and jumps",
+      "fr": "Monter sur le chariot de randonnée, Robi court et saute",
+      "it": "In viaggio sul carrello da escursione, Robi corre e salta",
+      "rm": "Ir cun il char da viandar, Robi curra e siglia"
+     },
+     "text": {
+      "de": "Robi rennt, springt, macht eine Rolle und im Power-Mode einen Salto, und er zieht auf Wunsch den Wanderwagen. Auf dem Wanderwagen kannst du jetzt mitfahren oder dich von ihm ziehen lassen, dazu kommen Zelt, Licht und MoveEye auf einem Mast, auch in Höhle und Bergtal. Dazu schönere Besucher, Maschinen und Geräte im Bergtal und ein neuer Himmel.",
+      "fr": "Robi court, saute, fait une roulade et, en Power-Mode, un salto, et il tire si tu veux le chariot de randonnée. Tu peux maintenant monter sur le chariot ou te laisser tirer par lui, avec en plus une tente, de la lumière et MoveEye sur un mât, aussi dans la grotte et la vallée. En plus, de plus beaux visiteurs, des machines et des outils dans la vallée et un nouveau ciel.",
+      "it": "Robi corre, salta, fa una capriola e, in Power-Mode, un salto mortale, e se vuoi traina il carrello da escursione. Ora puoi salire sul carrello o farti trainare, con in più tenda, luci e MoveEye su un palo, anche nella grotta e nella valle. Inoltre visitatori più belli, macchine e attrezzi nella valle e un nuovo cielo.",
+      "rm": "Robi curra, siglia, fa ina rudlada ed en il Power-Mode in salto, e tira sch'ti vuls il char da viandar. Uss pos ti ir cun il char u ta laschar trair, plinavant datti ina tenda, glisch e MoveEye sin in mast, er en la tauna ed en la val. Plinavant visitaders pli bels, maschinas ed utensils en la val ed in nov tschiel.",
+      "en": "Robi runs, jumps, does a forward roll and, in Power-Mode, a somersault, and pulls the hiking cart if you like. You can now ride on the cart or let it pull you, and there is a tent, lights and MoveEye on a mast, also in the cave and the mountain valley. Plus nicer visitors, machines and tools in the mountain valley and a new sky."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
+  "3.156.0": {
+   "punkte": [
+    {
+     "id": "expedition",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Expedition im Bergtal, schönere Häuser",
+      "en": "Expedition in the mountain valley, nicer buildings",
+      "fr": "Expédition dans la vallée, bâtiments plus beaux",
+      "it": "Spedizione nella valle, edifici più belli",
+      "rm": "Expediziun en la val, edifizis pli bels"
+     },
+     "text": {
+      "de": "Expedition: sechs Aufträge im Bergtal, die du an der Auftragstafel in der Höhle wählst. Als Lohn gibt es Farben und Teile für deine Roboter. Die Häuser sehen neu aus, in Laden, Restaurant und Rezeption kannst du hineingehen. Frei erkunden: Steile Hänge gehen mit den Händen, am Ende der Welt zeigen Wegweiser weiter. Neu sind auch «Musik» unter Licht & Ton, «Controller anlernen» und vier Tastengruppen für die SpaceMouse.",
+      "en": "Expedition: six jobs in the mountain valley, chosen at the job board in the cave. You earn colours and parts for your robots. The buildings have a new look, and you can walk into the shop, the restaurant and the reception. Free exploring: use your hands on steep slopes, and signposts lead on at the end of the world. Also new: «Music» under Light & sound, teaching a controller, and four button groups for the SpaceMouse.",
+      "fr": "Expédition : six missions dans la vallée, à choisir au tableau des missions dans la grotte. En récompense : des couleurs et des pièces pour tes robots. Les bâtiments ont un nouvel aspect, tu peux entrer dans le magasin, le restaurant et la réception. Exploration libre : les pentes raides se grimpent avec les mains, au bout du monde des panneaux montrent la suite. Nouveau aussi : «Musique» sous Lumière et son, l'apprentissage d'une manette et quatre groupes de touches pour la SpaceMouse.",
+      "it": "Spedizione: sei incarichi nella valle, da scegliere alla bacheca nella grotta. In premio colori e pezzi per i tuoi robot. Gli edifici hanno un nuovo aspetto, puoi entrare nel negozio, nel ristorante e nella reception. Esplorazione libera: i pendii ripidi si salgono con le mani, alla fine del mondo i cartelli indicano dove proseguire. Nuovi anche «Musica» sotto Luce e suono, l'apprendimento di un controller e quattro gruppi di tasti per la SpaceMouse.",
+      "rm": "Expediziun: sis incumbensas en la val, che ti tschernas a la tavla en la chaverna. Sco paja datti colurs e parts per tes robots. Ils edifizis han in nov aspect, ti pos entrar en la butia, en l'ustaria ed en la recepziun. Explorar liber: spundas stippas van cun ils mauns, a la fin dal mund mussan tavlas co i va vinavant. Nov èn era «Musica» sut Glisch e tun, emprender in controller e quatter gruppas da tastas per la SpaceMouse."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
+  "3.155.0": {
+   "punkte": [
+    {
+     "id": "labor2",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Roboter-Labor 2 und neuer Start",
+      "en": "Robot lab 2 and new start",
+      "fr": "Labo de robots 2 et nouvel accueil",
+      "it": "Laboratorio dei robot 2 e nuovo avvio",
+      "rm": "Labor da robots 2 e nov cumenzament"
+     },
+     "text": {
+      "de": "Roboter-Labor: Mit Auto-Power gehen die Roboter selbst um Hindernisse herum oder springen und klettern darüber. Der Sechsbeiner klettert steile Felsen, Quad und Mover haben Turbo und Sprung. Das Menü im Labor ist aufgeräumt. Neuer Startbildschirm mit zwei Welten: Abenteuer und Technik. Im Bild für MoveEye ist das Bedienfeld nicht mehr zu sehen.",
+      "fr": "Labo de robots : avec Auto-Power, les robots contournent eux-mêmes les obstacles, ou les franchissent en sautant ou en grimpant. Le robot à six pattes grimpe des rochers raides, le quad et le Mover ont un turbo et un saut. Le menu du labo est rangé. Nouvel écran d'accueil avec deux mondes : aventure et technique. Le panneau de commande n'apparaît plus dans l'image pour MoveEye.",
+      "it": "Laboratorio dei robot: con Auto-Power i robot aggirano da soli gli ostacoli oppure li superano saltando o arrampicandosi. Il robot a sei zampe scala rocce ripide, quad e Mover hanno turbo e salto. Il menu del laboratorio è riordinato. Nuova schermata iniziale con due mondi: avventura e tecnica. Il pannello di comando non compare più nell'immagine per MoveEye.",
+      "rm": "Labor da robots: cun Auto-Power van ils robots sezs enturn ils obstachels u siglian e raivan sur els vi. Il robot cun sis chommas raiva sin grippa stippa, quad e Mover han turbo e sigl. Il menu dal labor è ruma. Nov maletg d'avrir cun dus munds: aventura e tecnica. Il panel da commando n'è betg pli visibel en il maletg per MoveEye.",
+      "en": "Robot lab: with Auto-Power the robots walk around obstacles by themselves, or jump and climb over them. The six-legged robot climbs steep rock, quad and Mover have a turbo and a jump. The lab menu is tidied up. New start screen with two worlds: adventure and technology. The control panel no longer appears in the picture for MoveEye."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
   "3.154.0": {
    "punkte": [
     {

@@ -75,6 +75,9 @@ var gait_amp := 0.0           # persons (3D-3.21): swing of the legs, matched to
 var gait_fs := 0.0            # steps per second
 var want_heading := 0.0       # players: where the stick points (the head turns there first)
 var last_spd := 0.0
+var hang_lage := 0.0         # rad: am steilen Hang mit den Händen (kriechend): so weit ist der Körper aufgerichtet (Nr. sim-81)
+var kurve_lage := 0.0        # rad: eine gesteuerte Figur neigt sich in die Kurve, + = nach links (Nr. sim-76)
+var _kurve_hd := 0.0
 var lean_acc := 0.0           # leaning into a start, back when stopping
 var seed_t := randf() * 10.0  # standing: breathing and shifting the weight, not all in step
 var power := ""               # players: «cloak» / «turbo» for a few seconds (game.gd, 3D-3.21)
@@ -349,7 +352,7 @@ func _build_person() -> void:
 	var story: bool = not controlled and not preview and bool(npc_look.get("schoen", false))
 	var styled: bool = not controlled and not camo and not story and variant in ["", "elderly", "child", "stroller", "drunk"]
 	if styled:                                                  # «Figuren menschlicher»: Kleidung, Bau, Zubehör pro Szene
-		stil = MenschStil.wahl(main, variant, variant == "child", variant == "elderly")
+		stil = npc_look["stil"] if npc_look.has("stil") else MenschStil.wahl(main, variant, variant == "child", variant == "elderly")
 		jacket = stil["jacke"]
 	var shirt: Color = [Color(0.9, 0.9, 0.88), Color(0.2, 0.25, 0.35), Color(0.6, 0.15, 0.15), Color(0.85, 0.75, 0.4)][randi() % 4]
 	var trousers: Color = Color(0.3, 0.3, 0.2) if camo else (Color(0.1, 0.1, 0.12) if jog or variant == "burglar" else _pick("trousers"))
@@ -420,7 +423,8 @@ func _build_person() -> void:
 	if bool(nl.get("schoen", false)):
 		schoen = true
 	_schoen_ok = FigurPflicht.pflicht(self) and FigurPflicht.bereit(main, self)   # Spielfigur: immer MakeHuman (auch Lite)
-	if _schoen_ok or Figur.wanted(main):
+	var neu: bool = nl.has("figur") and nl.has("stil")                       # besucher_schoen.gd: ein Besucher mit neuem Gesicht
+	if _schoen_ok or neu or Figur.wanted(main):
 		_figure_body(jacket, shirt, trousers, skin, hair, shoe, hand_c, cloth_t, shorts, open_jacket, cold, jog, kid, old_, wide)
 	else:
 		_shape_body(jacket, shirt, trousers, skin, hair, shoe, hand_c, cloth_t, shorts, open_jacket, cold, jog, kid, old_)
@@ -757,7 +761,7 @@ func _figure_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hai
 		p["haar"] = str(nl2["haar"])
 	p["alter"] = "kind" if kid else ("alt" if old_ else "erw")
 	p["stil"] = str(stil.get("stil", ""))
-	if _schoen_ok or FigurMensch.wanted(main):                            # «Figuren menschlicher»: MakeHuman (figur_mensch.gd)
+	if _schoen_ok or (nl2.has("figur") and nl2.has("stil")) or FigurMensch.wanted(main):                            # «Figuren menschlicher»: MakeHuman (figur_mensch.gd)
 		fig = FigurMensch.new()
 		if _schoen_ok:
 			add_to_group("figur_schoen")
@@ -1623,6 +1627,11 @@ func _turn(dt: float, standing: bool) -> void:
 	rotation.y = heading
 
 
+static func kurve_neigung(v: float, dreht: float) -> float:
+	"""rad: so weit neigt man sich beim Laufen in die Kurve (v m/s, dreht rad/s, + = nach links), höchstens 10°"""
+	return clampf(atan(v * dreht / 9.81) * 0.7, -deg_to_rad(10.0), deg_to_rad(10.0)) if v > 0.8 else 0.0
+
+
 func _animate(dt: float, spd: float, now: float) -> void:
 	"""walking, running, crawling, standing about - persons with hips and upper body swinging against each other (3D-2.7),
 	animals with their own ways (hopping, jumping when fleeing, stalking, grazing, sniffing, rooting, sitting up)"""
@@ -1651,6 +1660,9 @@ func _animate(dt: float, spd: float, now: float) -> void:
 		amp = gait_amp
 		lean_acc = lerp(lean_acc, clamp((spd - last_spd) / max(dt, 0.001) * 0.06, -0.15, 0.15), clamp(dt * 5.0, 0.0, 1.0))
 		last_spd = spd
+		var dreht: float = wrapf(heading - _kurve_hd, -PI, PI) / maxf(dt, 0.001)
+		_kurve_hd = heading
+		kurve_lage = lerpf(kurve_lage, kurve_neigung(spd, dreht) if controlled else 0.0, clampf(dt * 5.0, 0.0, 1.0))
 	else:
 		phase += dt * spd * (9.0 if kind in ["cat", "hedgehog", "hare", "marten", "squirrel"] else 6.5) / max(0.5, body_root.scale.y)
 		amp = clamp(spd / 1.2, 0.0, 1.0) * 0.55 * (1.0 + 0.25 * clamp(spd - 1.8, 0.0, 1.0))
@@ -1870,9 +1882,11 @@ func _animate_person(dt: float, spd: float, now: float, sw: float, amp: float, k
 	body_root.position.y = lerp((-drop * sc + jump), 0.05 * sc + crawl_bob, pr)
 	if sit_k > 0.0:                                                # P10: the hips down on the seat
 		body_root.position.y = lerpf(body_root.position.y, sit_seat + 0.07 - 0.95 * sc, sit_k)
-	body_root.rotation.x = -1.52 * pr
-	body_root.rotation.z = sin(phase) * 0.07 * pr * _crawl_m          # crawling: the body rolls a little from side to side
-	body_root.position.z = 0.95 * pr * sc                              # lying down: the hips stay where the player is
+	body_root.rotation.x = (-1.52 + hang_lage) * pr
+	body_root.rotation.z = sin(phase) * 0.07 * pr * _crawl_m + kurve_lage * (1.0 - pr)          # crawling: the body rolls a little from side to side
+	if hang_lage != 0.0:
+		body_root.position.y -= 0.95 * pr * sc * sin(hang_lage)
+	body_root.position.z = 0.95 * pr * sc * cos(hang_lage) + 0.22 * sin(hang_lage) * pr                              # lying down: the hips stay where the player is
 	body_root.position.x = sin(phase) * 0.025 * clamp(amp / 0.35, 0.0, 1.0) * (1.0 - pr) + still * 0.018 * sin(now * 0.45 + seed_t)
 	if variant == "drunk":                                         # sways and staggers
 		body_root.rotation.z = sin(now * 1.3 + seed_t) * 0.14 + sin(now * 3.1) * 0.04

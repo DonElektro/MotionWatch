@@ -414,7 +414,7 @@ func starten(tid: String, o := {}) -> Dictionary:
 	main.season = "7" if tid == "grossvater" else "10"           # the sun path of the season (not of today's date)
 	main._sun_cache = [-1.0, Vector2.ZERO]
 	if main.view_cam != null:
-		main.view_cam.cull_mask = main.view_cam.cull_mask & ~int(Welt.HELPER_LAYER)   # no labels / helpers of the window
+		main.view_cam.cull_mask = (main.view_cam.cull_mask & ~int(Welt.HELPER_LAYER)) | main.FOTO_LAYER   # no labels / helpers of the window
 	if tid == "maggie":
 		main.bt_season = "herbst"
 		main.bt_spot = "frei"

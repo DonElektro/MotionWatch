@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 538: Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, hardware, programm, web
 #@ Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt); Listen für spätere Teile: window.pvExtra(id, q, first) (Knopf der Leiste), window.pvPadHook(fn)
-#@    (fn() true = gpTick ruht, mwPadOwn true), window.pvBar() (639zzzzzzzzxq «🎮 An PS5»)
+#@    (fn() true = gpTick ruht, mwPadOwn true), window.pvBar() (639zzzzzzzzxq «🎮 An PS5»); window.pvPadSkip(fn) (fn(gamepad) true = dieser Controller
+#@    gehört dem anderen Teil), window.pvHelpHook(fn) (fn(HELP) true = eigene Tastenhilfe), window.pvMenuHook(fn) (fn(MN, E, T)), window.pvAct(id) / pvOk(id) (639zzzzzzzzxt)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/ps5_quellen_test.py
+#@ Tests: werkzeuge/ps5_quellen_test.py, werkzeuge/kanex_web_test.py
 #@ Entscheide: Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026); Knopf «🎮 An PS5» + virtueller Controller als einzige
 #@    Ausnahme am Live-Reiter (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
@@ -131,6 +132,11 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
   // window.pvExtra(id, {ic, lb, tip, on, ok, go}, first) and takes the controller with window.pvPadHook(fn) (fn() true = gpTick rests)
   const PV_PAD_HOOKS = [];
   window.pvPadHook = fn => { PV_PAD_HOOKS.push(fn); };
+  // 639zzzzzzzzxt (Kanex): fn(gamepad) true = this one controller belongs to the other part - the others keep the mapping of this view
+  const PV_PAD_SKIP = [], PV_HELP_HOOKS = [], PV_MENU_HOOKS = [];
+  window.pvPadSkip = fn => { PV_PAD_SKIP.push(fn); };
+  window.pvHelpHook = fn => { PV_HELP_HOOKS.push(fn); };       // fn(HELP) before the table of 542; true = it replaces the table
+  window.pvMenuHook = fn => { PV_MENU_HOOKS.push(fn); };       // fn(MN, E, T): rows more below «Controller-Ansicht» in the panel «Ansicht»
   window.pvExtra = (id, q, first) => { EXTRA[id] = q; if (!ORDER.includes(id)) { if (first) ORDER.unshift(id); else ORDER.push(id); } BSIG = ""; paintBar(); };
   window.pvBar = () => { BSIG = ""; paintBar(); };
   const ORDER = ["white", "ir", "therm", "view", "nv", "marks", "photo", "rec", "track", "center", "patrol", "listen", "mask", "rover", "swap", "help", "exit"];
@@ -185,11 +191,12 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
   function help(on) {
     HELP.hidden = !on; if (!on) { paintBar(); return; }
     HELP.textContent = ""; HELP.appendChild(E("b", "", "🎮 " + T("Controller view")));
-    if (window.MWPad) HELP.appendChild(MWPad.helpTable("view", T));         // made from the one mapping (542)
+    let own = false; PV_HELP_HOOKS.forEach(f => { try { own = !!f(HELP) || own; } catch (e) {} });
+    if (window.MWPad && !own) HELP.appendChild(MWPad.helpTable("view", T));         // made from the one mapping (542)
     const tb = E("table"), tr = E("tr");
     tr.append(E("td", "", "☝"), E("td", "", T("Simulator picture: one finger = turn, two fingers = zoom, double tap = next view, long tap = swap the pictures")));
     tb.appendChild(tr); HELP.appendChild(tb);
-    const L = window.MWPad ? MWPad.pads() : [];
+    const L = pads();
     if (L.length > 1) {                                                     // several controllers: a role each
       HELP.appendChild(E("b", "", T("Controllers")));
       L.forEach((g, i) => { const row = E("div"); row.style.cssText = "display:flex;gap:8px;align-items:center;margin:3px 0";
@@ -289,7 +296,8 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
   gestures(PL, slot, false);
   // ---- the game controller (Gamepad API, standard mapping) ----
   const GP = {mute: false, lastHead: 0, headZero: true, lastR: 0, rZero: true, zT: 0, R: []};
-  const pads = () => (window.MWPad ? MWPad.pads() : []);
+  const padsAll = () => (window.MWPad ? MWPad.pads() : []);
+  const pads = () => padsAll().filter(g => !PV_PAD_SKIP.some(f => { try { return !!f(g); } catch (e) { return false; } }));
   function pad() { return pads()[0] || null; }
   // several controllers: 1 = head, 2 = rover (changeable in the help); one controller does everything
   const ROLE_ACT = {head: "guard", center: "guard", light: "guard", ir: "guard", photo: "guard", follow: "guard", shutter: "guard", estop: "guard",
@@ -318,7 +326,11 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
   function gpTick() {
     const L = pads();
     if (GP.mute && !L.some(g => [...g.buttons].some(b => b && b.pressed))) GP.mute = false;   // left with Start held: let go first
-    if (!PV.open || !L.length || document.hidden) return;
+    if (!PV.open || !L.length || document.hidden) {
+      if (PV.open && !L.length && padsAll().length) {           // the controller changed to the other part (pvPadSkip) while a stick was held: stop
+        if (!GP.headZero) { GP.headZero = true; post("/api/stick", {x: 0, y: 0, speed: spd()}); }
+        if (!GP.rZero) { GP.rZero = true; post("/api/mover", {v: 0, w: 0}); } }
+      return; }
     if (PV_PAD_HOOKS.some(f => { try { return !!f(); } catch (e) { return false; } })) {   // 639zzzzzzzzxq «An PS5»: the controller is the PS5's
       if (!GP.headZero) { GP.headZero = true; post("/api/stick", {x: 0, y: 0, speed: spd()}); }
       if (!GP.rZero) { GP.rZero = true; post("/api/mover", {v: 0, w: 0}); }
@@ -364,14 +376,14 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
   window.mwPadOwn = () => ((PV.open || GP.mute) && !!pad()) || PV_PAD_HOOKS.some(f => { try { return !!f(); } catch (e) { return false; } });
   // ---- the chips of the controllers (number + role in its colour) and the mini-map of the simulator ----
   function paintPads() {
-    const L = pads(); PADI.hidden = !L.length; if (!L.length) return;
+    const L = padsAll(); PADI.hidden = !L.length; if (!L.length) return;
     const h = L.map((g, i) => '<span style="color:' + roleCol(roleOf(i)) + '">🎮' + (L.length > 1 ? (i + 1) + " " + T(({guard: "Head", rover: "Mover", all: "everything"})[roleOf(i)]) : " " + MWPad.name(g).replace(/[<>&"]/g, "")) + "</span>").join(" · ");
     if (PADI.innerHTML !== h) PADI.innerHTML = h;
   }
   const MM = E("canvas"); MM.id = "pv-map"; MM.width = MM.height = 220; MM.hidden = true; PS.appendChild(MM);
   function mapTick() {
     if (!PV.open || !simOn() || !window.MWPad) { MM.hidden = true; return; }
-    sim({}).then(r => { const m = r && r.mm; MM.hidden = !m || !pad(); if (m && pad()) MWPad.drawMap(MM, m, 40); });
+    sim({}).then(r => { const m = r && r.mm; MM.hidden = !m || !padsAll().length; if (m && padsAll().length) MWPad.drawMap(MM, m, 40); });
   }                // 470: the raw controller does not go to the simulator meanwhile
   // ---- open / close ----
   let vHome = null;
@@ -400,13 +412,14 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     }
   }
   window.pvOpen = open;
+  window.pvOk = okId; window.pvAct = id => (PV.open ? press(id) : act(id));   // the quick switches (530) for a later part
   // ---- ask when a controller connects on a phone / tablet (and not the usual hint of 470) ----
   const ASK = E("div"); ASK.id = "pv-ask"; ASK.hidden = true; document.body.appendChild(ASK);
   let askT = null;
   window.mwPadAsk = e => {
     const nm = String((e && e.gamepad && e.gamepad.id) || "").replace(/\(.*?\)/g, "").trim().slice(0, 40);
     if (PV.open) { toastT("🎮 " + T("Controller connected") + (nm ? ": " + nm : "")); return true; }
-    if (!handy() || P.ask === false) return false;
+    if (!handy() || P.ask === false || (window.SIMV && window.SIMV.open)) return false;      // the Sim-Ansicht (639zt) plays with it right away
     ASK.textContent = ""; ASK.appendChild(E("span", "", "🎮 " + T("Controller connected") + (nm ? ": " + nm : "") + " – " + T("Open the controller view?")));
     const b1 = E("button", "", T("Open")), b2 = E("button", "sec", T("Not now")), b3 = E("button", "sec", T("Don't ask again"));
     [b1, b2, b3].forEach(b => { b.type = "button"; });
@@ -429,6 +442,7 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     MN.appendChild(E_("div", "mut", T_("Full screen for phone and tablet: live picture and simulator, steered with a game controller or the fingers.")));
     if (P.ask === false) { const a = E_("button", "sec", T_("Ask again when a controller connects")); a.type = "button"; a.style.cssText = "width:100%;margin-top:6px";
       a.onclick = e => { e.stopPropagation(); P.ask = true; save(); a.remove(); }; MN.appendChild(a); }
+    PV_MENU_HOOKS.forEach(f => { try { f(MN, E_, T_); } catch (e) {} });
   };
   // ---- every second: state of the buttons, simulator there?, controller there? ----
   setInterval(() => {

@@ -6,14 +6,17 @@ extends RefCounted
 ##   Ziel (Klick in die Welt): hinfahren (zuerst hindrehen, wo die Lenkart das kann), auf 0.3 m anhalten.
 ##   bremse (0 … 1, L2): solange es vorwärts rollt, bremsen die Räder mit diesem Anteil des Bremsmoments; steht es, gilt cmd
 ##   (dann rückwärts). «Wie ein Auto»: die Vorderräder folgen dem Stick auch im Stand und beim Bremsen.
+## Turbo und Sprung im Power-Mode: roboter_fahrzeug_sprung.gd; koennen…() ist die Schnittstelle zu Auto-Power (roboter_autopower.gd).
 ## Kein Befehl = die Bremsen halten (ein Fahrzeug rollt nicht von selbst den Hang hinunter).
 
 const MODELL = preload("res://scripts/roboter_fahrzeug_modell.gd")
+const SPRUNG = preload("res://scripts/roboter_fahrzeug_sprung.gd")
 const BREMS_V := 0.12                  # m/s: langsamer = steht (dann fährt L2 rückwärts)
 const SPEICHER_KEYS := ["gang"]
 
 var m                                  # roboter_fahrzeug_modell.gd
 var ki = null
+var sprung = SPRUNG.new()              # Turbo und Sprung (beim Wanderwagen ohne Wirkung)
 var mode := ""                         # "" (steht) | "gang" (fährt)
 var gang := "auto":                    # = Lenkart
 	set(v):
@@ -85,6 +88,9 @@ func start_gang(g: String) -> void:
 
 
 func stop() -> void:
+	if m != null and sprung.m == m:
+		sprung.turbo_aus()
+		sprung.abbrechen()
 	mode = ""
 	cmd = Vector3.ZERO
 	bremse = 0.0
@@ -99,8 +105,40 @@ func set_goal(p: Vector3) -> void:
 	mode = "gang"
 
 
-func set_power(_on: bool) -> void:
-	pass                                               # (m.flott(): the model knows it)
+func set_power(on: bool) -> void:
+	"""(m.flott(): the model knows it) - aus: auch der Turbo ist weg, wer schon springt, landet noch"""
+	if not on and sprung.m != null:
+		sprung.turbo_aus()
+
+
+func turbo() -> bool:
+	sprung.m = m
+	return sprung.turbo()
+
+
+func springen() -> bool:
+	sprung.m = m
+	return sprung.springen()
+
+
+# ---- Schnittstelle «Können» (roboter_autopower.gd) ----------------------------------------------------------------------------
+func koennen() -> Dictionary:
+	sprung.m = m
+	return sprung.koennen() if sprung.gibt_es() else {}
+
+
+func koennen_abstand(art: String, hindernis: Dictionary) -> float:
+	sprung.m = m
+	return sprung.abstand(art, hindernis) if sprung.gibt_es() else 1.0
+
+
+func koennen_start(art: String, hindernis: Dictionary) -> bool:
+	sprung.m = m
+	return sprung.gibt_es() and sprung.start(art, hindernis)
+
+
+func koennen_laeuft() -> bool:
+	return sprung.laeuft()
 
 
 func start_ring() -> void:
@@ -156,11 +194,22 @@ func _ziel_befehl() -> Vector3:
 	return Vector3(0, vor * clampf(1.2 - absf(a), 0.3, 1.0), clampf(a * 2.0, -1.0, 1.0))
 
 
-func step(_dt: float) -> void:
+func step(dt: float) -> void:
 	if m == null or not m.built_ok:
 		return
 	m.lenkung = gang
+	sprung.m = m
+	sprung.step(dt * float(m.zeit()))
+	if sprung.laeuft():                                    # beim Sprung hält er Richtung und Tempo
+		mode = "gang"
+		gang_now = gang
+		m.bremsen = absf(sprung.v_soll) < 0.01
+		m.brems_anteil = 1.0
+		m.befehl = Vector3(sprung.v_soll, 0, 0)
+		return
 	var c := cmd
+	if sprung.turbo_t > 0.0 and c == Vector3.ZERO and goal == null:      # Turbo ohne Befehl: geradeaus
+		c = Vector3(0, 1, 0)
 	if goal != null and c == Vector3.ZERO and not goal_reached:
 		c = _ziel_befehl()
 	var fahrt := c.length() > 0.02
@@ -190,6 +239,8 @@ func step(_dt: float) -> void:
 		_:
 			wz = c.z * vmax / Vector2(rs * 0.5, spur * 0.5).length() * 0.8
 	m.befehl = Vector3(vx, vz, wz)
+	if sprung.turbo_t > 0.0:
+		m.befehl = sprung.zaehmen(m.befehl)
 
 
 class KiAus:

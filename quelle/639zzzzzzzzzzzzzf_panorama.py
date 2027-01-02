@@ -101,6 +101,13 @@
 #   * Rechte wie der Foto-Knopf (/api/quick): Administrator und Benutzer mit dem Recht «Schutz» (arm); App-Schlüssel und Bedienermodus
 #     wie beim Foto. Kind / Gast: 403. Protokoll: Start, Ende (Dauer, Methode), Abbruch (Grund, wer).
 # ----------------------------------------------------------------------------
+# Programmtext in der Zusatz-ZIP (PNR_PY, zd_exec; 31.12.2026, Platz in der Hauptdatei): gehört nicht zu Start, Schutz oder Alarm und
+#   umhüllt nichts davon. Ohne ZIP fehlt nur das Panorama: 220 (Zeitraffer macht dann Fotos), 570 (Knopf), 639zzzv und 639zzzzzzzzzzzzzi fragen
+#   vorher nach. Die gespeicherten Werte bleiben auch ohne ZIP erhalten (nächste Schleife).
+for _k, _v in {"pano_width": 180, "pano_rows": 2, "pano_join": "auto", "timelapse_kind": "photo", "pano_badge_place": False}.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v)
+
+PNR_PY = r'''
 import struct as _pnr_struct
 
 PNR_FOLDER = "📸 Panorama"
@@ -2698,3 +2705,5 @@ def pnr_selftest():
 
 
 SELFTEST_EXTRA.append(("Panorama / 360° photo (639zzzzzzzzzzzzzf)", pnr_selftest))
+'''
+zd_exec(PNR_PY and "\n" * 109 + PNR_PY, "639zzzzzzzzzzzzzf_panorama.py")   # same line numbers as this file

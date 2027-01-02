@@ -489,7 +489,8 @@ def web(datei, bilder):
                 pg.wait_for_function(zu_sehen, timeout=20000)
             pg.wait_for_timeout(1500)
             ok(pg.evaluate(zu_sehen), "der Link zeigt die Einstellung")
-            ok(pg.is_visible("#anz-hint") and "Push-Nachrichten kommen weiter" in pg.inner_text("#anz-hint"), "Hinweis steht darunter")
+            pg.click("#ms-bar .sg-i")                      # 31.12.2026 (moveeye-9): lange Erklärungen stehen hinter dem ⓘ der Seite
+            ok(pg.is_visible("#ms-page .sg-itx") and "Push-Nachrichten kommen weiter" in pg.inner_text("#ms-page .sg-itx"), "der Hinweis steht hinter dem ⓘ")
             if bilder:
                 pg.locator(feld).scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, "anzeige_einstellung_handy.png"))
             for bad in ("example.org", "javascript:alert(1)", "https://a:b@example.org/", "https://example.org/?token=abc"):

@@ -257,12 +257,17 @@ def teil_b(datei, tmp, bilder):
                             pg.screenshot(path=os.path.join(bilder, f"{bild}_{tag}_{k + 1}.png"))
                         # Menü-Umbau 06.12.2026 (Entscheid D): lange Karten in Unterabschnitte «Name ▸» geteilt (Farben, Signale, Kanäle) - wie
                         # ein Tippen aufklappen, dann müssen die Zeilen sichtbar dastehen (inner_text liest nur Sichtbares)
-                        nsub = pg.evaluate("""s => { const v = document.querySelector('[data-view="sec:' + s + '"]'); let n = 0;
-                            v.querySelectorAll('details.msub').forEach(d => { if (!d.open) { const sm = d.querySelector(':scope > summary'); if (sm) sm.click(); else d.open = true; } n++; });
-                            return n; }""", sec)
-                        pg.wait_for_timeout(400)
+                        # moveeye-9: jeder Unterabschnitt ist eine eigene Seite – antippen, lesen, was dort sichtbar steht, «‹ Zurück»
                         v.screenshot(path=os.path.join(bilder, f"{bild}_{tag}.png"))
-                        body = v.inner_text()
+                        sub = '[data-view="sec:%s"] details.msub' % sec
+                        nsub, body = pg.locator(sub).count(), v.inner_text()
+                        for n in range(nsub):
+                            sm = pg.locator(sub).nth(n).locator(":scope > summary")
+                            sm.scroll_into_view_if_needed(); sm.click(); pg.wait_for_timeout(400)
+                            pg.screenshot(path=os.path.join(bilder, f"{bild}_{tag}_u{n + 1}.png"))
+                            body += "\n" + v.inner_text()
+                            pg.click("#ms-back"); pg.wait_for_timeout(400)
+                        ok(pg.locator(sub).count() == nsub and pg.locator(sub).first.locator(":scope > summary").is_visible(), f"{tag}: {sec}: «‹ Zurück» führt wieder zur Karte")
                         ok(nsub >= 2, f"{tag}: {sec} in Unterabschnitten «Name ▸» ({nsub})")
                         if sec == "Status LED":
                             ok("«Ich sehe dich»" in body and "Update läuft" in body and "Farbe «Gäste erwartet»" in body, f"{tag}: neue Zeilen der Status-LED")

@@ -4,7 +4,7 @@ extends Node3D
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
 const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
-const VERSION := "3.154.0"
+const VERSION := "3.159.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -41,6 +41,8 @@ var Game = preload("res://scripts/game.gd")
 var GrafikHoch = preload("res://scripts/grafik_hoch.gd")   # F1 «Grafikstufe Hoch» (Forward+: GI, Nebel, Spiegelungen, Oberflächen)
 var hoch                              # grafik_hoch.gd (null until _ready)
 var natur                             # grafik_natur.gd: Wasser und Himmel (echte Wolken, Morgen-/Abendrot, Dunst; nicht Lite)
+var himmel                            # himmel.gd: neuer Himmel nur im Fenster
+var schnee                            # schnee.gd: tiefer Schnee nur im Fenster
 var TestRun = preload("res://scripts/testrun.gd")
 var Life = preload("res://scripts/life.gd")
 var stories                           # events.gd: break-in, barbecue, coming home ... (3D-3.40)
@@ -278,10 +280,12 @@ const MAST_MAX := 4.0
 const MAST_MIN_6RAD := 0.5             # 20.12.2026 (Besitzer): mit 6 Rädern geht die Stange nur bis 0,5 m (der Kopf steckt sonst im Rumpf)
 var mast_h := HEAD_H                  # 3D-3.57: length of the pole with the camera head (m), adjustable (Mover, Erkunden)
 var mast_pole: MeshInstance3D
+var dreibein: Node3D = null           # dreibein.gd: ohne Mover steht der Kopf auf einem Dreibein
 var mover_on := false                 # «Mover simulieren»: a tracked vehicle under MoveEye, driven by its second stick
 var mover_max := 0.8                  # top speed (m/s) when MoveEye drives (setting «Höchstgeschwindigkeit des Movers»)
 var ex_speed := 1.8                   # 13.11.2026: top speed while exploring (explore.gd SPEEDS 1.8 … 10 m/s), kept between sessions
 var ex_ptempo := 3.0                  # 21.11.2026 «Frei erkunden»: running speed of the own figure (explore_person.gd TEMPI 1.8 … 40 m/s)
+var ex_ueberall := false              # «Überall hochlaufen» (Entwickler, Nr. sim-81): aus = über 42° rutscht die Figur (erkunden_hang.gd)
 var ex_schnell := true                # ... fast run for tests on (Entwickler); off = the normal running speed (3.45 m/s)
 var ex_figur := {}                    # «Frei erkunden» Etappe 2: the own figure (erkunden_figur.gd, window erkunden_gestalten.gd)
 var ex_maggie := false                # ... Maggie comes along (erkunden_begleiter.gd)
@@ -547,6 +551,12 @@ func _ready() -> void:
 	natur = preload("res://scripts/grafik_natur.gd").new()
 	natur.main = self
 	add_child(natur)
+	himmel = preload("res://scripts/himmel.gd").new()
+	himmel.main = self
+	add_child(himmel)
+	schnee = preload("res://scripts/schnee.gd").new()
+	schnee.main = self
+	add_child(schnee)
 	if hoch.stufe in ["hoch", "ultra"]:        # the file of grafik_hoch.gd decides (it falls back to Normal if Vulkan failed)
 		grafik_mode = hoch.stufe
 	elif grafik_mode in ["hoch", "ultra"]:
@@ -1736,6 +1746,7 @@ func _build_head() -> void:
 	white_light.light_energy = 0.0
 	white_light.light_color = Color(1.0, 0.97, 0.92)
 	white_light.position = Vector3(0, 0.15, 0)
+	white_light.visible = false                          # haeuser-1: aus = nicht gezeichnet (sonst fehlt grossen Dingen vor dem Kopf im Compatibility-Renderer der Grunddurchgang)
 	head_pitch.add_child(white_light)
 	ir_light = SpotLight3D.new()
 	ir_light.spot_range = 28.0
@@ -1751,10 +1762,18 @@ func _build_head() -> void:
 	head_pitch.add_child(hmi)
 	head_box = hmi
 	var pole := MeshInstance3D.new()
-	pole.mesh = box(0.06, 1.0, 0.06)
-	pole.material_override = mat(Color(0.2, 0.2, 0.2))
-	head.add_child(pole)
+	var rohr := CylinderMesh.new()                       # Nr. sim-72: rund, steht im rig (nur der Kopf dreht)
+	rohr.top_radius = 0.024
+	rohr.bottom_radius = 0.027
+	rohr.height = 1.0
+	rohr.radial_segments = 16
+	rohr.rings = 1
+	pole.mesh = rohr
+	pole.material_override = mat(Color(0.56, 0.58, 0.61))
+	pole.layers = 256                                    # (wie das eigene Gehäuse: die eigene Kopfkamera sieht es nicht)
+	rig.add_child(pole)
 	mast_pole = pole
+	dreibein = preload("res://scripts/dreibein.gd").bauen(self, rig, 256)
 	set_mast(mast_h)
 
 
@@ -1763,10 +1782,22 @@ func set_mast(h: float) -> void:
 	mast_h = clampf(h, mast_min(), MAST_MAX)
 	if head != null:
 		head.position.y = mast_h
-	if mast_pole != null:
-		var pl := maxf(0.01, mast_h - mast_foot)
-		mast_pole.scale = Vector3(1, pl, 1)
-		mast_pole.position = Vector3(0, -pl / 2.0, 0)
+	stange(0.0)
+
+
+func stange(ab: float) -> void:
+	"""Nr. sim-72: was den Kopf trägt, bis ab m unter seine Mitte (gehaeuse.gd drop): auf dem Mover eine Stange, sonst das Dreibein"""
+	if mast_pole == null:
+		return
+	var auf_mover: bool = chassis != null and chassis.is_visible_in_tree()
+	var pl := maxf(0.01, mast_h - ab - mast_foot)
+	mast_pole.scale = Vector3(1, pl, 1)
+	mast_pole.position = Vector3(0, mast_foot + pl / 2.0, 0)
+	mast_pole.visible = auf_mover
+	if dreibein != null:
+		dreibein.visible = not auf_mover
+		if not auf_mover:
+			dreibein.setze(mast_h - ab)
 
 
 func mast_min() -> float:
@@ -1913,6 +1944,7 @@ func set_mover(on: bool) -> void:
 		chassis.visible = on
 	if not on and rig != null:
 		mover_home()
+	set_mast(mast_h)                                     # Stange oder Dreibein (Nr. sim-72)
 
 
 func set_fahrwerk(v: String) -> void:
@@ -3022,6 +3054,7 @@ func _process(dt: float) -> void:
 				v.startle()
 	var wl_k: float = clampf(float(L.get("white_level", 1.0)), 0.05, 1.0) if L.get("white", false) else 1.0   # gaeste-licht: MoveEye dims / fades (white_level)
 	white_light.light_energy = 9.0 * wl_k if wl_on else 0.0
+	white_light.visible = wl_on
 	# gaeste-licht (review 22.11.2026): MoveEye's guide light (lights.guide) is a narrow, readable pool on the ground;
 	# otherwise the wide light as before
 	white_light.spot_angle = GUIDE_SPOT_DEG if (bool(L.get("guide", false)) and bool(L.get("white", false))) else 32.0
@@ -3640,7 +3673,7 @@ func info() -> Dictionary:
 			"cameras": [{"id": 0, "name": "Head camera (NoIR)", "w": CAM_W[0], "h": CAM_H[0], "fps": CAM_FPS[0], "fov_h": CAM_FOV[0], "fov_v": 41.0, "on_head": true, "noir": true},
 						weit.cam_info()],          # 3D-4.17: the wide camera with its mount (weitwinkel.gd)
 			"thermal": simint.thermal_info() if simint != null else {"w": TH_W, "h": TH_H, "fps": th_fps, "fov_h": TH_FOV, "fov_v": 35.0, "unit": "C", "on_head": true},
-			"view": {"input": 1, "path": "/view.mjpg", "padview": 1},
+			"view": {"input": 1, "path": "/view.mjpg", "padview": 1, "fps": int(_mod("kamera").view_fps_max())},
 			"features": preload("res://scripts/ui_gemeinsam.gd").features(),   # P1: what this simulator can (menu1 = gids sys / extras …)
 			"sensors": [{"name": "Wohnwagen-Tür", "kind": "door"}, {"name": "PIR Zelt", "kind": "pir"}, {"name": "Gas Wohnwagen", "kind": "gas"}, {"name": "Velo", "kind": "tag"},
 						{"name": "PIR Gerät", "kind": "pir"}],     # real-pir-ton: AS312 at the front of the housing (pir.gd)
@@ -4760,7 +4793,7 @@ func restart_args() -> PackedStringArray:
 	return _mod("start").restart_args()
 
 
-const KEEP := ["servo_typ", "sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um", "sm_bild_an", "sm_tasten", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_ticks", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "pflanzen_spiel", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
+const KEEP := ["servo_typ", "ex_ueberall", "sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um", "sm_bild_an", "sm_bild_alles", "sm_tasten", "sm_lenken", "pad_auto", "pad_gelernt", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_ticks", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "pflanzen_spiel", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
 		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "season_day", "laden_zu", "start_wahl", "spiel_anzeigen", "tablet_an", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_ankunft", "ex_ankunft_da", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
 var _settings_dirty := false
 
@@ -4910,6 +4943,8 @@ var sm_kopf_tempo := 1.0
 var sm_kopf_tot := 0.1
 var sm_kopf_um := false
 var sm_bild_an := true                 # das kleine Bild der SpaceMouse (MENU lang)
+var sm_bild_alles := false             # … mit allen Tasten statt nur 1 bis 4 und der Kappe (Nr. sim-76)
+var sm_lenken := 0.5                   # als Spielfigur beim Laufen lenken: 0 weich … 1 direkt (Nr. sim-76)
 var sm_tasten := {}                    # eigene Belegung (spacemouse_belegung.gd)
 var pad_dead := 0.12                  # 3D-3.96: dead zone of the controller sticks (stick drift; 3D-3.97: round, per stick)
 var pad_auto := true                  # 3D-3.97: learn the rest position by itself while a stick rests
@@ -4919,6 +4954,8 @@ var legende_an := true                # 29.11.2026: Controller-Legende zeigen (l
 var legende_ort := {}                 # 29.11.2026: Ort / ausgeblendet pro Modus, z. B. {"padhud:kapitel": {x, y, aus}} (legende.gd)
 var pad_swap := false                 # 3D-4.13: swap the sticks (left = rover / walk, right = head / look)
 var pad_rumble := true                # 3D-4.13: vibration of the controller (erwischt, Treffer, Alarm, Kamera sieht dich)
+var padlernen                         # Nr. sim-71: pad_lernen.gd - «Controller anlernen»
+var pad_gelernt := {}                 # what it learnt per controller (saved)
 var padmap                            # 3D-4.13: padmap.gd - ONE controller mapping for the window, explore, game, MoveEye
 var padhud                            # 3D-4.13: padhud.gd - chips of the controllers, direction, focus ring
 var padtest
@@ -4949,6 +4986,8 @@ func _over_hud(p: Vector2) -> bool:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if tablet_an and explore != null and explore.finger_umsehen(ev):
+		return                                         # Nr. sim-83
 	if home_editor != null and home_editor.handle_input(ev):
 		return                                         # 3D-3.73: the building kit (right click = away)
 	if patrol != null and patrol.handle_input(ev):
@@ -5933,7 +5972,7 @@ var _in_pos := Vector2.ZERO
 var _in_mask := 0
 var _rkeys := {}                       # keys held from MoveEye -> time when they are let go by themselves
 const VIEW_MAX_W := 1024
-# 3D-3.58: the browser asks for its size (width × pixel density), quality and WebP (/view.jpg?w=&q=&fmt=)
+# 3D-3.58: the browser asks for its size (width × pixel density), quality and WebP (/view.jpg?w=&q=&fmt=&fps=)
 var view_w := VIEW_MAX_W
 var view_q := 0.72
 var view_webp := false

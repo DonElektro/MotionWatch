@@ -46,12 +46,17 @@ var kurs := 0.0                        # heading it keeps while it is not steere
 var kurs_da := false
 var fang := 0.10                       # s: how far a landing foot is set in the direction the body runs away to
 var _v := Vector3.ZERO                 # speed of the body, smoothed
+const KANTE_FREI := 0.05                # m: so weit neben einer Stufenkante setzt er den Fuss beim Schritt auf (Sohle 4 cm)
+const KANTE_WEG := [0.0, 0.015, -0.015, 0.03, -0.03, 0.045, -0.045, 0.06, -0.06]
+const HAENGT := 0.04                    # m: so weit hinter dem Soll berührt der Fuss etwas: er hängt an einer Stufe
+var kante := {}                        # leg id -> m along his way: this shift, kept while the foot stands
 var nach := {}                         # leg id -> Vector2: this shift, kept while the foot stands
 var sanft := 0.5                       # 0 … 1: how gently the foot comes down (1 = no speed at the end, but it drags)
 var mitlauf := 1.0
 var wiegen := 0.0                      # 0 … 1: how much the body sways over the standing feet
 var umklappen := 0.0                   # > 0: the legs swing through after a fall (s since then)
 var umgefallen := 0                    # how often (tests, display)
+var nicht_klettern := false            # Auto-Power steuert gerade (roboter_autopower.gd)
 
 
 func _init() -> void:
@@ -456,13 +461,52 @@ func _stoss_aus() -> void:
 	m.stoss_kraft = 1.0
 
 
-func springen() -> bool:
+func springen(satz := {}) -> bool:
 	"""weit und hoch, nur im Power-Mode; mit Fahrbefehl nach vorne, ohne senkrecht hoch"""
 	if not bool(m.power) or umklappen > 0.0 or lage < 0.0 or mode in ["umdrehen", "prog", "sprung"]:
 		return false
 	goal = null
 	_hand_weg()
+	sprung.nimm(satz)
 	sprung.start()
+	return true
+
+
+# ---- Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd) --------------------------------------------------------
+func koennen() -> Dictionary:
+	"""gemessen 30.12.2026 im ganzen Ablauf (Anlauf, Sprung, weitergehen), je 6 gestörte Läufe bei 1 ×, 2 × und 4 ×: 0.35 m hinauf und über eine
+	12 cm dicke Mauer von 0.25 m immer beim ersten Sprung und ohne Sturz; bei 0.30 m kommt er auch immer hinüber, fiel aber in 2 von 18 Läufen
+	um. Bis 1.3 × versucht er es, höchstens zweimal"""
+	return {"hinauf": 0.35, "drueber": 0.25, "drueber_tiefe": 0.16, "versucht": 1.3}
+
+
+func koennen_abstand(art: String, h: Dictionary) -> float:
+	return sprung.satz_fuer(art, h)["ab"]
+
+
+func koennen_start(art: String, h: Dictionary) -> bool:
+	cmd = Vector3(0, 1, 0)
+	return springen(sprung.satz_fuer(art, h))
+
+
+func koennen_laeuft() -> bool:
+	return mode == "sprung" or umklappen > 0.0
+
+
+func koennen_fertig(art: String) -> void:
+	"""oben angekommen: die Hinterfüsse stehen nahe an der Kante, die ersten Schritte Tritt für Tritt"""
+	if art == "hinauf":
+		klettert = true
+		_kletter_t = 5.0
+
+
+func koennen_bereit() -> bool:
+	"""nach einem Sturz: zuerst auf die Oberseite drehen"""
+	if umklappen > 0.0 or mode == "umdrehen":
+		return false
+	if lage < 0.0:
+		umdrehen()
+		return false
 	return true
 
 
@@ -592,9 +636,11 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 
 
 func _gang_step(dt: float) -> void:
-	if gang == "auto" or gang == "klettern":
+	if nicht_klettern:                                     # Auto-Power: er geht aussen herum oder nimmt Anlauf (Nr. sim-68)
+		klettert = false
+	elif gang == "auto" or gang == "klettern":
 		_vorschau(dt)
-	if gang == "klettern" or (gang == "auto" and klettert):
+	if (gang == "klettern" and not nicht_klettern) or (gang == "auto" and klettert):
 		if knie_auto and not kl.an and _knie_passend():
 			return                                         # (first the knees, then it goes on by itself)
 		_klettern_step(dt)
@@ -631,7 +677,7 @@ func _gang_step(dt: float) -> void:
 		for s in [-1, 1]:
 			speed = maxf(speed, Vector2(vx + om * s * foot_z, vz - om * m.leg_x(i)).length())
 	_umsehen(dt, lvl, bx.origin, Vector2(vx, vz))
-	gang_now = _auto_gang(speed) if gang == "auto" else gang
+	gang_now = _auto_gang(speed) if gang == "auto" or gang == "klettern" else gang
 	var kr := gang_now == "krabbeln"
 	var h_ziel := hoehe
 	if kr:                                                 # as low as the obstacle asks for (body 12 cm high, 1.5 cm to spare)
@@ -720,7 +766,14 @@ func _gang_step(dt: float) -> void:
 			if schwingt:
 				na = na.lerp(weg, clampf(dt * 25.0, 0.0, 1.0))
 				breit[id] = lerpf(float(breit[id]), foot_ziel, clampf(dt * 18.0, 0.0, 1.0))
+				if gang_now == "schritt" and anpassen and u / sw < 0.85:
+					var dorthin := Vector2(vx, vz) * (1.0 - u / sw) * sw * T      # (so weit kommt der Körper noch, bis der Fuss aufsetzt)
+					var ziel_f := po + lvl * Vector3(a2.x + na.x - schieben.x + dorthin.x, 0.0, q * float(breit[id]) + a2.y + na.y - schieben.y + dorthin.y)
+					kante[id] = move_toward(float(kante.get(id, 0.0)), _neben_kante(ziel_f, fx, po.y, float(ydes[i]) - hh), dt * 0.6)
+				elif gang_now != "schritt":
+					kante[id] = 0.0
 			nach[id] = na
+			na.x += float(kante.get(id, 0.0))
 			off += na
 			var f := Vector3(off.x - schieben.x, 0.0, q * float(breit[id]) + off.y - schieben.y)
 			if anpassen:
@@ -735,13 +788,28 @@ func _gang_step(dt: float) -> void:
 			else:
 				f.y = fh - hh + y
 			if schwingt and runter and m.foot_contact(i, s):      # touched down early (stone, step): it stays there
-				f.y = maxf(f.y, m.knoechel(i, s).y - float(ydes[i]))
-				schwingt = false
+				var kn: Vector3 = m.knoechel(i, s)
+				if gang_now == "schritt" and u / sw < 0.95 and (po + lvl * f - kn).dot(fx) * signf(vx) > HAENGT:
+					f.y = maxf(f.y, kn.y - float(ydes[i]) + 0.03)      # he hangs on the edge of a step: over it, not a short step
+				else:
+					f.y = maxf(f.y, kn.y - float(ydes[i]))
+					schwingt = false
 			if fuss_z.has(id):
 				fuss_z[id]["schwingt"] = schwingt
 			var rel := Vector3(xi + f.x, f.y + float(ydes[i]) - ym, f.z)       # from the middle of the body, level frame
 			_setze_gang(d, i, s, (ist if schwingt else soll).inverse() * rel)
 	apply(d)
+
+
+func _neben_kante(p: Vector3, fx: Vector3, oben: float, sonst: float) -> float:
+	"""m along his way: how far the landing foot has to move so that the whole sole lies on one step (on an edge it slips off)"""
+	for v in KANTE_WEG:
+		var g := []
+		for k in [-1.0, 0.0, 1.0]:
+			g.append(_ground_at(p + fx * (float(v) + k * KANTE_FREI), oben, sonst))
+		if absf(g[0] - 2.0 * g[1] + g[2]) < 0.02:              # (a slope is no edge)
+			return v
+	return 0.0
 
 
 func _stuetz_mitte(g: String, beta: float, ph: float, foot_z: float) -> Vector2:
@@ -870,6 +938,7 @@ func aufgestellt() -> void:
 	knie_je = {}
 	breit = {}
 	nach = {}
+	kante = {}
 	fuss_z = {}
 	wiegen = 0.0
 	_amp = 0.0

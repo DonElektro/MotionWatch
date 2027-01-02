@@ -120,4 +120,13 @@ sp_kit_action      «Five Armies» Kevin MacLeod (incompetech.com), Licensed und
                    License, http://creativecommons.org/licenses/by/4.0/ (96 kbit/s)
 sp_kit_entdeckung  «Epic loop» CodeManu (https://opengameart.org/content/orchestral-adventure), CC BY 3.0,
                    https://creativecommons.org/licenses/by/3.0/ (96 kbit/s)
+
+Musik zur Wahl im Spiel-Ton (pakete/musik/wahl_*.ogg, erst beim Wählen geladen) – Namensnennung nach CC BY
+-----------------------------------------------------------------------------------------------------------------
+wahl_teller        «Teller of the Tales» Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
+                   License, http://creativecommons.org/licenses/by/4.0/ (gekürzt auf 170 s, ausgeblendet, 96 kbit/s)
+wahl_pippin        «Pippin the Hunchback» Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
+                   License, http://creativecommons.org/licenses/by/4.0/ (gekürzt auf 170 s, ausgeblendet, 96 kbit/s)
+wahl_fiddles       «Fiddles McGinty» Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
+                   License, http://creativecommons.org/licenses/by/4.0/ (gekürzt auf 170 s, ausgeblendet, 96 kbit/s)
 Werkzeug: werkzeuge/musik/vorschau.py (Kandidaten und Quellen: werkzeuge/musik/kandidaten.json).

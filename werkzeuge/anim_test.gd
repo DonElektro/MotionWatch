@@ -20,6 +20,7 @@ func ok(what: String, cond: bool) -> void:
 
 
 func _initialize() -> void:
+	preload("res://scripts/besucher_schoen.gd").aus = true     # Nr. sim-77: hier das Gesicht der einfachen Figuren; das der neuen prüft besucher_schoen_test
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main

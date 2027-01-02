@@ -947,7 +947,11 @@ LUPE_JS = r"""
   }
   window.mwLupe = {open: open, close: close, state: () => ({on: S.on, view: view(), ref: S.R, pose: S.P, cam: S.cam, hi: S.hi, follow: S.follow, sharp: S.sharp,
                    canAim: canAim(), info: S.info, msg: MSG ? MSG.textContent : ""}), zoomTo: b => { const s = clamp(Math.max(b[2], b[3]), 1 / ZMAX(), 1);
-                   setView(b[0] + b[2] / 2 - s / 2, b[1] + b[3] / 2 - s / 2, s); S.want = true; soon(); }, fit: fitTools};
+                   setView(b[0] + b[2] / 2 - s / 2, b[1] + b[3] / 2 - s / 2, s); S.want = true; soon(); },
+                   // 639zzzzzzzzxt (controller): f > 1 = closer, < 1 = away, always in the middle of the picture (the head turns, the zoom stays); back at 1:1 = closed
+                   zoom: f => { if (!S.on) { if (f <= 1 || !img() || !img().naturalWidth) return 1; open("pad"); if (!S.on) return 1; S.hint = ""; }
+                     const s = clamp(S.v[2] / f, 1 / ZMAX(), 1); if (s >= 0.999) { close(); return 1; }
+                     S.v = [(1 - s) / 2, (1 - s) / 2, s]; S.R = null; paint(); soon(); return 1 / s; }, fit: fitTools};
   tools(); hook();
 })();
 """

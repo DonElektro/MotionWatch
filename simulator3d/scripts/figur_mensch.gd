@@ -721,7 +721,7 @@ func sync(dt: float) -> void:
 		var wf := _w_full
 		var keep_x: float = br.position.x if a.variant == "drunk" else 0.0
 		br.position = Vector3(lerpf(keep_x, br.position.x, wf), br.position.y * wf, br.position.z * wf)
-		br.rotation = Vector3(br.rotation.x * wf, 0.0, br.rotation.z if a.variant == "drunk" else br.rotation.z * wf)
+		br.rotation = Vector3(br.rotation.x * wf, 0.0, br.rotation.z if a.variant == "drunk" else br.rotation.z * wf + a.kurve_lage * (1.0 - wf))   # (kurve_lage: Nr. sim-76)
 		return
 	var d2 := _acc
 	_acc = 0.0

@@ -52,10 +52,10 @@ Neue Version holen, prüfen, wechseln – und zurück, wenn sie nicht läuft.
 Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer eigenen Funktion in die Liste `ROUTE_HOOKS` ein (Phase 2, statt Hüllen um `smalltv_routes`).
 
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
-2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (28 Einträge aus 28 Teilen, Liste unten)), `ROLE_NEXT` (040)
-3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (114 Einträge aus 113 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+94 Teile ändern es)), `HELP_PAGE` (540 (+168 Teile ändern es))
-5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (67 Einträge aus 67 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
+2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (29 Einträge aus 29 Teilen, Liste unten)), `ROLE_NEXT` (040)
+3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (117 Einträge aus 116 Teilen, Liste unten)), `smalltv_routes` (552)
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+95 Teile ändern es)), `HELP_PAGE` (540 (+172 Teile ändern es))
+5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (70 Einträge aus 70 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
 
@@ -413,31 +413,36 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `LOG_TEXT_HOOKS` (390, 1 Einträge): 639zzzzzzzzzzzzzzp `prt_text`
 - `LUPE_SVC_HOOKS` (639zzzl, 1 Einträge): 639zzzzzzzzzzzzzq `bs_service`
 - `MOVER_HAND_HOOKS` (070, 1 Einträge): 639zzzzzzzzzzzzzzf `lambda who: fm_pause(who)`
-- `PADPI_CLOSE_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_close`
-- `PADPI_EVENT_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_event` → 639zzzzzzzzxq `_ps5src_pad_event`
+- `PADPI_API_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxu `_kxp_api`
+- `PADPI_BT_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxu `_kxp_bt`
+- `PADPI_CLOSE_HOOKS` (639zzzzzzzzx, 3 Einträge): 639zzzzzzzzxp `_ps5pad_close` → 639zzzzzzzzxr `_simplay_close` → 639zzzzzzzzxu `_kxp_close`
+- `PADPI_DEV_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxu `kxp_is_pad`
+- `PADPI_EVENT_HOOKS` (639zzzzzzzzx, 4 Einträge): 639zzzzzzzzxp `_ps5pad_event` → 639zzzzzzzzxq `_ps5src_pad_event` → 639zzzzzzzzxr `_simplay_event` → 639zzzzzzzzxu `_kxp_event`
 - `PADPI_LED_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_led`
-- `PADPI_STATE_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_state` → 639zzzzzzzzxq `_ps5src_state`
-- `PADPI_TICK_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_tick` → 639zzzzzzzzxq `_ps5src_pad_tick`
-- `PADPI_TK_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxq `_ps5src_tk_rows`
-- `PADPI_WAIT_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_wait`
-- `PAGE_FILTERS` (510, 67 Einträge): 510 `_pf_puls` → 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639sb `_pf_anzeige` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzsa `_pf_news` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzk_claude_zzzzzzzzz_wissen `_pf_cck` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_host_demo `_pf_host_party` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzh `_pf_639zzzzzzh` → 639zzzzzzi `_pf_639zzzzzzi` → 639zzzzzzj `_pf_639zzzzzzj` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzm `_pf_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmc `_pf_639zzzzzzzzzzzzzmc` → 639zzzzzzzzzzzzzq `_pf_blatt` → 639zzzzzzzzzzzzzu `_pf_mo` → 639zzzzzzzzzzzzzv `_pf_stil` → 639zzzzzzzzzzzzzva `_pf_ui` → 639zzzzzzzzzzzzzvb `_pf_ku` → 639zzzzzzzzzzzzzvd `_pf_kbm` → 639zzzzzzzzzzzzzw `_pf_ledpunkte` → 639zzzzzzzzzzzzzzf `_pf_fm` → 639zzzzzzzzzzzzzzs `_pf_ss` → 639zzzzzzzzzzzzzzw `_pf_wr` → 639zzzzzzzzzzzzzzx_nachtstart `_pf_ns` → 639zzzzzzzzzzzzzzx_verbindung `_pf_cn` → 639zzzzzzzzzzzzzzy `_pf_ar`
+- `PADPI_OPEN_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxu `_kxp_open`
+- `PADPI_RAW_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxu `_kxp_raw`
+- `PADPI_STATE_HOOKS` (639zzzzzzzzx, 3 Einträge): 639zzzzzzzzxp `_ps5pad_state` → 639zzzzzzzzxq `_ps5src_state` → 639zzzzzzzzxu `_kxp_state`
+- `PADPI_TICK_HOOKS` (639zzzzzzzzx, 4 Einträge): 639zzzzzzzzxp `_ps5pad_tick` → 639zzzzzzzzxq `_ps5src_pad_tick` → 639zzzzzzzzxr `_simplay_tick` → 639zzzzzzzzxu `_kxp_tick`
+- `PADPI_TK_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxq `_ps5src_tk_rows` → 639zzzzzzzzxu `_kxp_tk_rows`
+- `PADPI_WAIT_HOOKS` (639zzzzzzzzx, 3 Einträge): 639zzzzzzzzxp `_ps5pad_wait` → 639zzzzzzzzxr `_simplay_wait` → 639zzzzzzzzxu `_kxp_wait`
+- `PAGE_FILTERS` (510, 70 Einträge): 510 `_pf_puls` → 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639sb `_pf_anzeige` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzsa `_pf_news` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzk_claude_zzzzzzzzz_wissen `_pf_cck` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_host_demo `_pf_host_party` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzh `_pf_639zzzzzzh` → 639zzzzzzi `_pf_639zzzzzzi` → 639zzzzzzj `_pf_639zzzzzzj` → 639zzzzzzzzxt `_pf_knw` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzm `_pf_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmc `_pf_639zzzzzzzzzzzzzmc` → 639zzzzzzzzzzzzzq `_pf_blatt` → 639zzzzzzzzzzzzzu `_pf_mo` → 639zzzzzzzzzzzzzv `_pf_stil` → 639zzzzzzzzzzzzzva `_pf_ui` → 639zzzzzzzzzzzzzvb `_pf_ku` → 639zzzzzzzzzzzzzvd `_pf_kbm` → 639zzzzzzzzzzzzzw `_pf_ledpunkte` → 639zzzzzzzzzzzzzzf `_pf_fm` → 639zzzzzzzzzzzzzzs `_pf_ss` → 639zzzzzzzzzzzzzzw `_pf_wr` → 639zzzzzzzzzzzzzzx_nachtstart `_pf_ns` → 639zzzzzzzzzzzzzzx_verbindung `_pf_cn` → 639zzzzzzzzzzzzzzy `_pf_ar` → 639zzzzzzzzzzzzzzyb `_pf_sg` → 639zzzzzzzzzzzzzzyc `_pf_ls`
 - `PS5PAD_ON_HOOKS` (639zzzzzzzzxp, 1 Einträge): 639zzzzzzzzxq `_ps5src_pi_on`
-- `ROLE_HOOKS` (040, 28 Einträge): 639sb `_ra_anzeige` → 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzxq `_ra_639zzzzzzzzxq_ps5in` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi` → 639zzzzzzzzzzzzzm `_ra_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmb `_ra_639zzzzzzzzzzzzzmb` → 639zzzzzzzzzzzzzq `_ra_639zzzzzzzzzzzzzq` → 639zzzzzzzzzzzzzu `_ra_639zzzzzzzzzzzzzu` → 639zzzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzzw `_ra_639zzzzzzzzzzzzzzw` → 639zzzzzzzzzzzzzzx_nachtstart `_ra_639zzzzzzzzzzzzzzx` → 639zzzzzzzzzzzzzzx_verbindung `_ra_cn` → 639zzzzzzzzzzzzzzy `_ra_639zzzzzzzzzzzzzzy`
-- `ROUTE_HOOKS` (550, 114 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639sb `_anzeige_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639wga `_639wga_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzra `_639zzra_routes` → 639zzrb `_639zzrb_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_host_testen `_ht_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzj `_639zzzzzzj_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzxq `_639zzzzzzzzxq_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes` → 639zzzzzzzzzzzzzm `_639zzzzzzzzzzzzzm_routes` → 639zzzzzzzzzzzzzmb `_639zzzzzzzzzzzzzmb_routes` → 639zzzzzzzzzzzzzq `_639zzzzzzzzzzzzzq_routes` → 639zzzzzzzzzzzzzu `_639zzzzzzzzzzzzzu_routes` → 639zzzzzzzzzzzzzx `_639zzzzzzzzzzzzzx_routes` → 639zzzzzzzzzzzzzzf `_639zzzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzzs `_ss_routes` → 639zzzzzzzzzzzzzzw `_639zzzzzzzzzzzzzzw_routes` → 639zzzzzzzzzzzzzzx_letzte_nacht `_ln_routes` → 639zzzzzzzzzzzzzzx_nachtstart `_639zzzzzzzzzzzzzzx_routes` → 639zzzzzzzzzzzzzzx_verbindung `_cn_routes` → 639zzzzzzzzzzzzzzy `_639zzzzzzzzzzzzzzy_routes`
+- `ROLE_HOOKS` (040, 29 Einträge): 639sb `_ra_anzeige` → 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzxq `_ra_639zzzzzzzzxq_ps5in` → 639zzzzzzzzxr `_ra_639zzzzzzzzxr_simplay` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi` → 639zzzzzzzzzzzzzm `_ra_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmb `_ra_639zzzzzzzzzzzzzmb` → 639zzzzzzzzzzzzzq `_ra_639zzzzzzzzzzzzzq` → 639zzzzzzzzzzzzzu `_ra_639zzzzzzzzzzzzzu` → 639zzzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzzw `_ra_639zzzzzzzzzzzzzzw` → 639zzzzzzzzzzzzzzx_nachtstart `_ra_639zzzzzzzzzzzzzzx` → 639zzzzzzzzzzzzzzx_verbindung `_ra_cn` → 639zzzzzzzzzzzzzzy `_ra_639zzzzzzzzzzzzzzy`
+- `ROUTE_HOOKS` (550, 117 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639sb `_anzeige_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639wga `_639wga_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzra `_639zzra_routes` → 639zzrb `_639zzrb_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_host_testen `_ht_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzj `_639zzzzzzj_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzxq `_639zzzzzzzzxq_routes` → 639zzzzzzzzxr `_639zzzzzzzzxr_routes` → 639zzzzzzzzxt `_knw_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes` → 639zzzzzzzzzzzzzm `_639zzzzzzzzzzzzzm_routes` → 639zzzzzzzzzzzzzmb `_639zzzzzzzzzzzzzmb_routes` → 639zzzzzzzzzzzzzq `_639zzzzzzzzzzzzzq_routes` → 639zzzzzzzzzzzzzu `_639zzzzzzzzzzzzzu_routes` → 639zzzzzzzzzzzzzx `_639zzzzzzzzzzzzzx_routes` → 639zzzzzzzzzzzzzzf `_639zzzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzzs `_ss_routes` → 639zzzzzzzzzzzzzzw `_639zzzzzzzzzzzzzzw_routes` → 639zzzzzzzzzzzzzzx_letzte_nacht `_ln_routes` → 639zzzzzzzzzzzzzzx_nachtstart `_639zzzzzzzzzzzzzzx_routes` → 639zzzzzzzzzzzzzzx_verbindung `_cn_routes` → 639zzzzzzzzzzzzzzy `_639zzzzzzzzzzzzzzy_routes` → 639zzzzzzzzzzzzzzyc `_ls_routes`
 - `SIM_REPLY_HOOKS` (290, 1 Einträge): 639zzzzzzzzxp `ps5pad_take`
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 20 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv` → 639zzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzzf`
 - `THEME_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_theme`
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
-- `TK_STYLE_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_style`
+- `TK_STYLE_HOOKS` (570, 2 Einträge): 639zzzzzzzzxu `_kxp_style` → 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 478 Teile
+## quelle/ – 485 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2157 Zeilen
+### `000_kopf_aenderungen.py` · 2166 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -461,7 +466,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 120 Teilen
+- genutzt von: 128 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -473,7 +478,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+428)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 267 Teilen
+- genutzt von: 269 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/stille_fehler_test.py` · Selbsttest `log_lock_selftest` (395), `log_quiet_selftest` (395)
 
@@ -497,7 +502,7 @@ Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `_role_allows_040`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `_settings_migrations_run`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - wird überschrieben von: `load_settings` → 557, 639zb, 639zzzzzzzu; `save_settings` → 639zb; `user_perms` → 639zzc; `web_ui_update` → 639zb
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 639zzzzzzzzzzx_protokoll_wer (audit_bulk_begin, audit_bulk_end); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay) · +12 Teile
-- genutzt von: 193 Teilen
+- genutzt von: 197 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/rechte_schutz_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/umzuege_gleich_test.py`
 
@@ -508,7 +513,7 @@ Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einm
 - Routen: `/l/<tok>`
 - wird überschrieben von: `users_push_dispatch` → 639zzc, 639zzzzp; `users_push_wants` → 639zzzzp
 - nutzt: 040_speichern_passwort (_trust_hash, save_settings_now, trust_add, user_get …); 050_meldungen_push (_hdr, _webpush_save, webpush_all, webpush_subs); 578_sicher (sx_err, sx_page, sx_req_lang, sx_wants_html); 574_anmelden_verschluesselt (seclogin_https_port, seclogin_mode, seclogin_plain); 110_netz_wlan (local_ip, page_address); 074_servo_diagnose (_h)
-- genutzt von: 14 Teilen
+- genutzt von: 15 Teilen
 - Themen (CI): programm, rechte
 
 ### `042_geraete_fernzugriff.py` · 377 Zeilen
@@ -528,7 +533,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 172 Teilen
+- genutzt von: 174 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1548 Zeilen
@@ -587,7 +592,7 @@ Servos, PCA9685, Mover, Licht, Disco-Licht.
 - Klassen: `PCA9685` (9 Methoden), `MoverControl` (7 Methoden)
 - wird überschrieben von: `light_alarm` → 162, 396, 639zzzzzg; `light_out_pairs` → 163, 163a; `light_pct` → 639zzzzzg; `lights_tick` → 163, 639zzt … (5 Teile, zuletzt 639zzzzzzzzl)
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sun_times); 080_waermebild_modul (senxor_pins); 390_protokoll_bedienermodus (safe_user)
-- genutzt von: 42 Teilen
+- genutzt von: 43 Teilen
 - Themen (CI): alle (Kern)
 
 ### `072_servo_planer.py` · 639 Zeilen
@@ -596,7 +601,7 @@ Servo-Bewegung wie bei einem Industrieroboter: ein Bewegungsplaner (Rampen, beid
 - Funktionen: `_srv_k`, `srv_limits_pct`, `srv_clamp`, `srv_axis_limits`, `srv_axis_step`, `srv_trap_time`, `srv_sync_scale`, `servo_pos`, `servo_pos_deg`, `servo_arrived`, `servo_blocked`, `servo_detached`, `servo_tp_home`, `servo_blocked_text`, `servo_park_target`, `servo_stop_point`, `servo_goto`, `servo_wait`, `servo_plan_tick`, `servo_speed_deg`, `servo_outputs_off`, `servo_driver_note`, `servo_driver`, `servo_estop`, `servo_release`, `servo_fault`, `_servo_push_once`, `servo_io_error`, `servo_io_ok`, `_servo_inhibit`, `servo_safety_tick`, `servo_limit_note`, `_servo_watchdog`, `servo_watchdog_start`, `servo_state`, `servo_planner_selftest`
 - wird überschrieben von: `_servo_inhibit` → 639zzzzw_host_demo; `servo_release` → 555
 - nutzt: 074_servo_diagnose (servo_diag_count, servo_diag_count_uv, servo_diag_fault, servo_diag_move_start); 080_waermebild_modul (Hardware, servo_gpio_fallback); 076_teach_punkte (teach_point_by_name); 162_kopf_auto (kopf_owner); 290_simulator_verbindung (servo_half); 390_protokoll_bedienermodus (toolmode_on)
-- genutzt von: 42 Teilen
+- genutzt von: 43 Teilen
 - Themen (CI): alle (Kern)
 
 ### `074_servo_diagnose.py` · 267 Zeilen
@@ -687,7 +692,7 @@ Schutz ein / aus, Camping-Profil, einfache Einstellungen, Modi.
 - Funktionen: `arm_paused`, `is_armed`, `arm`, `arm_level_sync`, `arm_by_schedule`, `disarm`, `demo_start_arm`, `arm_tick`, `use_case_set`, `simple_hidden`, `night_end_ts`, `night_guard_tick`, `night_guard`, `_governor`, `_ovl_handover`, `turbo_set`, `mode_power`, `_mode_keys`, `_mode_leave`, `mode_set`, `mode_tick`, `mode_state`, `turbo_state`, `camping_set`, `_camping_overlay`
 - wird überschrieben von: `is_armed` → 639zzz, 639zzzt; `mode_set` → 639zzzzzzw; `mode_state` → 639zzzw, 639zzzzzzw; `mode_tick` → 639zzzw; `simple_hidden` → 639c
 - nutzt: 320_spielecke (games_all_close, games_all_open, party_on); 120_eigenes_wlan_uhr_ort (health_check, hotspot_switch_later); 135_schutz (protect_cancel_escalation, protect_siren_sync); 150_zweites_wlan_tv_netzcheck (_tv_browser, tv_show); 390_protokoll_bedienermodus (toolmode_on, toolmode_set); 020_einstellungen (push_alert); 030_zonen_anwesenheit_zeitplaene (sched_user_changed); 040_speichern_passwort (save_settings_flush) · +7 Teile
-- genutzt von: 63 Teilen
+- genutzt von: 64 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/nachtsicht_test.py` · Selbsttest `arm_once_selftest` (635b)
 
@@ -742,7 +747,7 @@ Autostart.
 - Funktionen: `_is_root`, `_run_user`, `_unit_path`, `_autostart_mode`, `_systemctl`, `instance_lock`, `instance_takeover`, `instance_restart_service`, `autostart_args`, `beat`, `_shift_times`, `clock_guard_loop`, `guard_counts`, `guard_watch_loop`, `sd_notify`, `watchdog_loop`, `_start_wd_dump`, `_start_wd_wait`, `start_watchdog_arm`, `start_watchdog_done`, `start_watchdog_wait_web`, `own_service`, `port_holders`, `port_free_children`, `port_foreign`, `_owner_like_here`, `start_launcher_ensure`, `_file_rec`, `start_pointer_set`, `start_on_trial`, `autostart_unit`, `_systemctl_log`, `_unit_write`, `dienst_selftest`, `desktop_notice`, `autostart_refresh`, `autostart_set`, `autostart_check_boot`, `autostart_follow_version`, `boot_hotspot`
 - wird überschrieben von: `autostart_check_boot` → 639zzzzzzzu; `autostart_follow_version` → 639zzzzzzzu; `autostart_refresh` → 639zzzzzzzu; `boot_hotspot` → 639zzzzzzzu; `desktop_notice` → 639zzzzzzzu
 - nutzt: 120_eigenes_wlan_uhr_ort (_ntp_synced, health_check, hotspot_set); 110_netz_wlan (_run); 500_web_seitenbau (app_icon_png)
-- genutzt von: 17 Teilen
+- genutzt von: 18 Teilen
 - Themen (CI): pidienst, programm, update
 - Tests: `werkzeuge/pi_dienst_test.py` · Selbsttest `dienst_selftest`
 
@@ -838,7 +843,7 @@ Netz-Automatik, Patrouille.
 - genutzt von: 7 Teilen
 - Themen (CI): hardware, programm
 
-### `162_kopf_auto.py` · 878 Zeilen
+### `162_kopf_auto.py` · 886 Zeilen
 Automatische Kopfbewegung (wer bewegt den Kopf: Hand > Alarm/Folgen > Gehtest > Wertsachen-Blick > Runde > Parken), kluge Runde, zum Alarm drehen, Parken bei «Aus», Wertsachen-Blick, sparsam bei Akku / tiefer Nacht, Wildtier-Modus, Abdeckung / Verdrehen prüfen, 360°-Servos.
 - Einstieg (Kopf): kopf_may(), kopf_track_blocked(), kopf_game_hand()
 - Funktionen: `kopf_pct_per_deg`, `kopf_pan_add`, `kopf_tilt_add`, `kopf_pic_to_pan`, `servo_estimated`, `kopf_items`, `kopf_stops`, `kopf_best`, `kopf_ignored`, `kopf_save_active`, `kopf_wild_active`, `kopf_motion_gain`, `kopf_wild_quiet`, `light_alarm`, `kopf_game_hand`, `kopf_track_blocked`, `kopf_claims`, `kopf_owner`, `kopf_may`, `kopf_move`, `kopf_patrol_plan`, `kopf_frame`, `_kopf_loop`, `_kopf_status`, `_kopf_tick`, `_kopf_noise_tick`, `kopf_walk_follow`, `_kopf_walk_tick`, `kopf_walk_where`, `kopf_walk_lost_text`, `_kopf_val_dir`, `_kopf_val_reset`, `kopf_valuables`, `_kopf_glance_tick`, `kopf_glance_now`, `_kopf_glance_abort`, `_kopf_glance_run`, `_kopf_val_check`, `_kopf_val_alarm`, `kopf_tamper_wanted`, `_kopf_gray`, `kopf_tamper_look`, `kopf_state`, `kopf_text`, `kopf_ov_cam`, `kopf_ov_fov`, `kopf_ov_deg`, `kopf_ov_target`, `kopf_ov_calibrate`, `_kopf_ov_tick`
@@ -847,7 +852,7 @@ Automatische Kopfbewegung (wer bewegt den Kopf: Hand > Alarm/Folgen > Gehtest > 
 - nutzt: 315_referenz_scan (_refscan_grab, _refscan_mark, _refscan_mark_watch, _refscan_settle …); 072_servo_planer (servo_goto, servo_park_target, servo_pos); 076_teach_punkte (teach_point_by_name, wp_name, wp_patrol); 020_einstellungen (manual_active, push_alert); 290_simulator_verbindung (cam_fov, servo_half); 415_entfernung_gehtest (dist_round, walktest_on); 070_hardware_servos_licht (light_alarm); 080_waermebild_modul (Hardware) · +10 Teile
 - genutzt von: 26 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: Selbsttest `kopf_deter_selftest` (396)
+- Tests: `werkzeuge/kopf_heimweg_test.py` · Selbsttest `kopf_deter_selftest` (396)
 
 ### `163_weitwinkel.py` · 214 Zeilen
 Weitwinkel-Kamera (Camera Module 3 Wide NoIR) als Übersicht – Montage aus dem Simulator (/info cameras[1]), «Übersicht lenkt den Kopf» von selbst, Kopf-Montage (Richtung = Kopf + Versatz, Eigenbewegung ausblenden), zweites IR-Licht breit auf PCA9685 Kanal 4.
@@ -974,7 +979,7 @@ Wärmebild-Überlagerung, Nachtsicht, Easter Egg (Herz).
 - Klassen: `ThermalCam` (14 Methoden), `NightVision` (4 Methoden)
 - wird überschrieben von: `ThermalCam.overlay` → 639zzzw; `ThermalCam.sim_geom` → 639zzzzzzd; `ThermalCam.wanted` → 557, 639zw … (4 Teile, zuletzt 639zzzw)
 - nutzt: 080_waermebild_modul (senxor_pins, thermal_tx_tick); 030_zonen_anwesenheit_zeitplaene (zone_allows); 200_erkennung_videoquellen (cam_turn_frame); 210_demo (open_source); 232_waermebild_person (thermal_person_active)
-- genutzt von: 12 Teilen
+- genutzt von: 13 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/ei_test.gd`
 
@@ -996,7 +1001,7 @@ Mikrofon, Geräusch-Alarm.
 - genutzt von: 6 Teilen
 - Themen (CI): medien, programm
 
-### `250_klatschen_bluetooth_ton.py` · 1258 Zeilen
+### `250_klatschen_bluetooth_ton.py` · 1260 Zeilen
 Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
 - Einstieg (Kopf): siren_alarm(), sound_play(), clap_action(), tts_make()
 - Entscheide (Kopf): Code aus der ZIP umhüllt clap_action nicht, nur ein Haken danach (CLAUDE.md «Programmtext in der ZIP»)
@@ -1004,7 +1009,7 @@ Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
 - Klassen: `SoundEvents` (6 Methoden), `AudioMonitor` (16 Methoden)
 - wird überschrieben von: `AudioMonitor._chunk` → 639zzz, 639zzzf; `SoundEvents.feed` → 639zzzzk_blinki_z_sprache, 639zzzzk_claude_sprache; `clap_action` → 639zzzzzzw, 639zzzzzzzl; `siren_alarm` → 396, 599c, 639zzzzzg; `sound_play` → 639zzb; `soundev_state` → 554; `tts_engine` → 639zzb; `tts_make` → 639zzb
 - nutzt: 554_sim_lautsprecher (own_sound_ignored, own_sound_now, sim_sound_play, sim_speaker …); 240_audio (_db, audio_scan, own_sounds, sounds_dir); 020_einstellungen (push_alert, quick_photo, quick_rec); 120_eigenes_wlan_uhr_ort (gps_iso6709, gps_now); 130_scharf_profile_modi (arm, disarm); 255_wecker (wake_clap_listens, wake_snooze); 639zzzzk_blinki_z_sprache (blinki_clap_listens, blinki_listen); 070_hardware_servos_licht (light_set) · +10 Teile
-- genutzt von: 46 Teilen
+- genutzt von: 47 Teilen
 - Themen (CI): alle (Kern)
 
 ### `255_wecker.py` · 431 Zeilen
@@ -1013,7 +1018,7 @@ Wecker mit Schlafplatz und Gesten (2.98.7).
 - Funktionen: `_hm`, `wake_next`, `wake_sleep_from`, `bed_zone`, `_pct`, `bed_view`, `away_view`, `wake_clap_listens`, `wake_hold`, `_look`, `_light`, `_ring_sound`, `wake_ring`, `wake_snooze`, `wake_stop`, `wake_sleep_now`, `wake_tick`, `wake_state`, `wake_feed`, `wake_text`, `wake_away_here`, `wake_action`
 - Klassen: `WakeGestures` (6 Methoden)
 - nutzt: 250_klatschen_bluetooth_ton (out_selected, sound_play, sound_stop); 030_zonen_anwesenheit_zeitplaene (sleep_project, sleep_zones); 639zzzzd_radio (radio_wake_end, radio_wake_sound); 020_einstellungen (manual_active); 070_hardware_servos_licht (light_set); 290_simulator_verbindung (servo_half)
-- genutzt von: 10 Teilen
+- genutzt von: 11 Teilen
 - Themen (CI): medien, programm
 
 ### `258_entwickler.py` · 391 Zeilen
@@ -1068,7 +1073,7 @@ Verbindung zum Simulator.
 - Klassen: `SimThermalSource` (5 Methoden)
 - wird überschrieben von: `sim_control` → 639y; `sim_state` → 292, 554 … (11 Teile, zuletzt 639zzzzzg)
 - nutzt: 072_servo_planer (servo_blocked, servo_pos, servo_speed_deg); 068_pruefstand_pushes (msglog_recent); 146_echt_abgleich (real_look); 147_simsperre (simtask_local); 260_mehrere_geraete (device_uid); 315_referenz_scan (refscan_state); 318_blickwinkel (cam_fov_hv); 360_daten_simulator_python (sim_dir) · +1 Teile
-- genutzt von: 89 Teilen
+- genutzt von: 90 Teilen
 - Themen (CI): alle (Kern)
 
 ### `292_simulator_sprache.py` · 14 Zeilen
@@ -1163,10 +1168,10 @@ USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück).
 - genutzt von: 6 Teilen
 - Themen (CI): hardware, programm
 
-### `340_spiele_seiten.py` · 972 Zeilen
+### `340_spiele_seiten.py` · 981 Zeilen
 Extras: Seiten der Spielecke und des Spieleabends.
 - Einstieg (Kopf): games_list(), sim_status(), sim_set()
-- Funktionen: `games_server_start`, `page_exit_inject`, `games_inject_back`, `games_url`, `_game_icon`, `spiele_page`, `games_list`, `games_clean`, `games_installed_version`, `games_install`, `games_file`, `_simgame_fetch`, `sim_game`, `sim_picture_ok`, `sim_live`, `sim_status`, `simprof_keys`, `_simprof_file`, `_simprof_save`, `_simprof_load`, `simprof_on`, `simprof_off`, `simprof_ignore`, `simprof_answer`, `simprof_state`, `sim_set`
+- Funktionen: `games_server_start`, `page_exit_inject`, `games_inject_back`, `games_url`, `_game_icon`, `spiele_page`, `games_list`, `games_clean`, `games_installed_version`, `games_install`, `games_file`, `_simgame_fetch`, `sim_game`, `sim_picture_ok`, `sim_live`, `_sim_view_fps`, `sim_status`, `simprof_keys`, `_simprof_file`, `_simprof_save`, `_simprof_load`, `simprof_on`, `simprof_off`, `simprof_ignore`, `simprof_answer`, `simprof_state`, `sim_set`
 - wird überschrieben von: `_game_icon` → 639zzh; `games_file` → 639zzg, 639zzn, 639zzv; `games_install` → 639zzzzw_host_demo; `games_list` → 639zzg, 639zzn; `sim_status` → 558, 639p, 639zb
 - nutzt: 300_werkzeuge_simulator3d (sim3d_ready, sim_found, sim_stats, sim_versions); 390_protokoll_bedienermodus (_upd_request, safe_hold, safe_saved); 320_spielecke (games_dir, party_on); 440_zusatzkameras (cams_apply, cams_dedupe); 639zzzzzzzzzzzzzh_sim_wahl (sim_pick_info, sim_title); 130_scharf_profile_modi (disarm); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base) · +2 Teile
 - genutzt von: 22 Teilen
@@ -1228,7 +1233,7 @@ Rückmeldung, Teilen, Abschreckung, Gegensprechen.
 - Klassen: `Deterrence` (3 Methoden)
 - wird überschrieben von: `Deterrence.check` → 639zzzzzg; `Deterrence.react` → 396
 - nutzt: 250_klatschen_bluetooth_ton (out_cmd, out_selected, sound_play, sound_stop); 120_eigenes_wlan_uhr_ort (exif_gps, exif_read_gps); 375_gesichter_verpixeln (faces_blur_jpg, faces_blur_video); 050_meldungen_push (_hdr); 067_speicherkarte (cleanup_rm); 163a_status_led (led_event); 420_webzugang_aufnahmen (rec_dir); 500_web_seitenbau (app_icon_png) · +2 Teile
-- genutzt von: 27 Teilen
+- genutzt von: 28 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/labor_feedback_test.py`
 
@@ -1454,7 +1459,7 @@ Web: Seite Werkzeuge.
 - Entscheide (Kopf): eine Stelle pro Einstellung, hier nur «→ …» (Besitzer 06.12.2026, Menü-Umbau); ein Werkzeug öffnet in der Hülle MWFX.level (Besitzer 09.12.2026, «alle Untermenüs wie Radio»)
 - Themen (CI): programm, web
 
-### `470_web_simulatorseite.py` · 1633 Zeilen
+### `470_web_simulatorseite.py` · 1637 Zeilen
 Web: Seite Simulator.
 - Einstieg (Kopf): SIM_PAGE, NAV_ITEMS / NAV_SUB / NAV_OF, nav_html(), PWA_HEAD, ui_seed_script(), SIMMAP_JS
 - Entscheide (Kopf): keine eigene Klapp-Ebene für eine oder zwei Einstellungen (Besitzer, 3.88)
@@ -1490,7 +1495,7 @@ Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
 - Funktionen: `i18n_loader`, `i18n_js`, `_pf_puls`, `render_page`, `_render_page_own`
 - trägt ein: `PAGE_FILTERS` ← `_pf_puls`
 - nutzt: 500_web_seitenbau (app_icon_id, app_title, apple_icon_link, host_variant); 470_web_simulatorseite (nav_html, ui_seed_script); 138_makeover_design (makeover_head); 144_logo_schriftzug (wordmark_h1); 515_web_guide (guide_js)
-- genutzt von: 69 Teilen
+- genutzt von: 71 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/puls_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_gleich_test.py`
 
@@ -1547,7 +1552,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4836 Zeilen
+### `530_web_hauptseite.py` · 4839 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): Puls (Besitzer 26.12.2026, haupt-26): Linie unter der Versionsnummer und Punkt bei LIVE schlagen nur mit einer guten Antwort von /api/state (MWP.frag = refresh); der Puls selbst steht seit 5.41.0 im gemeinsamen Kopf (510) · Powermodus in Akku & Strom › Stromsparen, Autostart in System & Updates › Pi-System (Besitzer 26.12.2026 «Umziehen», tabsArrange; Test: verbindung_test.py) · 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
@@ -1573,7 +1578,7 @@ Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansic
 - Entscheide (Kopf): Live ordnet sich nach dem Fensterformat (Wunsch Besitzer, 2.98.26); ein Bearbeiten-Modus (Wunsch Besitzer, 2.98.29)
 - Funktionen: `live_has_head`
 - nutzt: 340_spiele_seiten (sim_live)
-- genutzt von: 10 Teilen
+- genutzt von: 11 Teilen
 - Themen (CI): erkennung, programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`
 
@@ -1587,9 +1592,9 @@ Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Ange
 - Themen (CI): erkennung, programm, web
 - Tests: Selbsttest `cam_fov_selftest` (318), `place_selftest` (317)
 
-### `538_web_controller_ansicht.py` · 451 Zeilen
+### `538_web_controller_ansicht.py` · 465 Zeilen
 Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten).
-- Einstieg (Kopf): PADVIEW_JS (in WEB_PAGE eingesetzt); Listen für spätere Teile: window.pvExtra(id, q, first) (Knopf der Leiste), window.pvPadHook(fn) (fn() true = gpTick ruht, mwPadOwn true), window.pvBar() (639zzzzzzzzxq «🎮 An PS5»)
+- Einstieg (Kopf): PADVIEW_JS (in WEB_PAGE eingesetzt); Listen für spätere Teile: window.pvExtra(id, q, first) (Knopf der Leiste), window.pvPadHook(fn) (fn() true = gpTick ruht, mwPadOwn true), window.pvBar() (639zzzzzzzzxq «🎮 An PS5»); window.pvPadSkip(fn) (fn(gamepad) true = dieser Controller gehört dem anderen Teil), window.pvHelpHook(fn) (fn(HELP) true = eigene Tastenhilfe), window.pvMenuHook(fn) (fn(MN, E, T)), window.pvAct(id) / pvOk(id) (639zzzzzzzzxt)
 - Entscheide (Kopf): Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026); Knopf «🎮 An PS5» + virtueller Controller als einzige Ausnahme am Live-Reiter (Besitzer 20.12.2026)
 - Themen (CI): erkennung, hardware, programm, web
 
@@ -1618,7 +1623,7 @@ Web: Anleitung, Aufnahmen.
 - Funktionen: `web_specs`, `schema_for_admin`, `web_schema`, `set_cfg`, `_set_cfg_sim`
 - wird überschrieben von: `set_cfg` → 639zzp; `web_schema` → 639c, 639zzzzzzzzz
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sched_user_changed, web_texts); 130_scharf_profile_modi (simple_hidden); 141_makeover_uebungen (sim_ready); 390_protokoll_bedienermodus (safe_user); 545_simulator_updates (simupd_push)
-- genutzt von: 13 Teilen
+- genutzt von: 14 Teilen
 - Themen (CI): medien, programm, web
 - Tests: `werkzeuge/sicherheit_karte_test.py`
 
@@ -1831,7 +1836,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 353 Teilen
+- genutzt von: 358 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1885,7 +1890,7 @@ Fenster auf dem Pi / PC (Tkinter).
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s, 639sb; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (33 Teile, zuletzt 639zzzzzzzzzzzp); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, log_text_show, pause_program …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …) · +62 Teile
-- genutzt von: 105 Teilen
+- genutzt von: 106 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/kacheln_fenster_test.py`
 
@@ -2054,10 +2059,10 @@ Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Ser
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `kopf_selftest`
 
-### `584_info_rueckmeldung.py` · 609 Zeilen
+### `584_info_rueckmeldung.py` · 626 Zeilen
 Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste, Zahlen).
 - Einstieg (Kopf): fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
-- Entscheide (Kopf): Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026); 4.97.1 (Besitzer 15.12.2026 18:36): Zahl «Versionen in der Änderungsliste» repariert (info_versions), 18 Meilensteine 3.40–4.87 dazu, keine Klappe (darf lang sein)
+- Entscheide (Kopf): Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026); 4.97.1 (Besitzer 15.12.2026 18:36): Zahl «Versionen in der Änderungsliste» repariert (info_versions), 18 Meilensteine 3.40–4.87 dazu, keine Klappe (darf lang sein) 30.12.2026 (Besitzer, Freigabe moveeye-10): Zeitstrahl 18.12. bis 30.12. mit Gruss an Anthropic; werkzeuge/aktuell_pruefen.py meldet, wenn er zurückliegt
 - Funktionen: `info_versions`, `info_numbers`, `_fbx_n`, `about_info`, `_fbx_jpg`, `fbx_shot_note`, `feedback_shot`, `fbx_web_shot`, `_pf_fbx`, `_fbx_esc`, `fbx_tx`, `fbx_ui_js`, `fbx_routes`, `_fbx_tk_feedback`, `_fbx_tk_about`, `_fbx_tk_ver_tap`, `fbx_selftest`
 - Routen: `/fbx/ui.js`, `/api/about`, `/api/fbx/status`, `/api/fbx/flush (POST)`, `/api/fbx/test (POST)`, `/api/fbx/shot.jpg`
 - ergänzt: `App._feedback`, `App._about_win`, `App._ver_tap`
@@ -2384,7 +2389,7 @@ Daten: Produktseite für Gäste (/info/).
 - Funktionen: `_um_620_v2only`, `info_ver`, `info_html`
 - Einstellungen: `info_standard`
 - trägt ein: `CFG_MIGRATIONS` ← `_um_620_v2only`
-- genutzt von: 5 Teilen
+- genutzt von: 6 Teilen
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/produktbilder_test.py`
 
@@ -2401,7 +2406,7 @@ Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer
 - Funktionen: `_help_sicher3`
 - Themen (CI): programm, rechte, web
 
-### `622_uebersetzungen_info.py` · 156 Zeilen
+### `622_uebersetzungen_info.py` · 171 Zeilen
 Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»).
 - Einstieg (Kopf): _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), HELP_INFO (Zeilen in HELP_X)
 - Themen (CI): programm, web
@@ -2649,7 +2654,7 @@ Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?
 - Themen (CI): programm, simulator, web
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/trailer_test.gd` · Selbsttest `trl_selftest`
 
-### `639o_bedienleiste.py` · 654 Zeilen
+### `639o_bedienleiste.py` · 655 Zeilen
 Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen.
 - Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (paintVw(): «⇕» nur ohne Live und mit Klappkarten, Beobachter für spätere Karten 20.12.2026; Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 - Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026); «⇕» nicht mehr auf Live (Statuszeile bekommt den Platz, «👁 1» in der ersten Zeile), dafür auf jeder anderen Seite mit Klappkarten, ohne Klappkarten ausgeblendet statt grau – auch wenn Karten später kommen (Besitzer 20.12.2026)
@@ -2659,7 +2664,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3709 Zeilen
+### `639p_ui_gemeinsam.py` · 3802 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2910,16 +2915,16 @@ Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit eink
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/fernzugriff_geraete_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/sicherheit_klappen_test.py`
 
-### `639wl_lange_seiten_klappen.py` · 236 Zeilen
+### `639wl_lange_seiten_klappen.py` · 238 Zeilen
 lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»; ab 4.97.1 jede Gruppe eine Karte mit Symbol, Titel, grauer Zeile und ▸ / ▾, «Selbstdiagnose» gleich), Morse (/morse: Karten) und Baue…
 - Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD; 5.1.1 meldet MWBAU «lk», 639zzzzzzzzzzz), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
-- Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand); 4.99.0 (Besitzer 15.12.2026 20:59, Codewort): Reiter «Schutz» ebenso – «Schutz» und «Modus» oben bleiben offen wie bisher, Karten ab «Bei Alarm»
+- Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand); 31.12.2026 (moveeye-9): die Karten von Einstellungen und Schutz öffnen als Seite (639zzzzzzzzzzzzzzyb), auf / zu wird dort nicht mehr gemerkt; 4.99.0 (Besitzer 15.12.2026 20:59, Codewort): Reiter «Schutz» ebenso – «Schutz» und «Modus» oben bleiben offen wie bisher, Karten ab «Bei Alarm»
 - Funktionen: `_pf_lk`, `_help_lk`, `_lk_inject`
 - trägt ein: `PAGE_FILTERS` ← `_pf_lk`
 - Themen (CI): programm, web
 - Tests: `werkzeuge/blinki_steuern_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/kopf_scroll_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+10)
 
-### `639wm_karten_mehr.py` · 180 Zeilen
+### `639wm_karten_mehr.py` · 175 Zeilen
 Karten heben sich ab und «Mehr» als Karten (Besitzer 15.12.2026 23:18) – offene Karte mit 2 px Rahmen in Akzentblau, Titel und ▾ blau, die Zeilen auf einer dunkleren Fläche (8 px Abstand, abgerundet, 3 px blauer Strich links) in Einstellungen, Schutz (Karten ab «Bei Alarm») und den neuen Karten; Mehr › Übersicht ab «Fragen & Assistenten» und Mehr › Werkzeuge: jede Gruppe eine Karte wie die Einste…
 - Einstieg (Kopf): _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS; 5.1.1 meldet MWBAU «km», 639zzzzzzzzzzz); Programmtext in der ZIP (KM_PY, zd_exec); braucht wkBind (639wa) über _lk_inject (639wl)
 - Entscheide (Kopf): (1) «Variante A + C» (Besitzer 15.12.2026 am Beispielbild, Codewort 23:18): offene Karte 2 px Rahmen Akzentblau, Titel und ▾ Akzentblau, Inhalt auf einer eine Stufe dunkleren Fläche, 8 px Abstand zum Kartenrand, abgerundet, 3 px blauer Strich links; geschlossene Karten wie 4.97.1; gilt für Einstellungen, Schutz und Sim. (2) «ich möchte, dass du das auch unter Mehr übernimmst … aber nur ab dem Bereich Fragen und Assistenten. Also Unterwegs kannst du sein lassen.» (3) «Die Werkzeugleiste» = Mehr › Werkzeuge: Gruppen als Karten wie (2). Simulator-Reiter und Verlauf nicht ändern; Menüstruktur bleibt (nur Aussehen).
@@ -3041,14 +3046,14 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): gehaeuse, programm
 - Tests: Selbsttest `varianten_sw_selftest`
 
-### `639zt_sim_ansicht.py` · 758 Zeilen
+### `639zt_sim_ansicht.py` · 843 Zeilen
 «Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, quer über den ganzen Schirm, Kamera klein in der Ecke (antippen tauscht), Sticks für Kopf und Mover, Folgen, Licht, IR-Licht, Aufnahme, dazu «🎛 Einstellen» (Szene, Uhrzeit, Wetter …), «🎮 Spielen» mit einem Tipp (eigene Spielauswahl im Browser, Spielknöpfe und Spielanzeige im Browser) und «⋯ Mehr» (S…
 - Einstieg (Kopf): SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
 - Entscheide (Kopf): Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»); mit Simulator öffnet immer die Sim-Ansicht, einfach und gross (Besitzer 30.12.2026, Nr. moveeye-7)
 - Funktionen: `simv_selftest`, `_help_simv`
 - nutzt: 012_zusatzdaten (zd_source)
 - Themen (CI): erkennung, programm, simulator
-- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_ansicht_test.py`, `werkzeuge/sim_linien_test.py` · Selbsttest `simv_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_ansicht_test.py`, `werkzeuge/sim_linien_test.py`, `werkzeuge/sim_spielen_test.py` · Selbsttest `simv_selftest`
 
 ### `639zu_hp_rechnet.py` · 536 Zeilen
 «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0).
@@ -3232,7 +3237,7 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - wird überschrieben von: `ExtraCam._process` → 639zzzzzzw; `ThermalCam.wanted` → 639zzzw
 - trägt ein: `ROUTE_HOOKS` ← `_639zzi_routes`
 - nutzt: 200_erkennung_videoquellen (CvSource, _pi_cams, _v4l_internal, cam_turn_frame …); 210_demo (_v4l_name, open_source, scan_sources); 230_waermebild (ThermalCam, thermal_absent); 440_zusatzkameras (ExtraCam, cams_status); 090_system_fern_sichtungen (remote_stream); 390_protokoll_bedienermodus (toolmode_on); 639zv_drei_ansichten (view3_wide_cam)
-- genutzt von: 1 Teilen
+- genutzt von: 2 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_flacker_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/netzkamera_loeschen_test.py` · Selbsttest `kamwahl_selftest`
 
@@ -3244,7 +3249,7 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/erststart_test.py`, `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_flacker_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/zeitfenster_test.py` · Selbsttest `live_sauber_selftest`
 
-### `639zzk_pin_ueberall.py` · 214 Zeilen
+### `639zzk_pin_ueberall.py` · 217 Zeilen
 «PIN überall im Browser» – die PIN-Frage auf jeder Seite für alles, was den Schutz ausschaltet, und der Selbsttest der Korrekturen «Rechte / Schutz» (Prüfung 10.11.2026)
 - Einstieg (Kopf): _pf_pin() (in PAGE_FILTERS: PIN-Frage auf jeder Seite), PIN_ASK_JS, rechte_schutz_selftest()
 - Entscheide (Kopf): Prüfung vom 10.11.2026: alle Punkte «Rechte / Schutz» korrigieren (Besitzer)
@@ -3557,10 +3562,10 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 3503 Zeilen
+### `639zzzg_mehr_stil.py` · 3510 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
-- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Menüs, Variante A (Besitzer 29.12.2026, Freigabe moveeye-1, nur Webseite): Fach «Ausgeschaltet» zuunterst in jeder Gruppe von Einstellungen und Schutz; aus = im Fenster nur Hauptschalter und ein Satz (.ms-kurz, HS); ein Zustand für Zeile, Fenster und Karte (MS_ZUSTAND, auch 530 mainPaint): grün = läuft wirklich, gelb = an, aber etwas fehlt, grau = aus; Wärmebild, Regen/Wind/Schwachlicht, Status-/Lade-LED je eine Zeile (MERGE). MS_PAGES bleibt unverändert (Pi-Fenster, Simulator); ms_zst() liefert /api/state, was die Zeilen sonst nicht wissen MoveEye aufräumen (Besitzer 30.12.2026, Freigabe moveeye-4): das Pi-Fenster wie die Webseite – Fach (_ms_fach, _ms_auf), kurz wenn aus (_ms_tk_kurz, MS_TK_HS), ein Zustand (MS_TK_Z, gleiche Regeln wie ST), zusammengelegte Zeilen (MS_TK_MERGE). Wer ST, HS, SK2 oder MERGE im Web ändert, ändert die MS_TK_-Tabelle mit: der Test vergleicht beide mit tausenden Werten Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
+- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Menüs, Variante A (Besitzer 29.12.2026, Freigabe moveeye-1, nur Webseite): Fach «Ausgeschaltet» zuunterst in jeder Gruppe von Einstellungen und Schutz; aus = im Fenster nur Hauptschalter und ein Satz (.ms-kurz, HS); ein Zustand für Zeile, Fenster und Karte (MS_ZUSTAND, auch 530 mainPaint): grün = läuft wirklich, gelb = an, aber etwas fehlt, grau = aus; Wärmebild, Regen/Wind/Schwachlicht, Status-/Lade-LED je eine Zeile (MERGE). MS_PAGES bleibt unverändert (Pi-Fenster, Simulator); ms_zst() liefert /api/state, was die Zeilen sonst nicht wissen MoveEye aufräumen (Besitzer 30.12.2026, Freigabe moveeye-4): das Pi-Fenster wie die Webseite – Fach (_ms_fach, _ms_auf), kurz wenn aus (_ms_tk_kurz, MS_TK_HS), ein Zustand (MS_TK_Z, gleiche Regeln wie ST), zusammengelegte Zeilen (MS_TK_MERGE). Wer ST, HS, SK2 oder MERGE im Web ändert, ändert die MS_TK_-Tabelle mit: der Test vergleicht beide mit tausenden Werten Menüs als Seiten (Besitzer 30.12.2026, Freigabe moveeye-9, Teil A, nur Webseite): Gruppen, «Mehr …», «Ausgeschaltet» und Klappen im Thema sind Seiten (639zzzzzzzzzzzzzzyb, window.MWSG); kurze Namen MS_KURZ, der lange (x.voll) bleibt in der Suche Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
 - Funktionen: `ms_hk_ok`, `ms_zst`, `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mz_on`, `_mz_miss`, `_mz_need`, `_mz_auto`, `_mz_fact`, `_mz_d`, `_mz_spk`, `_mz_mic`, `_mz_head`, `_mz_cam`, `_mz_num`, `_mz_servo`, `_mz_lights`, `_mz_batt`, `_mz_updates`, `_mz_push`, `_mz_deter`, `_mz_relay`, `_mz_sensors`, `_mz_gps`, `_mz_wifi`, `_mz_z`, `ms_tk_s`, `ms_tk_title`, `ms_tk_z`, `ms_tk_reihe`, `_ms_teile`, `_ms_zeig`, `_ms_stand`, `_ms_tk_kurz`, `_ms_tk_rows`, `_ms_hin`, `_ms_fach`, `_ms_auf`, `_ms_fill`, `_ms_fachkopf`, `_ms_paint`, `_ms_themen_tick`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
 - nutzt: 570_fenster (tk_apple, tk_icons, tk_kacheln); 040_speichern_passwort (web_pw_active); 090_system_fern_sichtungen (guest_info); 130_scharf_profile_modi (simple_hidden); 250_klatschen_bluetooth_ton (soundev_state); 440_zusatzkameras (cams_status); 639zzzo_apple_home (hk_active); 639zzzzzzzzzzzzzy_fenster_nachzug (_ka_ms_gruppe)
@@ -3618,7 +3623,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `fav_selftest` (639zzzi_favoriten), `mfsk_selftest`
 
-### `639zzzl_lupe.py` · 1467 Zeilen
+### `639zzzl_lupe.py` · 1471 Zeilen
 «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort.
 - Einstieg (Kopf): _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block(), lupe_take() + Haken-Liste LUPE_SVC_HOOKS (eigenes Standbild im Faden der Kamera-Schleife)
 - Entscheide (Kopf): Lupe nur für das Live-Bild statt die ganze Seite zu zoomen; zwei Finger auf dem Bild öffnen sie (Besitzer 13.11.2026)
@@ -3629,7 +3634,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - ergänzt: `PiCamSource.lupe_hires`, `PiCamSource.lupe_gap`, `DemoSource.lupe_hires`, `DemoSource.lupe_gap`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzl_routes`
 - nutzt: 072_servo_planer (servo_arrived, servo_blocked, servo_driver_note, servo_goto …); 639zv_drei_ansichten (_v3_wide_img, v3_cur, view3_wide_cam); 162_kopf_auto (kopf_game_hand, kopf_pic_to_pan); 200_erkennung_videoquellen (PiCamSource, cam_orient); 030_zonen_anwesenheit_zeitplaene (apply_privacy); 090_system_fern_sichtungen (guest_ok); 105_akku_sparen (batt_save_active); 141_makeover_uebungen (simtask_busy) · +9 Teile
-- genutzt von: 4 Teilen
+- genutzt von: 5 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/live_flacker_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `lupe_selftest`
 
@@ -3763,7 +3768,7 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - startet beim Laden: atexit `radio_stop`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzd_routes`, `PAGE_FILTERS` ← `_pf_radio`
 - nutzt: 250_klatschen_bluetooth_ton (out_cmd, out_selected); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 041_benutzer_zugang (user_req_perms); 639zzz_morse (morse_on); 639zzzf_funk (funk_on)
-- genutzt von: 10 Teilen
+- genutzt von: 11 Teilen
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/radio_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `radio_selftest`
 
@@ -3788,6 +3793,16 @@ Gästeseite v2 auf dem Gerät und auf der Homepage (Besitzer 19.12.2026: nur noc
 - genutzt von: 1 Teilen
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/gaesteseite_v2_test.py` · Selbsttest `produktseite_abstimmung_selftest`
+
+### `639zzzzeb_funktionsliste.py` · 385 Zeilen
+«Alle Funktionen» seit MoveEye 4.44 (Ergänzung zur gepackten Liste in 620 / 620a) und die Kartenreihe «Neu dazugekommen» der Gästeseite.
+- Einstieg (Kopf): FL_NEU_TXT (eine Zeile je Funktion, fünf Sprachen), FL_KARTEN (sechs Karten, fünf Sprachen), fl_liste() (gepackte Liste + Ergänzung), _if_639zzzzeb() (INFO_FILTERS, 620: Liste und Zahlen in v1 und v2, Kartenreihe nur v2)
+- Entscheide (Kopf): Liste mit allem seit 4.44, Marke «neu» und Zahl neu, nichts Internes, Reihe «Neu dazugekommen» mit Wetter, Karte und Touren, Panorama, Tresor, Letzte Nacht, Spurlos im heutigen Stil, fünf Sprachen (Besitzer 30.12.2026, Freigabe moveeye-10)
+- Funktionen: `_fl_zeilen`, `_fl_ist_neu`, `fl_liste`, `_fl_js`, `_fl_reihe`, `_fl_neu`, `_if_639zzzzeb`, `_fl_woerter`, `funktionsliste_selftest`
+- nutzt: 620_daten_produktseite (info_html)
+- genutzt von: 1 Teilen
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/produktbilder_test.py` · Selbsttest `funktionsliste_selftest`
 
 ### `639zzzzf_startbilder.py` · 1047 Zeilen
 «🏞 Startseite: Bilder» (Karte «Homepage», nur Administrator) – eigene Fotos für die öffentliche Startseite (index.html auf dem Webspace): Variante A «Bildgeschichte» oder B «Panorama + Bildleiste», Fokuspunkt, EXIF / GPS weg, Bilder nur auf dem Gerät, hochgeladen als Startbilder/… mit dem Schalter «Startseite».
@@ -4198,13 +4213,13 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_chat_wissen_test.py`, `werkzeuge/claude_steuern_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `cck_selftest`
 
-### `639zzzzk_claude_zzzzzzzzzz_nachschlagen.py` · 674 Zeilen
+### `639zzzzk_claude_zzzzzzzzzz_nachschlagen.py` · 676 Zeilen
 «Chatten mit Claude» – «MoveEye-Wissen» (eine Markdown-Datei in Kapiteln, zur Laufzeit aus den Daten der laufenden Version erzeugt: alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; geschwärzt) und das Werkzeug «🔎 Wissen nachschlagen» (knowledge_search: Kapitelverzeichnis, Suche, Kapitel seitenweise, höchstens ~8000 Zeichen pro Aufruf).
 - Einstieg (Kopf): ckn_doc() (die Wissensdatei als Markdown), ckn_sections(), ckn_search(), ckn_run(), _ckn_sys_hook (CC_SYSTEM_HOOKS), _ckn_view_hook (CC_VIEW_HOOKS), CKN_HOOK (CC_TOOL_HOOKS)
 - Entscheide (Kopf): Claude im MoveEye-Chat soll MoveEye in- und auswendig kennen: Wissensdatei aus vorhandenen Quellen, Werkzeug «🔎 Wissen nachschlagen» ab Werk an (Auftrag des Besitzers 21.12.2026, freigegeben); moveeye_info darin aufgegangen, ein Schalter claude_info_on (Besitzer 21.12.2026 «1a2ja»)
 - Funktionen: `ckn_on`, `ckn_fold`, `_ckn_de`, `_ckn_shift`, `_ckn_features`, `_ckn_set_labels`, `_ckn_card_lines`, `_ckn_web_menus`, `_ckn_help`, `_ckn_vkey`, `_ckn_news`, `_ckn_claude_md_hw`, `_ckn_hardware`, `_ckn_build`, `_ckn_errors`, `_ckn_build_doc`, `ckn_doc`, `ckn_sections`, `_ckn_cut`, `_ckn_name`, `ckn_toc`, `ckn_search`, `ckn_chapter`, `_ckn_pages`, `ckn_run`, `_ckn_section`, `_ckn_sys_hook`, `_ckn_view_hook`, `_help_ckn`, `ckn_selftest`
 - trägt ein: `CC_TOOL_HOOKS` ← `CKN_HOOK`, `CC_SYSTEM_HOOKS` ← `_ckn_sys_hook`, `CC_VIEW_HOOKS` ← `_ckn_view_hook`
-- nutzt: 639zzzzk_claude_z_regeln (_cci_build, _cci_hardware, _cci_help, _cci_l …); 639zzzzk_claude_werkzeuge (ccf_act, ccf_run_tool, ccf_tool_defs); 639zzzzk_claude_zzzzzzzzz_wissen (_cck_read, cck_root, cck_scrub); 012_zusatzdaten (zd_source); 639zzzzk_claude_zzz_steuern (ccs_act); 639zzzzzzzzzzt_tasten_frei_hardware (gpio_belegt)
+- nutzt: 639zzzzk_claude_z_regeln (_cci_build, _cci_hardware, _cci_help, _cci_l …); 639zzzzk_claude_werkzeuge (ccf_act, ccf_run_tool, ccf_tool_defs); 639zzzzk_claude_zzzzzzzzz_wissen (_cck_read, cck_root, cck_scrub); 012_zusatzdaten (zd_source); 639zzzzeb_funktionsliste (fl_liste); 639zzzzk_claude_zzz_steuern (ccs_act); 639zzzzzzzzzzt_tasten_frei_hardware (gpio_belegt)
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_nachschlagen_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ckn_selftest`
 
@@ -4372,10 +4387,10 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/demo_start_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/labor_feedback_test.py`, `werkzeuge/web_moveeye_test.py`
 
-### `639zzzzx_fenster.py` · 631 Zeilen
+### `639zzzzx_fenster.py` · 678 Zeilen
 Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
 - Einstieg (Kopf): _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help(); 18.12.2026: Karte «Unterseiten» (#fx-card) gleich nach MWBAU «seite» zurück in #settings (vor den Zeilen von 639zzzg)
-- Entscheide (Kopf): Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026); eine Hülle für jedes Untermenü (09.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
+- Entscheide (Kopf): Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026); eine Hülle für jedes Untermenü (09.12.2026); in Einstellungen, Schutz, Verlauf, Mehr eine Seite unter den Reitern, .fx-seite (moveeye-9, 31.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
 - Funktionen: `uf_tx`, `uf_help`, `_pf_uf`, `_if_fx_keep`, `_uf_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_uf`
 - nutzt: 074_servo_diagnose (_h); 620_daten_produktseite (info_html)
@@ -4776,11 +4791,11 @@ Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am S
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/videos_holen_test.py` · Selbsttest `vs_selftest`
 
-### `639zzzzzzzzx_controller_pi.py` · 1209 Zeilen
+### `639zzzzzzzzx_controller_pi.py` · 1287 Zeilen
 «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur Mitte, Licht weiss, Infrarot, Foto, Video, Folgen, Patrouille – ohne Browser, Belegung frei einstellbar (Web + Fenster), Koppeln / Entkoppeln, Akku, Vibration, Lichtleiste.
-- Einstieg (Kopf): _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(), padpi_set_map(); Haken-Listen PADPI_EVENT_HOOKS / PADPI_TICK_HOOKS / PADPI_WAIT_HOOKS / PADPI_LED_HOOKS / PADPI_CLOSE_HOOKS / PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»), PADPI_TK_HOOKS (Fenster-Karte, 639zzzzzzzzxq Tastatur an PS5)
+- Einstieg (Kopf): _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(), padpi_set_map(); Haken-Listen PADPI_EVENT_HOOKS / PADPI_TICK_HOOKS / PADPI_WAIT_HOOKS / PADPI_LED_HOOKS / PADPI_CLOSE_HOOKS / PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»), PADPI_TK_HOOKS (Fenster-Karte, 639zzzzzzzzxq Tastatur an PS5), PADPI_DEV_HOOKS / PADPI_OPEN_HOOKS / PADPI_RAW_HOOKS / PADPI_BT_HOOKS / PADPI_API_HOOKS und window.padPiHooks (andere Controller, neue Belegung, Anlernen: 639zzzzzzzzxu, Nr. moveeye-14)
 - Entscheide (Kopf): PS5-Controller direkt am Pi, Schutz kommt in keiner Aktion vor (Besitzer 07.12.2026, Auftrag controller-pi)
-- Funktionen: `_padpi_eviocgabs`, `_padpi_t`, `padpi_btn_ok`, `padpi_map`, `_padpi_map_save`, `padpi_set_map`, `padpi_reset_map`, `padpi_action_of`, `_padpi_light`, `padpi_do`, `_padpi_norm`, `_padpi_press`, `padpi_event`, `padpi_feed`, `padpi_stick`, `padpi_tick`, `padpi_is_pad`, `padpi_find`, `_padpi_open`, `_padpi_close`, `padpi_rumble`, `padpi_led_dir`, `padpi_led_state`, `padpi_led_tick`, `padpi_battery`, `_padpi_loop`, `padpi_start`, `rest_tick`, `_padpi_bt_pads`, `_padpi_msg`, `_padpi_pair_work`, `padpi_pair`, `padpi_unpair`, `padpi_speed_name`, `padpi_state`, `padpi_api`, `_ra_639zzzzzzzzx_controller_pi`, `_639zzzzzzzzx_routes`, `_padpi_tk_build_section`, `_padpi_tk_panel`, `_help_padpi`, `padpi_selftest`
+- Funktionen: `_padpi_eviocgabs`, `_padpi_t`, `padpi_btn_ok`, `padpi_map`, `_padpi_map_save`, `padpi_set_map`, `padpi_reset_map`, `padpi_action_of`, `_padpi_light`, `padpi_do`, `_padpi_norm`, `_padpi_press`, `padpi_event`, `padpi_feed`, `padpi_stick`, `padpi_tick`, `padpi_is_pad`, `padpi_find`, `_padpi_open`, `_padpi_close`, `padpi_rumble`, `padpi_led_dir`, `padpi_led_state`, `padpi_led_tick`, `padpi_battery`, `_padpi_loop`, `padpi_start`, `rest_tick`, `_padpi_bt_pads`, `_padpi_msg`, `_padpi_pair_one`, `_padpi_pair_work`, `padpi_pair_pick`, `padpi_pair`, `padpi_unpair`, `padpi_speed_name`, `padpi_state`, `padpi_api`, `_ra_639zzzzzzzzx_controller_pi`, `_639zzzzzzzzx_routes`, `_padpi_tk_build_section`, `_padpi_tk_panel`, `_help_padpi`, `padpi_selftest`
 - Klassen: `_PadFFTrigger` (0 Methoden), `_PadFFReplay` (0 Methoden), `_PadFFEnvelope` (0 Methoden), `_PadFFPeriodic` (0 Methoden), `_PadFFRumble` (0 Methoden), `_PadFFUnion` (0 Methoden), `_PadFFEffect` (0 Methoden)
 - Routen: `/api/padpi (POST)`
 - Einstellungen: `padpi_on`, `padpi_rumble`, `padpi_led`, `padpi_speed`, `padpi_map`
@@ -4788,7 +4803,7 @@ Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am S
 - wird überschrieben von: `App._build_section` → 639zzzzzzzzzz, 639zzzzzzzzzzs_flipper … (4 Teile, zuletzt 639zzzzzzzzzzzp); `rest_tick` → 639zzzzzzzzzzs_flipper
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzzx_controller_pi`, `ROUTE_HOOKS` ← `_639zzzzzzzzx_routes`
 - nutzt: 020_einstellungen (manual_active, move_camera, quick_photo, quick_rec …); 250_klatschen_bluetooth_ton (_btctl, bt_available, bt_info, bt_list …); 070_hardware_servos_licht (light_set); 255_wecker (_pct); 350_simulator_link (follow_set); 390_protokoll_bedienermodus (rest_tick); 540_web_anleitung_aufnahmen (set_cfg)
-- genutzt von: 1 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): hardware, pi-claude, programm
 - Tests: `werkzeuge/controller_pi_test.py` · Selbsttest `padpi_selftest`
 
@@ -4813,6 +4828,50 @@ Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am S
 - nutzt: 639zzzzzzzzxp_ps5_durchreichen (_ps5pad_clear_pad, _ps5pad_t, ps5pad_avail, ps5pad_rate …); 140_autostart (beat)
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/ps5_quellen_test.py` · Selbsttest `ps5src_selftest`
+
+### `639zzzzzzzzxr_sim_spielen.py` · 232 Zeilen
+Spielen am Simulator mit dem Game-Controller am Pi – solange die Sim-Ansicht ein Spiel oder eine Geschichte zeigt, gehen alle Eingaben roh an den Simulator (seine Belegung gilt, Start = Pause); sonst steuert der zweite Stick den Mover (Besitzer 30.12.2026, Nr. moveeye-7, Punkte 10 und 11).
+- Einstieg (Kopf): _639zzzzzzzzxr_routes() (ROUTE_HOOKS: /api/simplay), _ra_639zzzzzzzzxr_simplay() (ROLE_HOOKS: wie /api/sim), simplay_say(), _simplay_event() / _simplay_tick() / _simplay_wait() / _simplay_close() (PADPI_…_HOOKS aus 639zzzzzzzzx), _simplay_loop() (Sender)
+- Entscheide (Kopf): Controller auf beiden Wegen (am Handy / iPad oder direkt am Pi), im Spiel gilt die Belegung des Simulators, ausserhalb Kopf und Mover; der Schutz kommt in keiner Aktion vor (Besitzer 30.12.2026, Nr. moveeye-7; Schutz: 07.12.2026)
+- Funktionen: `simplay_mode`, `simplay_active`, `simplay_say`, `simplay_fields`, `_simplay_loop`, `_simplay_event`, `_simplay_mover`, `_simplay_tick`, `_simplay_wait`, `_simplay_close`, `_639zzzzzzzzxr_routes`, `_ra_639zzzzzzzzxr_simplay`, `simplay_selftest`
+- Routen: `/api/simplay (POST)`
+- trägt ein: `PADPI_EVENT_HOOKS` ← `_simplay_event`, `PADPI_TICK_HOOKS` ← `_simplay_tick`, `PADPI_WAIT_HOOKS` ← `_simplay_wait`, `PADPI_CLOSE_HOOKS` ← `_simplay_close`, `ROUTE_HOOKS` ← `_639zzzzzzzzxr_routes`, `ROLE_HOOKS` ← `_ra_639zzzzzzzzxr_simplay`
+- nutzt: 639zzzzzzzzx_controller_pi (padpi_feed, padpi_map, padpi_rumble, padpi_tick); 020_einstellungen (stick_camera); 070_hardware_servos_licht (mover_drive)
+- genutzt von: 1 Teilen
+- Themen (CI): programm, simulator
+- Tests: `werkzeuge/sim_spielen_test.py` · Selbsttest `simplay_selftest`
+
+### `639zzzzzzzzxs_kanex_belegung.py` · 64 Zeilen
+gemeinsame Belegung «Kanex steuert MoveEye»: Tasten, Rad, Menü-Tasten und Haltezeiten, einmal für die Webseite (iPhone) und das Pi (Fenster).
+- Einstieg (Kopf): KNX_KEYS, KNX_WHEEL, KNX_MENU, KNX_T, knx_json(L)
+- Entscheide (Kopf): eine Belegung für Kanex und andere Controller auf beiden Wegen; der Controller schaltet den Schutz nie, auch nicht im Menü; am PS5-Controller bleibt seine Belegung (Besitzer 31.12.2026, freigegeben, Nr. moveeye-14); Not-Aus mit Menu + B (Nr. moveeye-15)
+- Funktionen: `knx_json`, `knx_selftest`
+- genutzt von: 1 Teilen
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: Selbsttest `knx_selftest`
+
+### `639zzzzzzzzxt_kanex_web.py` · 550 Zeilen
+«Kanex steuert MoveEye», Weg der Webseite (iPhone, iPad, PC; Freigabe moveeye-14, Pakete 1 und 3): neue Belegung für jeden Controller, der kein PS5-Controller ist, auf der Live-Seite und in der Controller-Ansicht; Rad (L1), Belegungsbild (Menu lang), Menüs mit dem Controller bedienen (Menu kurz).
+- Einstieg (Kopf): KNW_JS (/kanex/ui.js, window.MWKNX: stand / klick / sperrt / neu), knw_sperrt(path, d) (was der Controller nie auslöst), _knw_routes() (ROUTE_HOOKS), _pf_knw() (PAGE_FILTERS); Tabellen aus 639zzzzzzzzxs (knx_json); Haken: pvPadSkip / pvHelpHook / pvMenuHook / pvAct / pvOk (538), mwPadNeu (470), MW_FETCH_GUARDS (639zzk), mwLupe.zoom (639zzzl)
+- Entscheide (Kopf): Plan moveeye-14 (Besitzer 31.12.2026): neue Belegung für alle Controller ausser dem PS5-Controller, dort wählbar; der Controller schaltet den Schutz nie, auch nicht im Menü; in Spielen gilt die Belegung des Simulators; Not-Aus der Servos mit Menu + B zusammen 1 s, auch im Menü, lösen nur am Bildschirm (Besitzer 31.12.2026, Nr. moveeye-15)
+- Funktionen: `_pf_knw`, `knw_sperrt`, `knw_ui_js`, `_knw_routes`, `knw_tag`, `_help_knw`, `knw_selftest`
+- Routen: `/kanex/ui.js`
+- trägt ein: `PAGE_FILTERS` ← `_pf_knw`, `ROUTE_HOOKS` ← `_knw_routes`
+- nutzt: 639zzzzzzzzxs_kanex_belegung (knx_json)
+- Themen (CI): programm, web
+- Tests: `werkzeuge/kanex_web_test.py` · Selbsttest `knw_selftest`
+
+### `639zzzzzzzzxu_kanex_pi.py` · 1849 Zeilen
+«Kanex steuert MoveEye» am Pi – andere Controller erkennen, koppeln und anlernen, die neue Belegung (639zzzzzzzzxs) mit Rad, Belegungsbild und Menü-Bedienung im Pi-Fenster.
+- Einstieg (Kopf): _kxp_event() / _kxp_tick() / _kxp_raw() … (PADPI_…_HOOKS aus 639zzzzzzzzx), kxp_is_pad(), kxp_new(), kxp_learn_…(), kxp_wheel_do(), KxpUI (Pi-Fenster, gestartet über TK_STYLE_HOOKS), kxp_blocked() / kxp_guarded() (Sperre für Schutz, Alarm, Sirene)
+- Entscheide (Kopf): neue Belegung für alle Controller ausser PS5 / PS4, dort wählbar; der Controller schaltet den Schutz nie, auch nicht im Menü (Besitzer 31.12.2026, freigegeben, Nr. moveeye-14); Not-Aus der Servos mit Menu + B zusammen 1 s, lösen nie mit dem Controller (Nr. moveeye-15)
+- Funktionen: `_kxp_t`, `_kxp_read`, `kxp_bits`, `kxp_caps`, `kxp_is_pad`, `_kxp_open`, `_kxp_ranges`, `_kxp_table`, `_kxp_dig`, `_kxp_raw`, `kxp_learn_start`, `_kxp_learn_next`, `kxp_learn_skip`, `kxp_learn_end`, `kxp_learn_reset`, `_kxp_dev`, `_kxp_learn_feed`, `_kxp_learn_tick`, `kxp_new`, `_kxp_taken`, `_kxp_quiet`, `_kxp_stop_head`, `kxp_ui`, `_kxp_say`, `_kxp_dir`, `kxp_field`, `kxp_avail`, `kxp_is_on`, `kxp_wheel_do`, `_kxp_do`, `_kxp_btn`, `_kxp_event`, `_kxp_tick`, `_kxp_wait`, `_kxp_close`, `kxp_bt_kind`, `_kxp_bt`, `kxp_view`, `_kxp_state`, `_kxp_api`, `_kxp_tk_rows`, `kxp_word`, `_kxp_codes`, `_kxp_names`, `_kxp_later_bad`, `_kxp_profile`, `kxp_guarded`, `_kxp_wrap`, `_kxp_fit`, `kxp_wheel_img`, `kxp_pic_img`, `kxp_next`, `_kxp_kids`, `kxp_texts`, `kxp_blocked`, `_kxp_style`, `_help_kxp`, `kxp_selftest`
+- Klassen: `KxpStop` (0 Methoden), `KxpUI` (38 Methoden)
+- Einstellungen: `padpi_new_ps`, `padpi_new_other`, `padpi_learn`
+- trägt ein: `PADPI_DEV_HOOKS` ← `kxp_is_pad`, `PADPI_OPEN_HOOKS` ← `_kxp_open`, `PADPI_RAW_HOOKS` ← `_kxp_raw`, `PADPI_EVENT_HOOKS` ← `_kxp_event`, `PADPI_TICK_HOOKS` ← `_kxp_tick`, `PADPI_WAIT_HOOKS` ← `_kxp_wait`, `PADPI_CLOSE_HOOKS` ← `_kxp_close`, `PADPI_BT_HOOKS` ← `_kxp_bt`, `PADPI_STATE_HOOKS` ← `_kxp_state`, `PADPI_API_HOOKS` ← `_kxp_api`, `PADPI_TK_HOOKS` ← `_kxp_tk_rows`, `TK_STYLE_HOOKS` ← `_kxp_style`
+- nutzt: 639zzzzzzzzx_controller_pi (_padpi_eviocgabs, _padpi_t, padpi_do, padpi_is_pad …); 072_servo_planer (servo_blocked, servo_estop, servo_pos_deg); 639zzzl_lupe (lupe_tk_follow, lupe_tk_set, lupe_tk_view); 020_einstellungen (quick_patrol, stick_camera); 130_scharf_profile_modi (arm, disarm); 639zzzzd_radio (radio_do, radio_list); 639zzzzzzzzxr_sim_spielen (simplay_active, simplay_mode); 140_autostart (beat) · +7 Teile
+- Themen (CI): pi-claude, programm
+- Tests: `werkzeuge/controller_pi_test.py`, `werkzeuge/kanex_pi_test.py` · Selbsttest `kxp_selftest`
 
 ### `639zzzzzzzzz_menue_zentral.py` · 733 Zeilen
 Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten», Blinki / Claude / Führer / Cloud & Modell / Homepage / Morse & Funk / Fernzugriff / Simulator), klappbare Unterabschnitte «Name ▸» aus EINER Quelle (ui_gemeinsam.json «subs»), Kopf in drei Karten, «⚙ Einstellungen» an den alten Orten.
@@ -5020,7 +5079,7 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/terminal_test.py` · Selbsttest `term_selftest`
 
-### `639zzzzzzzzzzzzzf_panorama.py` · 2700 Zeilen
+### `639zzzzzzzzzzzzzf_panorama.py` · 2709 Zeilen
 «📸 Panorama / 360°-Foto» (Besitzer 19.12.2026, Fragebogen 22:05 + Codewort 22:11) – der Kopf fährt
 - Einstieg (Kopf): pnr_start() / pnr_cancel() / pnr_state(), pnr_plan(), pnr_project() (eigene Projektion aus den Winkeln, pnr_refine), pnr_stitch_cv(), pnr_nadir() (Variante 4 + Abzeichen), pnr_tl_tick() / pnr_tl_render() (aus Timelapse.update / timelapse_render 220, tld_tick 639zzzv), pnr_mp4_spherical(), PNR_VIEW_JS (window.mwPano: Live, REC_PAGE, TAUSCH_PAGE), _tcp_639zzzzzzzzzzzzzf (TEXT_CHOICE_HOOKS: timelapse_kind), (OpenCV-Stitcher), pnr_gpano_jpeg() / pnr_gpano_read() (XMP «GPano»), pnr_alarm(), _639zzzzzzzzzzzzzf_routes() (ROUTE_HOOKS: /api/pano GET / POST, /api/pano/last.jpg, /api/pano/thumb/<n>.jpg), _ra_639zzzzzzzzzzzzzf (ROLE_HOOKS: Recht «arm» wie der Foto-Knopf), PNR_WEB_JS (Live-Reiter); 5.12.0 Mosaik: pnr_grid() / pnr_thumb_put() / pnr_cover() / pnr_rest() / pnr_mosaic() (Stand von /api/pano), pnr_window_progress() (Fenster); «📱 Handy bewegen» im Vollbild: PNR_VIEW_JS (gy / look / onOri / gyroApply, window.mwPano.view() für Tests); Breite / Höhe (20.12.2026): pnr_choice() / pnr_choice_save() (CFG pano_width / pano_rows), _pnr_wide_rows(), pnr_wide_geom(), pnr_ratio_est() / pnr_ratio_txt() (Seitenverhältnis vor dem Start), pnr_crop_box() (schwarze Ränder), pnr_fit(), /api/pano POST action «choice», Fenster pnr_window_choose() / pnr_window_info(); «Zusammensetzen» (20.12.2026 20:18): pnr_join_choice(), pnr_join_method(), pnr_join_est(kind, quality, n, method) (CFG pano_join)
 - Entscheide (Kopf): Panorama / 360°-Foto (Besitzer, Fragebogen 19.12.2026 22:05, Codewort 22:11; Ergänzungen 22:13–22:16, Codewort 22:19; Nadir «4», Codewort 22:23); Mosaik-Vorschau + Restzeit + «📱 Handy bewegen» (Besitzer 20.12.2026, Codewort); Breite × Höhe des breiten Panoramas (Besitzer 20.12.2026, «etwas zu breit, dürfte ruhig etwas höher sein»); «Zusammensetzen» einstellbar (20:18, Codewort) – siehe unten
@@ -5341,6 +5400,26 @@ Seite «Verbindung» (Besitzer 25.12.2026): zuoberst der aktuelle Weg ins Netz, 
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/akku_reicht_test.py` · Selbsttest `akku_reicht_selftest`
 
+### `639zzzzzzzzzzzzzzyb_menue_seiten.py` · 314 Zeilen
+«Menüs als Seiten» (Besitzer 30.12.2026, Freigabe moveeye-9, Teil A, nur Webseite) – in Einstellungen, Schutz, Verlauf und Mehr ist jede Ebene eine Seite an derselben Stelle: oben «‹ Zurück» und ein grosser Titel, die Reiter bleiben sichtbar; zuerst das Wichtige, der Rest unter «Mehr …»; lange Erklärungen hinter dem ⓘ.
+- Einstieg (Kopf): _pf_sg() (PAGE_FILTERS), SG_JS (window.MWSG: auf / zeile / thema / heim / malen / ist), SG_WICHTIG (was zuerst sichtbar ist), SG_KURZ (kurze Namen); gerufen von 639zzzg (paint, open, shut, openId), 639wl, 639wm, 639wa (data-wkseite), 639o, 530 healthOpen; die Seite eines Themas ist die Hülle 639zzzzx (.fx-seite)
+- Entscheide (Kopf): Plan moveeye-9 (Besitzer): jede Ebene eine Seite an derselben Stelle wie im Simulator (Nr. sim-63, seiten.gd / seiten_inhalt.gd); keine Fenster mehr für Menüs; kurze Namen, lange Erklärungen hinter ⓘ; nichts fällt weg (Suche, Favoriten, direkte Links, drei Stile); das Pi-Fenster bleibt vorerst, wie es ist
+- Funktionen: `_pf_sg`, `sg_tx`, `sg_inject`, `_help_sg`, `sg_selftest`
+- trägt ein: `PAGE_FILTERS` ← `_pf_sg`
+- Themen (CI): programm, web
+- Tests: `werkzeuge/karten_mehr_test.py`, `werkzeuge/menue_seiten_test.py` · Selbsttest `sg_selftest`
+
+### `639zzzzzzzzzzzzzzyc_live_spalte.py` · 226 Zeilen
+«Livebild als Spalte» (Besitzer 30.12.2026, Freigabe moveeye-9, Teil B, nur Webseite) – neben Favoriten, Schutz, Verlauf, Einstellungen und Mehr läuft ein kleines Livebild mit: links, mit ⇄ rechts, mit ✕ weg (Knopf «Livebild» unten holt es zurück), pro Gerät gemerkt; Tippen öffnet «Live»; roter Rahmen bei einer Person; schmales Fenster = kleines Bild in der Ecke, Handy = keines.
+- Einstieg (Kopf): _pf_ls() (PAGE_FILTERS), ls_da() (auf welcher Seite, für wen), LS_JS (window.MWLS: stand, setz, pruef), LS_CSS, ls_bild() / _ls_routes() (ROUTE_HOOKS: GET /cam_snap/spalte)
+- Entscheide (Kopf): Plan moveeye-9, Teil B (Besitzer 30.12.2026): «Links, mit ⇄ nach rechts, mit ✕ weg. Jedes Gerät merkt es sich. Tippen öffnet Live.» Dabei: Favoriten, Schutz, Verlauf, Einstellungen, Mehr; ohne: Live, Simulator, Zonen, Platz einrichten, Kameras, Spielecke; Gäste nur mit dem Recht «live»; klein, 2 Bilder pro Sekunde, nur solange sichtbar; das Pi-Fenster bleibt, wie es ist
+- Funktionen: `ls_da`, `_pf_ls`, `ls_bild`, `_ls_routes`, `ls_inject`, `_help_ls`, `ls_selftest`
+- Routen: `/cam_snap/spalte`
+- trägt ein: `PAGE_FILTERS` ← `_pf_ls`, `ROUTE_HOOKS` ← `_ls_routes`
+- nutzt: 041_benutzer_zugang (user_req_perms); 639zzi_kamerawahl (kw_small)
+- Themen (CI): erkennung, programm
+- Tests: `werkzeuge/live_spalte_test.py` · Selbsttest `ls_selftest`
+
 ### `640_start.py` · 190 Zeilen
 Start: Befehlszeile, Selbsttest, Programmstart.
 - Einstieg (Kopf): Block «if __name__ == "__main__"»: Befehlszeile (argparse: --headless, --self-test, --make-manifest …), Selbsttest, Programmstart
@@ -5377,6 +5456,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ablage_test.py` – Ablage-Test: das Repository wächst pro MoveEye-Version nicht mehr um die ganze Zusatzdatei (Review Nov. 2026).
 - `akku_nacht_test.py` – Test «Akku bis Sonnenaufgang?» (Teil 280 night_warn_reason, Teil 100 BATT_N) - die Abend-Meldung nach einem Neustart
 - `akku_reicht_test.py` – Test «Akku reicht bis …» (MoveEye Teil 639zzzzzzzzzzzzzzy und die Rechnung in Teil 100; Besitzer 25.12.2026, 12:28, Skizze B samt Sonderfällen).
+- `aktuell_pruefen.py` – Liegen die Funktionsliste oder der Zeitstrahl zurück? Nur ein Hinweis vor der Veröffentlichung, hält nichts auf.
 - `almanach_test.py` – Test «Überlebens-Almanach» (Teile 630, 639zzt, 639zzu) – ohne Kamera, ohne Lampe, ohne Sensor:
 - `almanach_vorlesen_test.py` – Test «🔊 im Almanach mit der Piper-Stimme» (Teil 639zzzzv_vorlesen_almanach) – ohne echte Stimme (Piper wird durch einen
 - `anim_test.gd` – Test «Animationen verbessern» (31.10.2026, anim_mensch.gd / anim_tier.gd / anim_spuren.gd / anim_kamera.gd), ohne Bild:
@@ -5407,6 +5487,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `bergtal_stil_bilder.gd` – Vergleichsbilder «Bergtal im Stil von Kapitel 7» (bergtal_stil.gd): jede Stelle im selben Lauf mit und ohne Stil (gleiche Uhrzeit,
 - `bergtal_stil_hp.py` – Vergleichsbilder und Nachweis für bergtal_stil.gd auf dem HP (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt je Lauf:
 - `bergtal_stil_test.gd` – Bergtal im Stil von Kapitel 7 (bergtal_stil.gd) ist NUR das Fenster des Spielers, ohne Bild geprüft:
+- `besucher_bilder.gd` – Gruppenbild von Besuchern (Nr. sim-77): --aus <prefix> --arten person,child,… --samen 5 --alt (wie früher). Eigene kleine Welt.
+- `besucher_schoen_test.gd` – Test «Besucher mit den neuen Figuren» (Nr. sim-77, besucher_schoen.gd): bunt gemischt, höchstens 10, Testläufe wie früher, ohne Paket wie früher.
 - `betroffen.py` – Welche Tests betrifft diese Änderung? – die betroffenen ZUERST, die grosse Prüfung einmal am Schluss (Besitzer 23.12.2026,
 - `bildstrom_test.py` – Test der Kamerabilder im Browser (3.55.2, Fehler «Bilder oft schwarz – noch kein Bild» am iPhone / iPad).
 - `bioclip_bauen.py` – BioCLIP-Dateien für «🌿 Bestimmen» im Datentausch (MoveEye Teil 639zzd) bauen – läuft im Workflow «BioCLIP»
@@ -5464,6 +5546,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
 - `direktlink_langsam_test.py` – Direktlinks auf langsamen Geräten (MoveEye 5.38.0, Teile 530 / 639zzzg / 639zzzzzzzzzzz): /settings#s=batt öffnete ein leeres Fenster «Akku».
+- `dreibein_bilder.gd` – Bilder vom Dreibein (Nr. sim-72) unter Xvfb nach /tmp/db_<name>.png: fünf Höhen, Hang, Mover.
+- `dreibein_test.gd` – Dreibein (Nr. sim-72): nur der Kopf dreht, Höhe 0,4 … 4 m (zuerst Beine, dann Säule), Füsse am Boden, Mover = eine Stange,
 - `druck_lage.py` – Druck-Lage: wie jedes Druckteil auf der Druckplatte liegt (Einzelteil-Vorschau «Bauen», Paket real-einzelteil-vorschau, 01.11.2026).
 - `durchklicken.py` – Rundgang: das gemeinsame Prüf-Skript vor «fertig» (Besitzer 13.12.2026, CLAUDE.md Regel 12).
 - `durchklicken_laenge_test.py` – Test der Längen-Grenze im Rundgang (werkzeuge/durchklicken.py, Prüfung (g); Besitzer 15.12.2026 09:49 / 09:51).
@@ -5482,12 +5566,20 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `erkunden_figur_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `erkunden_flackern_test.gd` – Test «Anzeigen flackern» beim Frei erkunden (Fehler des Besitzers 29.11.2026, Sim 3.83.0) und die untere Menüleiste.
 - `erkunden_fund_menue_test.gd` – Test «Fund-Meldung und das Menü Rucksack / Tagestouren» (sim-34): entdecken.gd _found_warten.
+- `erkunden_hang_karte.gd` – Werkzeug (kein Test): wohin kommt man im Bergtal, im Ferienpark … zu Fuss, wenn über 42 Grad niemand hochkommt (Nr. sim-81)?
+- `erkunden_hang_test.gd` – Test «Steile Wände beim Frei erkunden» (Nr. sim-81, B): bis 35 Grad normal, bis 42 Grad langsam mit den Händen, darüber rutschen,
 - `erkunden_hinweise_test.gd` – Test «Hinweise beim Frei erkunden» (E1, Freigabe des Besitzers 24.12.2026): Meldung bei Funden trotz ruhigem Bildschirm,
 - `erkunden_hund_test.gd` – Test «Frei erkunden: Person ODER Hund steuern» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `erkunden_rand_test.gd` – Test «Ende der Welt beim Frei erkunden» (Nr. sim-81, A): echter Rand, umkehren mit Nebel, Wegweiser, Auswahl, Reisen in jede Welt.
 - `erkunden_sachen_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): Rucksack und Sachen, Kraft «Entspannt» / «Echt».
+- `erkunden_touren_fern_test.gd` – Tagestouren, zweiter Teil: Gletschertour und Passwanderung von der echten Figur gelaufen (alles steht in erkunden_touren_test.gd).
 - `erkunden_touren_test.gd` – Test «Tagestouren» (E2, Freigabe des Besitzers 24.12.2026): jede Tour von Anfang bis Ende begehbar auf der Landschaft des
 - `erkunden_touren_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Tagestouren (simulator3d/scripts/erkunden_touren.gd, WEGE) auf der Landschaft des
 - `erststart_test.py` – Test «Eins nach dem anderen» (Teil 639zzs): beim Öffnen der Startseite ist nie mehr als eines sichtbar.
+- `expedition_test.gd` – Test «Expedition» (Nr. expedition-1, 30.12.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `expedition_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Expedition (simulator3d/scripts/expedition_auftraege.gd, WEGE) auf der Landschaft
+- `expedition_wege_glatt.gd` – Werkzeug (kein Test): schiebt die Punkte der Expeditions-Wege seitlich, bis der Roboter möglichst wenig kippt (längs und quer).
+- `faden_absturz.gd` – Nachweis (kein CI-Test, darf abstürzen): zwei Fäden bauen gleichzeitig mit denselben festen Listen. In Godot 4.3 schreibt «for e in LISTE»
 - `farbstimmung_pruefen.gd` – Prüfung «Flora und Fauna» Paket 2: die Farbstimmung der freien Ansicht (scripts/farbstimmung.gd) darf die Bilder der
 - `favoriten_test.py` – Test «★ Favoriten» (Teil 639zzzi).
 - `fehler_qr_test.gd` – Test Fehler-QR im Simulator (ohne Bild): res://fehler_katalog.json (20–40 Fehler, real-bauen: + Hardware, 5 Sprachen, Aktionen), die Zuordnung zur
@@ -5502,6 +5594,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `figur_kopf_test.gd` – Neue Spielfigur (figur_kopf.gd, Köpfe-Paket), ohne Bild:
 - `figuren_matt_test.gd` – Test «Figuren matt» (Idee #45, 28.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `figuren_paket.py` – Figuren-Paket für den 3D-Simulator bauen (F5, 31.10.2026): Quaternius-Figuren (CC0) mit Skelett und Animationen.
+- `finger_tasten_test.gd` – Nr. sim-83, Schalter «Tablet»: im Spiel stehen Finger-Tasten (UI.finger() in ui_style.gd, finger_tasten.gd, tablet.gd, kit_hud.gd,
 - `flipper_app_test.py` – Test der Flipper-App MoveEye (flipper/moveeye_app/) ohne Flipper und ohne Firmware-SDK – nur gcc.
 - `werkzeuge/flipper_host/` (Ordner)
 - `flipper_test.py` – Test «🐬 Flipper Zero» (MoveEye Teil 639zzzzzzzzzzs, Paket 1) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
@@ -5551,7 +5644,15 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gross_start_test.py` – Test für werkzeuge/gross_start.py und ausgelassen.py (Startschutz, Besitzer 24.12.2026, 22:35) – ohne Netz.
 - `grossvater_web_browser_test.py` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): das Paket grossvater-web.zip (Vorlage «Grossvater Web»,
 - `grossvater_web_test.gd` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene der eigenen Web-Ausgabe (grossvater.tscn,
+- `haeuser_begehbar_test.gd` – Test Häuser zum Hineingehen (Nr. haeuser-1), ohne Bild:
+- `haeuser_bilder.gd` – Bilder der Häuser (Nr. haeuser-1) in einem kleinen Studio (Himmel, Sonne, Wiese), ohne den Simulator zu starten:
+- `haeuser_orte_test.gd` – Test Häuser am Ort von der Karte (Nr. haeuser-1), ohne Bild und ohne Internet (nachgemachte Daten wie aus OpenStreetMap):
+- `haeuser_park_bilder.gd` – Häuser im Simulator selbst, alt und neu (Nr. haeuser-1), unter Xvfb aus simulator3d/:
+- `haeuser_scheinwerfer_test.gd` – Test Weisslicht am Kopf (Nr. haeuser-1), ohne Bild:
+- `haeuser_test.gd` – Test Häuser (Nr. haeuser-1), ohne Bild:
 - `hauptdatei_groesse_test.py` – Test «Hauptdatei-Grösse» (Paket «Hauptdatei kleiner», 12.11.2026): die Programmdatei webcam_bewegung_X_Y_Z.py bleibt klar
+- `himmel_bilder.gd` – Neuer Himmel (himmel.gd): Bilder vorher / nachher, Rechenzeit und Helligkeit, unter Xvfb aus simulator3d/:
+- `himmel_test.gd` – Test (ohne Bild): neuer Himmel (himmel.gd).
 - `hoch_schutz_test.sh` – Prüfung «Hoch-Schutz» (grafik_hoch.gd, Besitzer 08.11.2026): Vulkan nur in Software -> sofort Normal; kein erstes Bild nach
 - `hoehle_labor_test.gd` – Test «Geheime Höhle mit Roboter-Labor im Bergtal» (Idee 48, Besitzer 20.12.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `homepage_test.py` – Test «🌐 Homepage» (Teil 639zzzh) gegen einen falschen Webspace auf localhost – nie gegen den echten.
@@ -5559,6 +5660,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `hospiz_spiel_test.gd` – Test «Das Hospiz» wie das erste Spiel (horror_spiel.gd, Besitzer 29.11.2026): echte Welt (Bergtal), ohne Bild.
 - `hospiz_test.gd` – Test «Das Hospiz»: eine Regel für alle Wege (Code-Prüfung H1) und der Knopf «Ohne Passwort starten» (31.10.2026).
 - `hospiz_test.py` – Live-Test «Das Hospiz» gegen einen laufenden 3D-Simulator (Code-Prüfung H1 + Knopf «Ohne Passwort starten», 31.10.2026).
+- `hospiz_wege_haus_test.gd` – Test «Das Hospiz» – selbst gehen und öffnen, zweiter Teil: Wandkasten, durch das Hospiz, leichte Fassung (alles steht in hospiz_wege_test.gd).
 - `hospiz_wege_test.gd` – Test «Das Hospiz» – selbst gehen und öffnen (hospiz_wege.gd, Besitzer 24.12.2026: H1, H3, H4): echte Welt (Bergtal), ohne Bild.
 - `host_demo_test.py` – Test «Demo beim Host» (Teil 639zzzzw, --host-modus): Sperren, Pfad-Vorsilbe «/demo», WebSocket des Web-Simulators.
 - `host_testen_test.py` – Seite «Testen» auf der Homepage (Teil 639zzzzw_host_testen): Simulator und MoveEye in einem Fenster, im Browser durchgeklickt.
@@ -5582,6 +5684,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kamera_drehen_test.py` – Test «Bild drehen für jede Kamera» (Teil 639zzzzzzd) am echten Programm.
 - `kamerabild_bilder.gd` – Vergleich freie Ansicht / Kopfkamera / Weitwinkel / Wärmebild in derselben Szene und Zeit (Fehlerbericht 3.67.0 «Kamerabild»):
 - `kamerawahl_test.py` – Test «Kamerawahl» (Teil 639zzi): kleine Bilder aller Videoquellen im Live-Bild, am echten Gerät.
+- `kanex_pi_test.py` – Test «Kanex steuert MoveEye» am Pi (MoveEye Teil 639zzzzzzzzxu, Nr. moveeye-14) – an der gebauten Datei, eigener Datenordner.
+- `kanex_web_test.py` – Test «Kanex steuert MoveEye», Weg der Webseite (Teil 639zzzzzzzzxt, Freigabe moveeye-14, Besitzer 31.12.2026).
 - `karte_3d_test.py` – MoveEye: Test «2D / 3D» auf der Schweizer Karte (Teil 639zzzzzz, Idee 42 des Besitzers, 28.11.2026).
 - `karte_flug_test.py` – MoveEye: Test «Tour abspielen» auf /karte (Teil 639zzzzzzi, Uhrzeiten in 639zzx; Besitzer 23.12.2026).
 - `karte_hoehe_test.py` – MoveEye: Test der Ansicht «Höhe» auf /karte (Teil 639zzzzzzh, Haken in 639zzzzzt und 639zzzzzw; Besitzer 23.12.2026).
@@ -5615,6 +5719,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
 - `kit_k8_bilder.gd` – Bilder und Messung von Kapitel 8, so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
 - `kit_k8_daten_test.gd` – Kapitel 8: prüft die Daten der Geschichte (kit_k8_daten.gd) ohne Welt und ohne Bild, wenige Sekunden:
+- `kit_k8_geschichte_test.gd` – CI: --fixed-fps 30
 - `kit_k8_karte.gd` – Kapitel 8: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
 - `kit_k8_szenen_test.gd` – Kapitel 8 ohne Bild: die fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd) im echten Tal. Jede wird
 - `kit_k8_test.gd` – Kapitel 8 ohne Bild, das ganze Tal: die Figur läuft vom Rastplatz bis zur uralten Höhle, macht jede Station, geht beide Spuren
@@ -5641,6 +5746,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `koepfe_paket.py` – Köpfe-Paket für die Spielfigur bauen (Besitzer 22.12.2026, «Gesicht, Haare, Kopfbedeckung»): PROBESTÜCK.
 - `kommentar_schluckt_test.py` – Kein JavaScript hinter einem //-Kommentar in derselben Zeile (23.12.2026, 5.24.0).
 - `kopf_chip_test.py` – Test «Kopf-Chip alles ok» (Teil 530, compactHeader): «✓ alles ok» nur, wenn kein Chip warnt.
+- `kopf_heimweg_test.py` – Der Kopf kommt nach dem Folgen immer nach Hause (Teile 162 / 410; 31.12.2026).
 - `kopf_scroll_test.py` – Test «Kopf fährt beim Scrollen als Ganzes weg» (Teil 639tb, Besitzer 12.12.2026, Variante B).
 - `kopf_selbst_test.gd` – Test «Kopf steuern ohne MoveEye» (scripts/kopf_selbst.gd) - ohne Bild, ohne Welt, mit einer Ersatz-Hauptszene:
 - `labor_feedback_test.py` – Test «Feedback aus dem Roboter-Labor» (Teil 639zzzzw_labor_feedback, Besitzer 29.11.2026): die Labor-Seite auf der
@@ -5659,6 +5765,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `linux_paket.sh` – Paket Linux (Besitzer 01.11.2026): packt den exportierten Linux-Simulator (Preset «Linux», x86_64) in die ZIP für Linux-PCs.
 - `live_flacker_test.py` – Test «Live-Bild flackert nicht» (Besitzer 20.12.2026, Teile 639zzi Kamerawahl, 639zzzl Lupe fitTools, 639zzj Live-Bild sauber).
 - `live_sauber_test.py` – Test «Live-Bild sauber» (Teil 639zzj): Knöpfe und Kamera-Kacheln auf dem Live-Bild erst nach einem Tipp, 4 s.
+- `live_spalte_test.py` – Test «Livebild als Spalte» (Besitzer 30.12.2026, Freigabe moveeye-9, Teil B; Teil 639zzzzzzzzzzzzzzyc).
 - `live_tipps_test.py` – Test «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026).
 - `lupe_test.py` – Test «🔍 Lupe» im Live-Bild (MoveEye Teil 639zzzl) – mit der Demo-Kamera, ohne echte Kamera und ohne echte Servos:
 - `maggie_fein.py` – Maggie echter (Sim 3.113.0, Besitzer 20.12.2026): verfeinert das fertige Modell aus werkzeuge/maggie_modell.py.
@@ -5669,6 +5776,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `maggie_zaun_test.gd` – «Maggie und der Bergkristall», Einstieg (Spielprüfung 22.12.2026, Fund M1): zwischen dem Start bei der Alp Tschuggen und
 - `werkzeuge/markier_karte/` (Ordner)
 - `markier_karte_test.py` – Test «📍 Markier-Karte» (MoveEye Teil 639zzzzm) – ohne echte Kamera:
+- `maschinen_bilder.gd` – Bilder der Maschinen (Nr. sim-74) im Studio, unter Xvfb nach /tmp/ma_<art>.png: … -s maschinen_bilder.gd -- art art2
+- `maschinen_orte_bilder.gd` – Bilder der Maschinen an ihrem Ort (Nr. sim-74) unter Xvfb nach /tmp/mo_<ort>_<nr>.png: … -- ort:art,art[:monat] …
+- `maschinen_test.gd` – Maschinen und Geräte (Nr. sim-74): Netze (Masse, Grösse, Dreiecke), aufgestellt in jedem Ort, frei von Hindernissen, nicht auf dem
 - `mehrstil_test.py` – Test «Mehr-Stil» (Teil 639zzzg): Zeilen statt Karten, eine Unterseite pro Thema, richtige Zustände.
 - `meldungen_ankommen_test.py` – Test «Meldungen kommen auch bei schwachem Netz an» (MoveEye Teile 060, 100, 140) – ohne Internet, ohne Hardware.
 - `menschen_ins_paket.sh` – Menschen-Paket in die Simulator-Pakete Windows und Linux (Besitzer 30.11.2026): legt simulator3d/pakete/menschen_v1.zip als
@@ -5678,11 +5788,13 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `menue_faustregel_test.py` – MoveEye: Faustregel für die Menüs (Besitzer 06.12.2026, Entscheid C) - ohne Browser, nur Warnungen.
 - `menue_fenster_aus_test.py` – Test «MoveEye aufräumen», Pi-Fenster wie die Webseite (Besitzer 30.12.2026, Freigabe moveeye-4; Teile 639zzzg, 639zzzzzzzzzzzzzy, 570).
 - `menue_gruppen_test.py` – MoveEye: jeder Menüpunkt hat seine Gruppe (Menü-Umbau Web, Besitzer 06.12.2026, Entscheid 6) - ohne Browser.
+- `menue_seiten_test.py` – Test «Menüs als Seiten» (Besitzer 30.12.2026, Freigabe moveeye-9, Teil A; Teil 639zzzzzzzzzzzzzzyb).
 - `mikrofon_info_test.py` – Test «Kein Mikrofon eingesteckt» (Teil 639zzzh): fehlt das Mikrofon, ist es ein grauer Hinweis, kein rotes Problem.
 - `morse_fenster_test.py` – Test «Morse-Modus» im Pi-Fenster (Teil 639zzz, Schritt 2) - mit einem nachgebauten tkinter, läuft also auch ohne Bildschirm
 - `morse_test.py` – Test und Prüfstand «Morse-Modus» (MoveEye Teil 639zzz) – ohne echte Kamera, ohne echte Lampe.
 - `mover_fahrwerk_test.gd` – Test «Fahrwerk des Movers» (Wunsch des Besitzers 20.12.2026: geländegängig, 6 Ballonreifen an Wippen), ohne Bild:
 - `werkzeuge/musik/` (Ordner)
+- `musik_wahl_test.gd` – Test «Musik wählen, mit Radio» (Nr. sim-78, musik_wahl.gd): nie mit dem echten Internet, das Radio ist nachgestellt.
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `nachtstart_test.py` – Test «Heute Nacht bewachen» mit Feuer und Nachtwetter (MoveEye Teil 639zzzzzzzzzzzzzzx, Besitzer 25.12.2026, 11:13 / 11:50, Codewort).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
@@ -5696,10 +5808,15 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `orte_test.py` – MoveEye: Test «📌 Eigene Orte» auf der Offline-Karte (Teil 639zzzzo, mit 639zzx kt_parse und dem Digitalen Rucksack 639zzc).
 - `werkzeuge/osm_pakete/` (Ordner)
 - `packlisten_test.py` – Test «🎒 Packlisten» im Datentausch (Teil 639zzw) – ohne Kamera, ohne echten USB-Stick:
+- `pad_lernen_bilder.gd` – Bilder von «Controller anlernen» und dem Testfenster (Nr. sim-71) unter Xvfb nach /tmp/pl_<name>.png.
+- `pad_lernen_test.gd` – «Controller anlernen» (Nr. sim-71), echte Welt, ohne Gerät: ein nachgestellter Controller wie der Kanex (andere Tastennummern, kein Kreuz,
 - `pad_ps5_test.gd` – Test «PS5-Standard» (Besitzer 29.11.2026, 18:10), ohne Bild, echte Welt, mit dem Controller im Browser (padmap.gd WEB,
 - `pads_test.gd` – Test «Controller und SpaceMouse zusammen» (Nr. sim-45), echte Welt, ohne Bild, ohne Gerät:
+- `padview_bild_test.gd` – Test «Bild für MoveEye ohne Bedienfeld» (Nr. sim-75): mit view.jpg?dock=1 darf keine Fläche aus dem Fenster kopiert werden, die das
 - `pakete_test.py` – Test «📦 Pakete» (Teil 639zzzzzzzzzzzp): zentrale Liste aller optionalen Pakete, «Alle laden» / «Ausgewählte laden».
 - `panorama_test.py` – Test «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) – ohne Kamera und ohne Servos: MW_PANO_TEST=1 gibt dem Kopf eine
+- `park_baeume_bilder.gd` – Bäume statt Kugeln (park_baeume.gd): Bilder, Bildzeit, Helligkeit und Umrisse, unter Xvfb aus simulator3d/:
+- `park_baeume_test.gd` – Test Bäume statt Kugeln (park_baeume.gd, Nr. haeuser-3 Punkt 3), ohne Bild:
 - `pdf_einrichten_test.py` – Test «PDF lesen einrichten» (Teil 639zzzzzzzp): pdftotext / poppler-utils für Claude und «Vorlesen».
 - `person_tempo_test.gd` – Test «Als Person gehen» und «schneller Mover» (Besitzer 13.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `pflanzen_schalter_test.gd` – CI: --fixed-fps 60
@@ -5740,10 +5857,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `release_skript_test.py` – Test für werkzeuge/release.py (Veröffentlichen nur über das Release-Skript, Besitzer 09.12.2026 17:30) – ohne Netz.
 - `roboter23_test.gd` – CI: --fixed-fps 60
 - `roboter4_test.gd` – Test «Roboter-Labor, 4 Segmente» (Besitzer 22.11.2026 21:33): die zweite Variante neben der mit 8 Segmenten. Ohne Bild.
+- `roboter_autopower_test.gd` – CI: --fixed-fps 120
 - `roboter_fahrzeug_aussehen_bilder.gd` – Bilder von Quad und Mover allein (Aussehen, Besitzer 22.12.2026), ohne Labor: kleine Welt mit Boden und Fels, eigene SubViewport.
 - `roboter_fahrzeug_aussehen_test.gd` – CI: --fixed-fps 60
 - `roboter_fahrzeug_bilder.gd` – Bilder der Fahrzeuge im Roboter-Labor (Quad, Mover; Besitzer 21.12.2026 Nr. 46) und Rechenzeit je Bild - mit Bild (Xvfb), nur
 - `roboter_fahrzeug_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_fahrzeug_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_fahrzeug_steuerung_test.gd` – CI: --fixed-fps 60
 - `roboter_fahrzeug_test.gd` – CI: --fixed-fps 60
 - `roboter_feedback_test.gd` – Test «Feedback im Roboter-Labor» (Besitzer 29.11.2026, roboter_feedback.gd): die eigene Labor-Seite (labor.tscn) mit dem
@@ -5754,17 +5873,35 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_ki_lernen_test.gd` – Test «Gang-KI lernen» (roboter_ki_lernen.gd, Stufe 3). Ohne Bild. Geprüft:
 - `roboter_klassisch_test.gd` – Test «Roboter-Labor, klassische Laufroboter» (Besitzer 28.11.2026 14:40): Vierbeiner und Sechsbeiner. Ohne Bild.
 - `roboter_kraft_test.gd` – CI: --fixed-fps 120
-- `roboter_menue_test.gd` – Test «Roboter-Labor, Menü» (Besitzer, Fragebogen 28.11.2026 14:49: 5 Reiter statt 9, Gruppen, Suche – nichts entfernt,
+- `roboter_menue_test.gd` – CI: --fixed-fps 120
+- `roboter_pro_strecken_test.gd` – CI: --fixed-fps 120
 - `roboter_pro_test.gd` – CI: --fixed-fps 120
 - `roboter_ring_oeffnen_test.gd` – Test «Roboter-Labor: Ring öffnen» (Besitzer 28.11.2026: «Gerade» brachte den Roboter nicht aus dem Ring, er kämpfte gegen
 - `roboter_robi_aufstehen_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_bilder.gd` – Bilder von Robi allein (Aussehen, freigegeben, Nr. robi-1), ohne Labor: kleine Welt mit Boden, eigene SubViewport, echte Physik.
 - `roboter_robi_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_robi_kunst_suchlauf.gd` – CI: --fixed-fps 120
+- `roboter_robi_kunst_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_labor_flott_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_labor_kunst_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_labor_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_rennen_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_sprung_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_suchlauf.gd` – CI: --fixed-fps 120
 - `roboter_robi_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_zieher_test.gd` – CI: --fixed-fps 120
+- `roboter_sechs_klettern_test.gd` – CI: --fixed-fps 120
+- `roboter_segment_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
 - `roboter_test.gd` – Test «Roboter-Labor» (roboter_labor.gd, roboter_modell.gd, roboter_bewegung.gd): der Segment-Roboter des Besitzers in
+- `roboter_wagen_aufbau_bilder.gd` – Bilder «Wanderwagen: Zelt, Licht, Mast» (Nr. robi-4, Punkte 3 bis 5), mit Bild (Xvfb), eigene kleine Welt ohne Labor-Fenster:
+- `roboter_wagen_aufbau_test.gd` – CI: --fixed-fps 60
+- `roboter_wagen_fahren_bilder.gd` – Bilder vom Wanderwagen, Schritt 2 (Mitfahren, Zugbügel, Umbau), kleine Welt ohne Labor, echte Physik:
+- `roboter_wagen_fahren_test.gd` – CI: --fixed-fps 120
+- `roboter_wagen_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_wagen_labor_bilder.gd` – Bilder vom Wanderwagen im echten Labor (Nr. robi-4): Bedienfeld in Handy- und Laptop-Breite, zwei Fahrten. Nur das Labor (labor.tscn):
+- `roboter_wagen_labor_test.gd` – CI: --fixed-fps 60
+- `roboter_wagen_schlucht_test.gd` – CI: --fixed-fps 60
 - `roboter_wagen_test.gd` – CI: --fixed-fps 60
 - `roboter_web_browser_test.py` – Test «Roboter-Labor im Browser» (Besitzer 28.11.2026): das Paket roboter-web.zip (Vorlage «Roboter-Labor Web»,
 - `roboter_web_test.gd` – Test «Roboter-Labor im Browser» (Besitzer 28.11.2026): die Hauptszene der kleinen Web-Ausgabe (labor.tscn, labor_web.gd,
@@ -5783,6 +5920,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `schliessen_test.py` – Test «jede Seite hat einen Weg zurück» (Besitzer 15.11.2026: «Fenster, das ich nicht mehr zukriege»).
 - `schlucht_bilder.gd` – Vergleichsbilder Kapitel 2, 4 und 5 (schlucht_optik.gd): jede Stelle «vorher» und «nachher» im gleichen Lauf (die Optik wird ab- und
 - `schlucht_bilder_hp.py` – Vergleichsbilder vorher / nachher für Kapitel 2, 4 und 5 (schlucht_bilder.gd) über den HP-Testweg, eine Zeile in hp_test.txt je Lauf:
+- `schnee_bilder.gd` – Tiefer Schnee (schnee.gd): Bilder vorher / nachher, unter Xvfb aus simulator3d/:
+- `schnee_dinge_bilder.gd` – Schnee auf Pflanzen, Zelten und festen Dingen (schnee_dinge.gd, Nr. haeuser-3): Bilder ohne / mit, unter Xvfb aus simulator3d/:
+- `schnee_dinge_test.gd` – Test: Schnee auf Pflanzen, Zelten und festen Dingen (schnee_dinge.gd, schnee_ding.gdshader, dreizehn Pflanzen- und Zelt-Shader).
+- `schnee_test.gd` – Test: tiefer Schnee (schnee.gd).
 - `schriftzug_erzeugen.py` – –
 - `seiten_gleich_test.py` – Seiten gleich (Phase 2, P8b, 11.12.2026): render_page über die Liste PAGE_FILTERS statt über ~40 Hüllen.
 - `seiten_inhalt_test.gd` – Nr. sim-63 «Menüs als Seiten», was auf den Seiten steht (seiten_inhalt.gd):
@@ -5820,6 +5961,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_push_ruhe_test.py` – Test «Simulator verbinden ist kein Stromausfall» (4.17.1, Teil 639zzzzq + 100 BatteryMonitor.tick).
 - `sim_schutzanzeige_test.gd` – Test «Schutz-Anzeige im Handy-Modus» (Besitzer 24.12.2026: «● Aus» lag über «Tageszeit» in der Leiste): der echte Simulator in
 - `sim_servo_typ_test.gd` – Test «Servo-Typ pro Achse» im Simulator (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv) – ohne Bild, mit Ersatz-Hauptszene.
+- `sim_spielen_test.py` – Test «Spielen in der Sim-Ansicht mit dem Controller» (Teile 639zt, 639zzzzzzzzxr; Besitzer 30.12.2026, Nr. moveeye-7, Teil B).
 - `sim_sprache_test.gd` – Test der Simulator-Sprachen (i18n.gd): Übersetzungen, Fallbacks, Platzhalter, Wahl / MoveEye-Sprache.
 - `sim_stil_test.gd` – Sim 3.118.0: Stil «Klassisch / Apple» im Simulator (wie MoveEye Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026).
 - `sim_striche_test.py` – Keine «draw_line» im Simulator. Nachgewiesen (25.12.2026): in der laufenden App fehlten auf dem Simulator-PC (Intel HD 4600, Mesa)
@@ -5850,6 +5992,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `stand.py` – Zeiten für den «St»: gemessen statt geschätzt (Besitzer 23.12.2026: «Zeiten im St rechnet ein Skript»).
 - `start_hell_test.gd` – CI: --fixed-fps 60
 - `start_sicher_test.py` – Test «Start nach Stromausfall» (Teile 010, 040, 390, 578, 120, 140) – das echte Programm mit eigenem Ordner, eigenem Port und einem
+- `startbild_bilder.gd` – Die zwei Bilder des Startbildschirms «Zwei Welten» (Nr. sim-70), aufgenommen in der Landschaft des Simulators (Bergtal):
+- `startbild_bilder_fertig.py` – Die zwei Aufnahmen von startbild_bilder.gd fertig machen (Nr. sim-70): Schatten etwas heller, die Nacht blau statt schwarz, als WebP
+- `startbild_bilder_hp.py` – Bilder für den Startbildschirm «Zwei Welten» (startbild_bilder.gd, Nr. sim-70) über den HP-Testweg (docs/regeln/Testen_CI.md),
 - `startbilder_test.py` – Test «🏞 Startseite: Bilder» (MoveEye Teil 639zzzzf) – eigene Fotos für die Startseite der Homepage, gegen einen falschen
 - `state_haenger_test.py` – /api/state darf nie hängen (5.23.0, Teile 550 / 020): Funktionen, die /api/state ruft, schreiben ins Protokoll, und
 - `statusbox_test.py` – Status-Anzeige am Pi-Bildschirm und Web-Wächter (Teil 639zzzzzzzs, 145, 550; Besitzer 01.12.2026: «zwei- bis dreimal über den
@@ -5909,6 +6054,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `versionshinweis_test.gd` – Test ohne Bild für den Versionshinweis (abgleich.gd, 3.44.2): Platz unten rechts im 3D-Bild bei 1920×1080 mit offenem
 - `versteck_test.py` – Test «🔏 Verstecktes im Kanal» (Digitaler Rucksack, Teil 639zzzzzzzzzzzzzm_rucksack_versteck, Besitzer 22.12.2026).
 - `videos_holen_test.py` – Test «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): fertige Videos aus dem Repository Videos in den Rucksack «Nur für mich».
+- `view_fps_test.gd` – Test «Flüssigeres Bild für MoveEye» (Nr. sim-75, Punkt 12): /view.jpg?fps= bestimmt, wie oft das Bild für MoveEye gezeichnet wird, /info nennt
 - `vnc_bildschirm_test.py` – Test «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb, noVNC aus 639zzzzzzzzzzzza).
 - `vorlauf.py` – Vorlauf starten, immer mit Probe-Version (Besitzer 25.12.2026, 01:51, Codewort: «Neues immer an einer Probe-Version prüfen. Das baue
 - `vorlauf_test.py` – Test für werkzeuge/vorlauf.py (Vorlauf immer mit Probe-Version, Besitzer 25.12.2026, 01:51) – ohne Netz.
@@ -6009,6 +6155,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `bergtal_wegweiser.gd` – «Bergtal · Wegweiser» (Besitzer 31.10.2026, Paket real-berg-orte): die gelben Wegweiser der Schweizer Wanderwege an den
 - `bergtal_ziele.gd` – «Bergtal · Ziele» (Besitzer 31.10.2026, Paket real-berg-orte, Vorlage: Fotos des Besitzers): zwei neue Orte im Bergtal (bergtal.gd).
 - `besuch_stufe.gd` – Nr. sim-61 (Besitzer 29.12.2026): «Wie viel los ist» – Ruhig · Normal · Belebt, ein Schalter direkt unter der Szene (Haken «besuch_stufe»).
+- `besucher_schoen.gd` – Besucher mit den neuen Figuren (Nr. sim-77): Gesicht, Haare, Bart, Hut, Brille, Kleider, Schuhe und Rucksack aus dem Köpfe-Paket
 - `bib_berg.gd` – 3D-4.x «Bergtal» (Besitzer, 31.10.2026): Dinge für die Berge - eine Erweiterung der Szenen-Bibliothek (bib_objekte.gd), gleiche
 - `bib_objekte.gd` – 3D-4.x «Szenen-Bibliothek» (Besitzer, 31.10.2026, Variante A): gemeinsame Bausteine für grosse Szenen (Ferienpark am See,
 - `blindmap.gd` – 3D-3.85 (Makeover 22 + 23): blinde Flecken / Nacht-Generalprobe. Eine Person steht nacheinander an Punkten rund um MoveEye
@@ -6033,6 +6180,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `devzugang.gd` – Schneller Zugang zum Entwickler-Fenster (Besitzer 1.11.2026, Wahl 2 und 4; Gegenstück zu MoveEye Teil 639s):
 - `diagnose.gd` – 3D-4.2x «Mehr» → Selbstdiagnose (Wunsch des Besitzers 30.10.2026), wie «Selbstdiagnose» von MoveEye (120 health_check, 530):
 - `draco.gd` – Draco decoder in GDScript (from 3.65.0): unpacks the meshes of glTF with KHR_draco_mesh_compression, which Godot 4.3 cannot read.
+- `dreibein.gd` – Das Stativ von MoveEye (Nr. sim-72): drei ausziehbare Beine mit orangen Klemmen und Gummifüssen, eine Säule zum Ausziehen. Steht im
 - `ein_fenster.gd` – Ein Fenster aufs Mal (Besitzer 23.12.2026: «dass immer nur ein Fenster offen ist»): geht ein grosses Fenster auf, geht das
 - `einbruch.gd` – Einbruch-Abläufe (Paket «real-einbruch», 31.10.2026): echte Diebstahl- und Einbruch-Muster auf dem Campingplatz als
 - `entdecken.gd` – «Entdecken belohnen» (Erlebniswelt Punkt 20–23, Besitzer 31.10.2026, Stil «dezent»): ein System für ALLE Szenen.
@@ -6043,9 +6191,11 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_extras.gd` – «Frei erkunden mit eigener Figur», Etappe 4 (Besitzer 21.11.2026): Fotomodus, Ort merken / weiter am gemerkten Ort,
 - `erkunden_figur.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): wie die eigene Figur aussieht. Nur Daten - gebaut wird
 - `erkunden_gestalten.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): das Fenster «Figur gestalten». Knopf «🎨 Figur» in der
+- `erkunden_hang.gd` – «Frei erkunden», steile Wände (Nr. sim-81, B): bis 35 Grad geht die Figur normal, bis 42 Grad langsam mit den Händen, darüber
 - `erkunden_hinweise.gd` – «Frei erkunden», Hinweise (E1, Freigabe des Besitzers 24.12.2026): vor einer Kante «Hochklettern», vor einem Abgrund
 - `erkunden_hund.gd` – «Frei erkunden»: Person ODER Hund steuern (Besitzer 29.11.2026, Fragebogen 00:30). Ein Kind von explore_person.gd
 - `erkunden_pause.gd` – Nr. sim-62 «Gamen», Frei erkunden: das freie Bild und die Pause. Ein Kind von explore_person.gd («person»).
+- `erkunden_rand.gd` – «Frei erkunden», Ende der Welt (Nr. sim-81, A). In den grossen Welten (Bergtal, Ferienpark) geht es bis an den echten Rand, in den
 - `erkunden_rucksack.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): der Rucksack - packen wie im Abenteuer (30 / 50 / 70 L,
 - `erkunden_ruhe.gd` – «Ruhiger Bildschirm» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026, Frage 8): solange man als Figur erkundet, sind
 - `erkunden_sachen.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): was die Sachen im Rucksack tun, und die Kraft.
@@ -6055,8 +6205,17 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_welt.gd` – «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1): was die Welt der Figur beim Erkunden bietet -
 - `erlebniswelt.gd` – 3D-4.x «Erlebniswelt Ferienpark am See» (Besitzer 31.10.2026, Vignetten 1–19 + Schnecken-Rennen aus 22, Stil «dezent»):
 - `events.gd` – Little stories that play by themselves (from 3D-3.40): a break-in attempt, a barbecue evening, coming home late, a
+- `expedition.gd` – Expedition, Stufe 1 (Nr. expedition-1, 30.12.2026): freie Aufträge für die Roboter im Bergtal. Ein Kind von hoehle_labor.gd,
+- `expedition_anzeige.gd` – Expedition: was am Bildschirm steht. Die Auftragstafel (Karte mit den sechs Punkten, Auftrag, Roboter, «Losfahren»), unterwegs die
+- `expedition_auftraege.gd` – Expedition (Nr. expedition-1, 30.12.2026): die sechs freien Aufträge, ihre Reihenfolge und Belohnungen. Nur Daten und
+- `expedition_last.gd` – Expedition (Nr. expedition-1, 30.12.2026): die Ladung auf dem Roboter. GERECHNET, kein eigener Körper: sie wiegt für den Roboter
+- `expedition_seilbahn.gd` – Expedition: die Materialseilbahn von der Höhle ins Tal (Besitzer 30.12.2026, «Start im Tal»). Vom Eingang der Höhle führt kein
+- `expedition_steg.gd` – Expedition, Auftrag 5: der Holzsteg um den Gumpizahn. Der Felsturm steht frei (30 m), im Gelände führt nichts hinauf. Darum windet sich
+- `expedition_suche.gd` – Expedition: Suchen und Retten (Aufträge 3 und 4). Im letzten Teil des Wegs beginnt das Suchgebiet: der Pfeil geht aus, gefunden wird mit dem
+- `expedition_teile.gd` – Expedition: Dinge zum Anschauen, ohne eigene Regeln: die Auftragstafel an der Wand der Halle, der Abladeplatz am Ziel und die
 - `explore.gd` – 3D-3.55: «Erkunden» - drive the rover (the mover) through the world and look around, to try out and develop the
 - `explore_person.gd` – «Als Person gehen» (Besitzer 13.11.2026) - ab «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1) mit der
+- `faden_sperre.gd` – EIN Hintergrund-Faden für alles, was Netze rechnet (Häuser, Fahrzeuge). Warum: in Godot 4.3 schreibt «for e in LISTE» auf einer festen
 - `fahrzeuge.gd` – Paket «Fahrzeuge» (31.10.2026, Zweig real-fahrzeuge): Autos, Lieferwagen, Wohnmobile, Töffs, Traktoren, Velos und
 - `farbschema.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): Hell / Rotlicht / Dunkel wie MoveEye (Reihenfolge Hell → Rotlicht → Dunkel,
 - `farbstimmung.gd` – «Flora und Fauna» Paket 2: Licht / Farbstimmung NUR für die freie Ansicht (Normal / Hoch; Lite, MW_FLORA=alt und
@@ -6074,6 +6233,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `figur_mensch.gd` – «Figuren menschlicher» (01.11.2026): Menschen aus dem Menschen-Paket (MakeHuman / MPFB2, CC0) für Grafik mittel / hoch.
 - `figur_paket.gd` – F5 «Figuren-Paket» (31.10.2026): Menschen aus einem nachladbaren Paket (Quaternius, CC0) mit echtem Skelett und
 - `figur_pflicht.gd` – «Spielfigur immer schön» (Besitzer 29.11.2026): die eigene Spielfigur (actor.gd controlled: Grossvater-Karte, Maggie und
+- `finger_tasten.gd` – Nr. sim-83: Stick und runde Knöpfe für den Finger, wo ein Spiel noch keine hat (Maggies Geschichte, Schleicher und Wächter am PC).
 - `flora.gd` – «Flora und Fauna» (Idee Nr. 5 des Besitzers, Phase 1 – erster Ausschnitt zur Freigabe): Pflanzen sollen echter aussehen.
 - `fotomodus.gd` – 3D-4.27 Foto-Modus (Paket «Fotorealismus F4», Besitzer 31.10.2026): das echte Foto des Platzes IST die Welt.
 - `gaeste.gd` – «Gäste besuchen das Zelt» (gaeste-licht, Wunsch des Besitzers 21.11.2026): ein oder zwei Gäste kommen von weit her (aus dem
@@ -6087,7 +6247,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gamemission.gd` – «Missionen mit Gegenständen» (Gameplay ausfeilen, Punkt 4, Besitzer 31.10.2026): the game goal «🎒 Mission» with the things of
 - `gamemore.gd` – «Gameplay ausfeilen» (alle Punkte gewählt vom Besitzer am 31.10.2026 01:58).
 - `gamen.gd` – Nr. sim-62 (Besitzer 29.12.2026): «Gamen» oder «MoveEye testen». EINE Stelle entscheidet, ob der Rahmen des Simulators
-- `gamen_start.gd` – Nr. sim-62: das Startbild mit den zwei grossen Knöpfen «Gamen» und «MoveEye testen» (gamen.gd öffnet es: startbild()).
+- `gamen_start.gd` – Das Startbild «Zwei Welten» (Nr. sim-70, vorher Nr. sim-62): zwei schräg geteilte Hälften, links Abenteuer mit «Gamen», rechts Technik
 - `gamenacht.gd` – Gameplay ausfeilen, Punkte 5 / 6 / 8 (Besitzer 31.10.2026 01:58) - three rules of the referee, kept by gamemore.gd:
 - `gameplus.gd` – 3D-4.x: four extras of the phone games that also help MoveEye (Besitzer, 29.10.2026). Set up only in the wizard (gamewiz.gd).
 - `gamerules.gd` – 3D-4.x Spielkonzept (Besitzer, 30.10.2026) - the rules around a round, here so game.gd stays small:
@@ -6115,8 +6275,18 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `grafik_ultra.gd` – «7 Licht Ultra» (Besitzer 21.12.2026, Idee 9): die Stufe über «Hoch», nur für starke PCs mit Vulkan. grafik_hoch.gd schaltet
 - `gras.gd` – «Flora und Fauna» Paket 2 – Gras, Boden, Wind (Zweig sim-flora-gras, erster Meilenstein: Stellplatz).
 - `grossvater_web.gd` – «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene (grossvater.tscn) der eigenen Web-Ausgabe
+- `haeuser_aussen.gd` – Häuser (Nr. haeuser-1): die Gebäude von aussen, gebaut mit haeuser_netz.gd. Masse, Türen und Platz wie in bib_objekte.gd
+- `haeuser_begehbar.gd` – Häuser (Nr. haeuser-1): Laden, Restaurant und Rezeption zum Hineingehen. Ein Knoten je Haus, Kind von «haus_<art>», angelegt vom
+- `haeuser_berg.gd` – Häuser (Nr. haeuser-1): Hof, Berg, Wald und Kirche von aussen, gebaut mit haeuser_netz.gd. Masse, Türen und Platz wie in
+- `haeuser_dorf.gd` – Häuser (Nr. haeuser-1): Dorf und Platz von aussen: Bungalow, Wohnhaus, Bäckerei, Kiosk, Sanitärgebäude, gebaut mit haeuser_netz.gd.
+- `haeuser_einbau.gd` – Häuser (Nr. haeuser-1): bringt die schönen Gebäude in eine Szene. Die Bibliothek (bib_objekte.gd add) ruft stelle() auf, die alten
+- `haeuser_gast.gd` – Häuser (Nr. haeuser-1): Laden und Restaurant im Ferienpark, von aussen und innen, gebaut mit haeuser_netz.gd. Masse, Tür und Platz
+- `haeuser_innen.gd` – Häuser (Nr. haeuser-1): die Innenräume der begehbaren Gebäude im Ferienpark, mit haeuser_netz.gd gebaut.
+- `haeuser_netz.gd` – Häuser (Nr. haeuser-1): Baukasten für schöne Gebäude aus EINEM Netz (ein Zeichenaufruf je Haus, dazu einer für klares Glas).
+- `haeuser_orte.gd` – Häuser (Nr. haeuser-1): die einfachen Häuser der echten Orte (geo.gd, Daten aus OpenStreetMap) im Stil von haeuser_netz.gd.
 - `handy.gd` – «Handy-Modus» (Besitzer 15.11.2026): auf dem Handy (Browser-Demo und Simulator in einem schmalen Fenster, auch quer)
 - `headpad.gd` – 3D-3.77: «Kopf steuern» - turn the head of MoveEye from the simulator window: big arrows (hold = keeps turning),
+- `himmel.gd` – «Neuer Himmel» (Nr. haeuser-3, haeuser-5): echte Wolken mit Form, hellen Rändern und Schatten in allen Grafikstufen (auch
 - `hoehle_labor.gd` – Geheime Höhle mit Roboter-Labor im Bergtal (Idee 48; Besitzer 30.11.2026, Fragebögen 20.12.2026). Nur im «Frei erkunden»
 - `hoehle_roboter.gd` – Geheime Höhle mit Roboter-Labor im Bergtal (Idee 48, Besitzer 30.11. / 20.12.2026): der Roboter, der aus der Höhle hinaus
 - `home_editor.gd` – 3D-3.73: «Mein Zuhause bauen» - a little building kit. Choose a thing, click into the world to place it (fence, hedge,
@@ -6246,6 +6416,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `main_status.gd` – Teil von main.gd (Vorschlag 24 «main.gd zerlegen»): Netzwerk und Status: Statuszeile, Gruppen-Symbole der Karten, Abgleich der Bedienelemente, Rechnername.
 - `main_steuerung.gd` – Teil von main.gd (Vorschlag 24 «main.gd zerlegen»): die Fernsteuerung: alle /control-Aktionen (Fenster, Web-Seite von MoveEye, Tests).
 - `markierkarte.gd` – «📍 Markier-Karte» (Vorschau, MoveEye mw-markier-karte): eine gedruckte Karte mit einem grossen ArUco-Marker und einem
+- `maschinen.gd` – Maschinen und Geräte in der Welt (Nr. sim-74), selbst gebaut mit dem Baukasten haeuser_netz.gd: ein Netz je Gegenstand, vorn = +z,
+- `maschinen_orte.gd` – Stellt die Maschinen und Geräte (Nr. sim-74, maschinen.gd) in die Orte: wenige je Ort, passend zur Jahreszeit. Die Welten rufen
 - `mehr.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): der Simulator übernimmt die Seite «Mehr» von MoveEye (525 / 584 / 516 / 586 /
 - `mehr_icons.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): gezeichnete Symbole für «Mehr», Rückmeldung, Selbstdiagnose, Protokoll,
 - `menschen.gd` – P10 «Menschen-Verhalten» (Zweig real-menschen, 31.10.2026): Besucher bewegen und verhalten sich wie echte Menschen auf
@@ -6256,6 +6428,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `minimap.gd` – Overview map in the corner of the view (from 3D-3.12): north up, MoveEye in the middle, what the cameras see (cones),
 - `mover_fahrwerk.gd` – «Fahrwerk» des Movers (Wunsch des Besitzers 20.12.2026: geländegängig, Federung, Ballonreifen):
 - `mover_folge.gd` – «🎒 Folge mir» (MoveEye Teil 639zzzzzzzzzzzzzzf, Besitzer 21.12.2026): was der Simulator dafür rechnet – ein Kind von main
+- `musik_wahl.gd` – Spiel-Ton, Auswahl «Musik» (Nr. sim-78): Ruhig (wie früher), drei Wanderstücke, Abwechselnd oder Radio Pilatus. Ein Kind von klang.gd.
 - `mw_logo.gd` – 3D-3.62: the orange MoveEye symbol (like «Classic» in MoveEye) at the top left of the panel.
 - `mwpc.gd` – «MoveEye auf diesem PC» (from 3D-1.9): runs the real MoveEye next to the simulator, without a Raspberry Pi, so that
 - `nachtlauf.gd` – Nacht-Testlauf (Paket «Nacht-Testlauf», Besitzer 31.10.2026): MoveEye (Seite «Sim», nur der Besitzer) startet eine ganze
@@ -6266,6 +6439,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `objekte_neu.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): mehr Dinge für den Katalog - Obst & Essen, Wertsachen zum Stehlen,
 - `objekte_plus.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): was die neuen Dinge des Katalogs (objekte_neu.gd) können.
 - `overlay3d.gd` – 3D-3.83 (Makeover 10 + 11), nur für den Bediener (HELPER_LAYER - die Kameras von MoveEye sehen nichts davon):
+- `pad_lernen.gd` – «Controller anlernen» (Nr. sim-71): Controller, die Godot nicht oder falsch kennt. Der Besitzer drückt einmal jede Taste (Fenster:
+- `pad_lernen_fenster.gd` – Das Fenster «Controller anlernen» (Nr. sim-71, pad_lernen.gd): fragt eine Taste nach der anderen ab. Überspringen: Taste im Fenster,
 - `padhud.gd` – 3D-4.13: what the game controller shows on the screen (padmap.gd), drawn the same in the window and in the game at the PC:
 - `padmap.gd` – 3D-4.13 «Ein Controller-Konzept» (wish of Elektro 30.10.2026): ONE mapping of the game controller for the whole simulator
 - `padroles.gd` – 3D-4.13 «Controller zuteilen» (padmap.gd): every controller presses A to join and chooses its role with ◀ ▶ - Wächter
@@ -6273,6 +6448,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `padtest.gd` – 3D-3.97: «Controller testen» - both sticks as circles: grey dot = what the stick sends, ring = rest position + dead zone,
 - `padview.gd` – «Controller-Ansicht» of MoveEye (MoveEye part 538, wish of the owner 29.10.2026): a phone / tablet shows the live picture
 - `parcours.gd` – 3D-4.18 (Entwurf; Plan des Besitzers 30.10.2026, docs/Verfolgungs_Parcours.md): «Verfolgungs-Parcours» - the following mode of
+- `park_baeume.gd` – Bäume statt Kugeln (Nr. haeuser-3 Punkt 3, haeuser-8): Ferienpark, Bergdorf, Hofladen, Pfadilager, Festival. Die Bibliothek
 - `patrol.gd` – 3D-3.61: «Patrouille» - the mover drives MoveEye round a fixed route (points set with the mouse) or to random
 - `pflanzen_spiel.gd` – «Pflanzen im Spiel» (Nr. sim-37): Aus · Ruhig · Normal (main.pflanzen_spiel, gespeichert, ab Werk Normal). Umschaltbar im
 - `phone.gd` – Phone / tablet simulator inside the simulator: the real web page of MoveEye, as on a phone or a tablet, upright or
@@ -6290,16 +6466,26 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `recorder.gd` – Recording and replay (3D-3.27): an interesting situation (who walked where, how, at which time of day, in which
 - `replay.gd` – Alarm-Rückblick in 3D (3D-3.44): MoveEye sends what its camera saw around an alarm - where its head looked and where in
 - `roboter_anzeige.gd` – Roboter-Labor: Physik-Anzeigen in der 3D-Welt (Besitzer 22.11.2026)
+- `roboter_autopower.gd` – Roboter-Labor «Auto-Power» (Nr. sim-68, 30.12.2026): der Roboter sieht das Gelände vor sich und hilft sich selbst.
 - `roboter_bewegung.gd` – Roboter-Labor: Bewegungen des Segment-Roboters (roboter_modell.gd) - Bein-Rechnung (inverse Kinematik), fertige Posen.
 - `roboter_fahrzeug_anzeige.gd` – Roboter-Labor, Fahrzeuge: Anzeigen in der 3D-Welt (Besitzer 21.12.2026 Nr. 46) - gleiche Schnittstelle wie roboter_anzeige.gd
 - `roboter_fahrzeug_bewegung.gd` – Roboter-Labor: Fahren der Fahrzeuge (roboter_fahrzeug_modell.gd, Besitzer 21.12.2026 Nr. 46). Gleiche Schnittstelle wie die
 - `roboter_fahrzeug_form.gd` – Roboter-Labor: das Aussehen von Quad und Mover (Besitzer 22.12.2026, Stil «Expedition», Vorlage Skizze 2). NUR BILD: Masse,
 - `roboter_fahrzeug_gelaende.gd` – Roboter-Labor: Gelände für die Fahrzeuge (Besitzer 21.12.2026 Nr. 46: «Schlamm, Schnee, Fels, Hang», Hang mit einstellbarer
 - `roboter_fahrzeug_modell.gd` – Roboter-Labor: Fahrzeuge mit Rädern (Besitzer 21.12.2026, Nr. 46): «Quad» (4 Räder, jedes Rad einzeln an einer Schwinge mit
-- `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Reiter und aufklappbare
+- `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Seiten wie bei
+- `roboter_fahrzeug_sprung.gd` – Roboter-Labor, Quad und Mover: Turbo und Sprung im Power-Mode (Nr. sim-68, 30.12.2026).
 - `roboter_fahrzeug_wagen.gd` – Roboter-Labor: der «Wanderwagen» (Besitzer 22.12.2026, Schritt 1 von 2): motorisierter Gepäckwagen mit 2 Rädern (Ø 50 cm,
+- `roboter_fahrzeug_wagen_aufbau.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkte 3 bis 5): die Hülle für alles, was auf den Wagen kommt - Zelt (…_wagen_zelt.gd), Licht
 - `roboter_fahrzeug_wagen_bewegung.gd` – Roboter-Labor, Wanderwagen (Besitzer 22.12.2026): der Fahrbefehl geht an die FIGUR (gehen, stehen, abbiegen), nicht an die
-- `roboter_fahrzeug_wagen_seiten.gd` – Roboter-Labor: das Bedienfeld des Wanderwagens (Besitzer 22.12.2026, Schritt 1) - gleiche fünf Reiter und aufklappbare Gruppen
+- `roboter_fahrzeug_wagen_buegel.gd` – Roboter-Labor, Wanderwagen Schritt 2: der Zugbügel. Der Wagen fährt auf seinen drei Rädern (roboter_fahrzeug_wagen_fahren.gd: Antrieb, Lenkung,
+- `roboter_fahrzeug_wagen_fahren.gd` – Roboter-Labor, Wanderwagen Schritt 2: Umbau zwischen den Modi, Fahrantrieb und Mitfahren. Entsteht mit set_modus() des Wagens
+- `roboter_fahrzeug_wagen_hangschutz.gd` – Roboter-Labor, Wanderwagen Schritt 2: der Hangschutz beim Mitfahren und am Zugbügel (gebraucht von roboter_fahrzeug_wagen_fahren.gd).
+- `roboter_fahrzeug_wagen_klapprad.gd` – Roboter-Labor, Wanderwagen Schritt 2: das Klapprad (Ø 30 cm), das vorne ausfährt - Bodenkraft, Lenkung und Bild. Gebraucht von
+- `roboter_fahrzeug_wagen_licht.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 4): Licht. Vorne und hinten sitzt je eine Leiste mit Weiss, Rot und Blinker: das Weisse
+- `roboter_fahrzeug_wagen_mast.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 5): MoveEye auf einem Mast, abnehmbar, in zwei Höhen (STUFEN). Der Mast steckt in einer Hülse
+- `roboter_fahrzeug_wagen_seiten.gd` – Roboter-Labor: das Bedienfeld des Wanderwagens (Besitzer 22.12.2026, Schritt 2: Nr. robi-4) - gleiche Seiten wie Quad und Mover
+- `roboter_fahrzeug_wagen_zelt.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 3): das Zelt auf dem Deckel. Zwei Klappen (je 50 cm) liegen auf dem Deckel und
 - `roboter_fahrzeug_wanderer.gd` – Roboter-Labor, Wanderwagen: die gehende Figur, die den Wagen zieht (nur Bild, einfache Körper; Besitzer 22.12.2026). Sie steht
 - `roboter_feedback.gd` – «Feedback» im Roboter-Labor im Browser (Besitzer, Fragebogen 29.11.2026 00:25): Art Fehler / Wunsch / Lob / Frage,
 - `roboter_gelaende.gd` – Roboter-Labor: der Boden mit Raster und die Prüfstrecken (Besitzer 22.11.2026: Rampe, Stufe, Kies, Graben).
@@ -6309,6 +6495,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_klassisch_modell.gd` – Roboter-Labor, klassische Laufroboter (Besitzer 28.11.2026, Fragebogen 14:40): «Vierbeiner» (ein Körper, 4 Beine, wie
 - `roboter_labor.gd` – «Roboter-Labor» (Besitzer 22.11.2026, Fragebogen 15:36–15:40): eine eigene kleine 3D-Welt für den Segment-Roboter des
 - `roboter_masse.gd` – Roboter-Labor, Grösse 2× und 4× (Nr. sim-67, 29.12.2026): der Stellvertreter des Modells für die Steuerungen (Bewegung,
+- `roboter_menue.gd` – Roboter-Labor: das Menü als Seiten (Nr. sim-69, Besitzer 30.12.2026: «vereinfacht, klein, Optionen nur, wenn sie gebraucht werden»).
 - `roboter_modell.gd` – Roboter-Labor (Besitzer 22.11.2026, Fragebogen 15:36–15:40): der Segment-Roboter des Besitzers als Physik-Modell.
 - `roboter_pro_arm.gd` – Roboter-Labor «Vierbeiner Pro»: der Kamera-Arm (Besitzer 23.12.2026). 3 Antriebe (ay schwenken, ah heben, ak knicken); die Kamera
 - `roboter_pro_bewegung.gd` – Roboter-Labor «Vierbeiner Pro»: Bein-Rechnung, Füsse, Gangarten, Rückenlage (roboter_pro_modell.gd, Besitzer 23.12.2026).
@@ -6321,10 +6508,16 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_robi_aufstehen.gd` – Roboter-Labor «Robi»: nach einem Sturz selbst aufstehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1).
 - `roboter_robi_bewegung.gd` – Roboter-Labor «Robi»: Gleichgewicht, Stehen, Gehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1). Alles in Metern.
 - `roboter_robi_form.gd` – Roboter-Labor: das Aussehen von Robi (Besitzer 29.12.2026, freigegeben, Nr. robi-1, Entwurf A «Wanderer», Stil «Expedition» wie Quad
+- `roboter_robi_kunst.gd` – Roboter-Labor «Robi»: Kunststücke (Schritt 2, freigegeben, Nr. robi-3): Rolle vorwärts und Salto rückwärts.
 - `roboter_robi_labor.gd` – Roboter-Labor «Robi» (Nr. robi-1): das Modell, wie das Labor es braucht. Körper, Antriebe und Bein-Rechnung stehen
 - `roboter_robi_masse.gd` – Roboter-Labor «Robi», Grösse 2 × und 4 × (Nr. sim-67 / robi-1): der Stellvertreter des Modells für Gleichgewicht, Gang, Aufstehen und
 - `roboter_robi_modell.gd` – Roboter-Labor «Robi» (Besitzer 29.12.2026, freigegeben, Nr. robi-1): ein Zweibeiner, 1.8 m gross, 26 Antriebe, aufrecht im
+- `roboter_robi_rennen.gd` – Roboter-Labor «Robi»: Rennen mit Flugphase (roboter_robi_modell.gd, freigegeben, Nr. robi-3). Alles in Metern.
 - `roboter_robi_seiten.gd` – Roboter-Labor «Robi» (Nr. robi-1): was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
+- `roboter_robi_sprung.gd` – Roboter-Labor «Robi»: der beidbeinige Sprung aus dem Stand, hoch und weit (roboter_robi_modell.gd, freigegeben, Nr. robi-3).
+- `roboter_robi_zieher.gd` – Roboter-Labor, Wanderwagen: Robi geht an der Deichsel statt der Figur (freigegeben, Nr. robi-3 Punkt 5 und robi-6). Auswahl «Wer
+- `roboter_sechs_klettern.gd` – Roboter-Labor «Sechsbeiner»: im Power-Mode steile Felsen hinauf (Nr. sim-68, 30.12.2026). Kein Takt wie beim Gehen, sondern Tritt
+- `roboter_segment_koennen.gd` – Roboter-Labor: das Können der Segment-Roboter (Nr. sim-68), gemessen am 8-Segmenter. Alles nur mit den Antrieben.
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im
 - `roboter_steuerung.gd` – Roboter-Labor: Steuerung (Besitzer 23.11.2026, freigegeben 28.11.2026) - Tastatur, Controller (Godot-Joypad) und Maus.
 - `roboter_stick.gd` – Virtueller Stick fürs Roboter-Labor (Besitzer 28.11.2026 14:47): eine Komponente, mehrfach nutzbar (untere Leiste, Seite
@@ -6333,6 +6526,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `ruhebild.gd` – Ruhebild (MoveEye 639y): a calm background - dark gradient, two mountain ridges, a few faint stars - for the update window
 - `scenes.gd` – The scenes of the 3D simulator (from 3D-1.5): camping place, forest, car park, garden with house, a funny place and
 - `schlucht_optik.gd` – Landschaft (Besitzer 23.12.2026, 21:01 und 23:32): Kapitel 2 (Schlucht), 4 (Couloir) und 5 (Grat) im Stil von Kapitel 7 – NUR DAS BILD.
+- `schnee.gd` – «Tiefer Schnee» (Nr. haeuser-3, Punkt 2): eine Schneefläche über dem Boden mit Verwehungen, Spuren und Flocken im Wind.
+- `schnee_dinge.gd` – Schnee auf festen Dingen (Nr. haeuser-3, Punkt 2): legt rund um die Ansicht eine zweite Schicht (material_overlay,
 - `schnittstelle.gd` – Schnittstelle zu MoveEye (Aufräumen 2, Besitzer 30.10.2026): eine Feldliste für beide Seiten (res://schnittstelle.json).
 - `schoen_netz.gd` – Grafik «Campingplatz» (Besitzer 22.12.2026): Baukasten für Dinge aus EINEM Netz (scripts/camping_schoen.gd). Alle Teile eines
 - `seiten.gd` – Nr. sim-63 «Menüs als Seiten»: eine Karte oder ein Teil des Bedienfelds geht als eigene Seite auf («‹ Zurück», grosser Titel).
@@ -6345,6 +6540,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `sleeper.gd` – 3D-3.96: the person in the bed of the bedroom scene - to test the wake-up alarm of MoveEye 2.98.9 (gestures at the
 - `smalltv.gd` – Virtueller Zusatz-Bildschirm «GeekMagic SmallTV Ultra» (Plan des Besitzers 30.10.2026, docs/SmallTV_Anzeige_Plan.md):
 - `spacemouse.gd` – SpaceMouse Pro als zusätzliche Steuerung (Freigabe Nr. sim-39). Der normale Controller bleibt, wie er ist, und geht daneben weiter.
+- `spacemouse_anzeige.gd` – SpaceMouse: oben in der Mitte ein kleines Feld mit Symbolen, was die Kappe gerade bewegt (Nr. sim-76). Das Aktive leuchtet, die anderen zeigen,
 - `spacemouse_belegung.gd` – SpaceMouse Pro: was die Tasten tun (Freigabe Nr. sim-55). Drei Belegungen: «ansicht» (überall ausserhalb des Labors), «laufroboter» und
 - `spacemouse_bild.gd` – Die SpaceMouse Pro von oben, gezeichnet (Nr. sim-55). Zwei Orte: klein und halb durchsichtig über dem Bild (spacemouse.gd, MENU lang = ein /
 - `spacemouse_einrichten.gd` – SpaceMouse unter Linux ohne Terminal einrichten (Freigabe Nr. sim-48). Fehlt das Leserecht, fragt der Simulator «SpaceMouse einrichten?».

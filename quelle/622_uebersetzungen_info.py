@@ -138,6 +138,21 @@ _HX_INFO = {
     'Chat with Claude, with web search': ('Chatten mit Claude mit Websuche', 'Discuter avec Claude, avec recherche web', 'Chattare con Claude, con ricerca web', 'Chattar cun Claude, cun tschertga web'),
     'Case v6 standard': ('Gehäuse v6 Standard', 'Boîtier v6 standard', 'Custodia v6 standard', 'Chascha v6 standard'),
     'Weather: rain radar, satellite, wind, forecast': ('Wetter: Regenradar, Satellit, Wind, Vorhersage', 'Météo : radar de pluie, satellite, vent, prévisions', 'Meteo: radar pioggia, satellite, vento, previsioni', 'Aura: radar da plievgia, satellit, vent, prognosa'),
+    # 30.12.2026: 18.12. bis 30.12.
+    'Almanac extended, in five languages': ('Almanach ergänzt, in fünf Sprachen', 'Almanach complété, en cinq langues', 'Almanacco ampliato, in cinque lingue', 'Almanac cumplettà, en tschintg linguas'),
+    'Panorama and 360° photo': ('Panorama und 360°-Foto', 'Panorama et photo à 360°', 'Panorama e foto a 360°', 'Panorama e foto da 360°'),
+    'Thank you, Anthropic! Over the holidays the usage of Claude went twice as far. Only this made the many new things of these days possible.': ('Danke, Anthropic! Über die Festtage reichte die Nutzung von Claude doppelt so weit. Nur dadurch wurden die vielen Neuerungen dieser Tage möglich.', 'Merci, Anthropic ! Pendant les fêtes, l’utilisation de Claude allait deux fois plus loin. C’est seulement ainsi que les nombreuses nouveautés de ces jours sont devenues possibles.', 'Grazie, Anthropic! Durante le feste l’utilizzo di Claude bastava per il doppio. Solo così sono state possibili le tante novità di questi giorni.', 'Grazia, Anthropic! Durant ils dis da festa tanschiva l’utilisaziun da Claude dubel uschè lunsch. Mo uschia èn vegnidas pussaivlas las bleras novaziuns da quests dis.'),
+    '«Follow me» (in the simulator)': ('«Folge mir» (im Simulator)', '«Suis-moi» (dans le simulateur)', '«Seguimi» (nel simulatore)', '«Suonda mai» (en il simulatur)'),
+    'Sheet scanner, games on the homepage': ('Blatt-Scanner, Spiele auf der Homepage', 'Scanner de feuilles, jeux sur la page d’accueil', 'Scanner di fogli, giochi sulla homepage', 'Scanner da fegls, gieus sin la homepage'),
+    'Tour as a flight over the map': ('Tour als Flug über die Karte', 'Randonnée en survol de la carte', 'Escursione come volo sulla mappa', 'Tura sco sgol sur la charta'),
+    '«Look around» on the 3D map': ('«Umsehen» auf der 3D-Karte', '«Regarder autour» sur la carte 3D', '«Guardarsi intorno» sulla mappa 3D', '«Guardar enturn» sin la charta 3D'),
+    'Vault in the digital backpack': ('Tresor im Digitalen Rucksack', 'Coffre-fort dans le sac à dos numérique', 'Cassaforte nello zaino digitale', 'Tresor en il satgados digital'),
+    'Test page: simulator and MoveEye in one window': ('Testseite: Simulator und MoveEye in einem Fenster', 'Page de test : simulateur et MoveEye dans une fenêtre', 'Pagina di prova: simulatore e MoveEye in una finestra', 'Pagina da test: simulatur e MoveEye en ina fanestra'),
+    'Style «Tiles»': ('Stil «Kacheln»', 'Style «Tuiles»', 'Stile «Riquadri»', 'Stil «Quadrels»'),
+    '«Last night», «Battery lasts until …», «Connection»': ('«Letzte Nacht», «Akku reicht bis …», «Verbindung»', '«La nuit dernière», «La batterie tient jusqu’à …», «Connexion»', '«La notte scorsa», «La batteria dura fino a …», «Connessione»', '«La notg passada», «L’accu tegna fin …», «Connexiun»'),
+    'Game «Without a trace» (Spurlos)': ('Spiel «Spurlos»', 'Jeu «Sans laisser de trace»', 'Gioco «Senza traccia»', 'Gieu «Senza fastiz»'),
+    'Menus tidied up': ('Menüs aufgeräumt', 'Menus rangés', 'Menu in ordine', 'Menus en urden'),
+    'In the simulator: chapter 8 (Sim 3.153), robot Robi (Sim 3.154)': ('Im Simulator: Kapitel 8 (Sim 3.153), Roboter Robi (Sim 3.154)', 'Dans le simulateur : chapitre 8 (Sim 3.153), robot Robi (Sim 3.154)', 'Nel simulatore: capitolo 8 (Sim 3.153), robot Robi (Sim 3.154)', 'En il simulatur: chapitel 8 (Sim 3.153), robot Robi (Sim 3.154)'),
 }
 hx_register(_HX_INFO)
 

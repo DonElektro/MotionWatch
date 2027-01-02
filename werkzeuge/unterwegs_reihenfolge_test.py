@@ -122,7 +122,7 @@ def teil_fenster(datei):
 
 
 # ---- 2. the browser ------------------------------------------------------------------------------------------------------------------
-JS_ORDER = """() => [...document.querySelectorAll('main section.mg-travel .mgl > .mi')].map(a => ({k: (a.getAttribute('href') || a.id).split(/[?#]/)[0],
+JS_ORDER = """() => [...document.querySelectorAll('main section.mg-travel .mgl > .mi:not(.sg-mehr)')].map(a => ({k: (a.getAttribute('href') || a.id).split(/[?#]/)[0],
   h: a.hidden, i: ((a.querySelector(':scope > i') || {}).textContent || '').trim()}))"""
 
 

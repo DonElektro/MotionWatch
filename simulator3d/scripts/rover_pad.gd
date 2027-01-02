@@ -10,6 +10,11 @@ var chase := false
 var chase_btn: Button
 const R := 58.0
 const SZ := Vector2(150, 186)
+const UI = preload("res://scripts/ui_style.gd")
+var _fi := -1                     # Tablet (Nr. sim-83): der Finger, der den Stick hält, wenn der erste schon anderswo liegt
+var _nach_v := Vector2.ZERO       # wohin man zuletzt ging, und bis wann es nachläuft (nachlauf)
+var _nach_t := 9.0                # Sekunden, seit der Stick los ist
+var _nach_bis := 0.0              # so lange geht es noch weiter
 
 
 func _ready() -> void:
@@ -36,7 +41,16 @@ func center() -> Vector2:
 	return Vector2(SZ.x / 2.0, 8.0 + R + 6.0)
 
 
+func nachlauf() -> void:
+	"""Tablet, das nur einen Finger meldet: Stick loslassen und gleich «Springen» - der Sprung geht dorthin, wohin man ging"""
+	if UI.tablet and not dragging and _nach_v.length() > 0.3 and _nach_t < 0.6:
+		_nach_bis = 0.7
+
+
 func _gui_input(ev: InputEvent) -> void:
+	if UI.tablet and _finger_input(ev):
+		accept_event()
+		return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		dragging = ev.pressed and ev.position.distance_to(center()) < R + 14.0
 		if dragging:
@@ -48,6 +62,25 @@ func _gui_input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseMotion and dragging:
 		_set_knob(ev.position)
 		accept_event()
+
+
+func _finger_input(ev: InputEvent) -> bool:
+	if ev is InputEventScreenTouch:
+		if ev.pressed and _fi < 0 and not dragging and ev.position.distance_to(center()) < R + 14.0:
+			_fi = ev.index
+			dragging = true
+			_set_knob(ev.position)
+		elif not ev.pressed and ev.index == _fi:
+			_fi = -1
+			dragging = false
+			knob = Vector2.ZERO
+			queue_redraw()
+		return true
+	if ev is InputEventScreenDrag:
+		if ev.index == _fi:
+			_set_knob(ev.position)
+		return true
+	return _fi >= 0 and ev is InputEventMouse              # (derselbe Finger nochmals als Maus)
 
 
 func _set_knob(p: Vector2) -> void:
@@ -85,12 +118,16 @@ func command() -> Vector2:
 		k += main.spacemouse.fahren()                         # SpaceMouse «Fahren» oder CTRL gehalten, als Figur: gehen
 	if dragging:
 		k = Vector2(-knob.y, knob.x)
+	elif _nach_bis > 0.0:
+		k = Vector2(-_nach_v.y, _nach_v.x)
 	if k == Vector2.ZERO and main.patrol != null and main.patrol.active:   # 3D-3.61: the patrol drives (a hand on the stick wins)
 		k = main.patrol.command()
 	return k.limit_length(1.0)
 
 
 func _process(dt: float) -> void:
+	_nach_t += dt
+	_nach_bis -= dt
 	visible = main.mover_on
 	var ex0 = main.explore
 	if visible and ex0 != null and ex0.person != null and ex0.person.gestalten != null and (bool(ex0.person.gestalten.offen) or ex0.person.ruhig()
@@ -103,8 +140,12 @@ func _process(dt: float) -> void:
 		clean = true                                         # Nr. sim-62: beim Gamen am PC nur unsichtbar, die Tasten fahren weiter
 	modulate.a = 0.0 if clean else 1.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if clean else Control.MOUSE_FILTER_STOP
+	if dragging:
+		_nach_v = knob
+		_nach_t = 0.0
 	if not visible:
 		dragging = false
+		_fi = -1
 		main.pad_on = false
 		return
 	# 3D-3.32: next to the control panel when it is shown, at the right edge when it is hidden (it covered the stick)
@@ -114,7 +155,7 @@ func _process(dt: float) -> void:
 	if not has_meta("fenster") and not is_equal_approx(offset_right, -right):   # in a window frame (fenster.gd) the frame places it
 		offset_right = -right
 		offset_left = -right - SZ.x
-	var finger := false                                   # 25.12.2026: the small stick of the phone holds it with a finger (geh_stick.gd)
+	var finger := _fi >= 0                                # 25.12.2026: the small stick of the phone holds it with a finger (geh_stick.gd)
 	for g in get_tree().get_nodes_in_group("geh_stick") if dragging else []:
 		finger = finger or bool(g.gehalten())
 	if dragging and not finger and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):   # let go outside (the release went elsewhere)
@@ -126,7 +167,7 @@ func _process(dt: float) -> void:
 	if ex != null and ex.person_on():                     # 13.11.2026: als Person - the same keys and sticks walk the person
 		var pd: Vector2 = main.padmap.drive_cmd() if main.padmap != null else Vector2.ZERO
 		ex.person.cmd = c
-		ex.person.run = (ex.person.tasten.halten("rennen") > 0.5 if ex.person.tasten != null else Input.is_key_pressed(KEY_SHIFT)) or (dragging and knob.length() > ex.person.FULL) or pd.length() > ex.person.FULL
+		ex.person.run = (ex.person.tasten.halten("rennen") > 0.5 if ex.person.tasten != null else Input.is_key_pressed(KEY_SHIFT)) or (dragging and knob.length() > ex.person.FULL) or pd.length() > ex.person.FULL or (main.get("spacemouse") != null and main.spacemouse.spiel.rennt())
 		main.pad_on = false                               # the mover stands (MoveEye may still drive it itself)
 	else:
 		main.pad_on = c != Vector2.ZERO or dragging

@@ -120,6 +120,32 @@ def vermittlung_pruefen(ns):
     ok(port("/spurlosfern/../api/state")[0] == 404, "Spiele-Port: keine anderen MoveEye-Adressen")
 
 
+def tippe(pg, k):
+    """einen Knopf antippen. Verschwindet er dazwischen, weil der Zug eines anderen Geräts ankam, ist das kein Fehler (31.12.2026: rot
+    nach 10 s Warten auf einen Knopf, den es nicht mehr gab); ist er noch da und lässt sich nicht antippen, schon"""
+    text = k.inner_text() if k.count() else ""
+    try:
+        k.tap(timeout=2000); return True
+    except Exception:
+        if k.count() and k.inner_text(timeout=1000) == text and text:
+            k.tap()                                          # still there: must work (10 s, otherwise red)
+            return True
+        return False
+
+
+def ruhig(pg, was, bitte=1.2, laengstens=20):
+    """warten, bis unterwegs nichts mehr ankommt: der Stand bleibt so lange gleich -> er"""
+    alt, seit, ende = None, time.time(), time.time() + laengstens
+    while time.time() < ende:
+        x = pg.evaluate(was)
+        if x != alt:
+            alt, seit = x, time.time()
+        elif time.time() - seit >= bitte:
+            break
+        pg.wait_for_timeout(100)
+    return alt
+
+
 def zug(pg, rnd):
     """ein Schritt auf einem Handy, nur mit Antippen; True, wenn etwas getan wurde"""
     t = pg.inner_text("#frage")
@@ -133,12 +159,19 @@ def zug(pg, rnd):
             return True
         k = pg.locator("#kn button")
         if k.count():
-            k.first.tap(); return True
+            return tippe(pg, k.first)
         return False
     k = pg.locator("#kn button"); n = k.count()
     if n:
-        k.nth(0 if n == 1 or rnd.random() < .65 else 1).tap(); return True
+        return tippe(pg, k.nth(0 if n == 1 or rnd.random() < .65 else 1))
     return False
+
+
+def erster_zug(h, rnd, phase):
+    """nur der Agent zieht, die Jäger warten; danach sind sie dran"""
+    h.bring_to_front(); ende = time.time() + 20
+    while time.time() < ende and phase() == "agent":
+        zug(h, rnd); h.wait_for_timeout(150)
 
 
 def partie(handys, monitor, gross, rnd, neu_laden):
@@ -146,6 +179,14 @@ def partie(handys, monitor, gross, rnd, neu_laden):
     a.bring_to_front(); a.locator("#lobby .stadtw button").nth(1 if gross else 0).tap(); a.wait_for_timeout(400); a.tap("#los")
     for pg in handys + [monitor]:
         pg.wait_for_function("SP.P && SP.P.ph !== 'lobby'", timeout=15000)
+
+    def laden():
+        for pg in (handys[1], a):
+            # zuerst in Ruhe: Der letzte Zug eines Jägers kann noch unterwegs sein, dann beginnt während des Neuladens zu Recht die nächste Runde
+            ruhig(a, "JSON.stringify([SP.P, SP.S])"); pg.bring_to_front(); vor = a.evaluate("[SP.S.r, SP.S.via.length].join()"); pg.reload(); pg.tap("#weiter"); pg.wait_for_function("SP.P && SP.P.ph !== 'lobby'", timeout=15000)
+            ok(a.evaluate("[SP.S.r, SP.S.via.length].join()") == vor, f"mitten im Spiel neu geladen: weiter mit Runde und Zügen {vor}")
+    if neu_laden:                                        # immer nach dem ersten Zug des Agenten: Da läuft jede Partie noch, auch die kürzeste
+        erster_zug(a, rnd, lambda: a.evaluate("SP.S.ph")); laden()
     ende = time.time() + 300; n = 0
     while time.time() < ende and a.evaluate("SP.S.ph") != "ende":
         for i, pg in enumerate(handys):
@@ -157,11 +198,7 @@ def partie(handys, monitor, gross, rnd, neu_laden):
             leck += monitor.evaluate("SP.S !== null || (SP.P.ph !== 'ende' && SP.P.weg !== null)")
         n += 1
         if n == 3 and neu_laden and a.evaluate("SP.S.ph") != "ende":
-            neu_laden = False
-            for pg in (handys[1], a):
-                pg.bring_to_front(); pg.reload(); pg.tap("#weiter"); pg.wait_for_function("SP.P && SP.P.ph !== 'lobby'", timeout=15000)
-    if gross:
-        ok(not neu_laden, "Jäger und Agent laden mitten im Spiel neu: «Weiterspielen» geht")
+            laden()                                      # und später nochmals, wenn die Partie so lange dauert
     a.wait_for_timeout(1500)
     alle = [pg.evaluate("SP.P.ph + SP.P.grund + SP.P.r") for pg in handys + [monitor]]
     ok(len(set(alle)) == 1 and alle[0].startswith("ende"), f"{'grosse' if gross else 'kleine'} Stadt: Partie fertig, auf allen fünf Geräten gleich ({alle[0]})")
@@ -169,10 +206,19 @@ def partie(handys, monitor, gross, rnd, neu_laden):
 
 
 def monitor_partie(m, h, rnd, neu_laden):
-    """Monitor ist der Wirt, h[0] das Handy des Agenten. Rückgabe: Mal, wo der Ort falsch oder bei anderen sichtbar war"""
+    """Monitor ist der Wirt, h[0] das Handy des Agenten. Rot, wenn der Ort falsch oder bei anderen sichtbar war"""
     alle = [m] + h; schlecht = []; ende = time.time() + 300; n = 0
     for pg in alle:
         pg.wait_for_function("SP.P && SP.P.ph !== 'lobby' && (SP.rolle !== 'agent' || SP.S)", timeout=15000)
+
+    def laden():
+        for pg in (h[0], m, h[1]):
+            ruhig(m, "JSON.stringify([SP.P, SP.S])"); pg.bring_to_front(); vor = pg.evaluate("SP.S && SP.hier(SP.S)"); pg.reload(); pg.tap("#weiter")
+            pg.wait_for_function("SP.P && SP.P.ph !== 'lobby' && (SP.rolle !== 'agent' || SP.S)", timeout=15000)
+            if vor is not None and pg.evaluate("SP.hier(SP.S)") != vor:
+                schlecht.append("nach dem Neuladen ist der Ort anders")
+    if neu_laden:                                        # gleich nach dem ersten Zug des Agenten, da läuft jede Partie noch
+        erster_zug(h[0], rnd, lambda: m.evaluate("SP.S.ph")); laden()
     while time.time() < ende and m.evaluate("SP.S.ph") != "ende":
         for i, pg in enumerate(h):
             pg.bring_to_front()
@@ -198,17 +244,11 @@ def monitor_partie(m, h, rnd, neu_laden):
                 schlecht.append("Jäger hat Geheimes")
         n += 1
         if n == 3 and neu_laden and m.evaluate("SP.S.ph") != "ende":
-            neu_laden = False
-            for pg in (h[0], m, h[1]):
-                pg.bring_to_front(); vor = pg.evaluate("SP.S && SP.hier(SP.S)"); pg.reload(); pg.tap("#weiter")
-                pg.wait_for_function("SP.P && SP.P.ph !== 'lobby' && (SP.rolle !== 'agent' || SP.S)", timeout=15000)
-                if vor is not None and pg.evaluate("SP.hier(SP.S)") != vor:
-                    schlecht.append("nach dem Neuladen ist der Ort anders")
+            laden()
     m.wait_for_timeout(1500)
     e = [pg.evaluate("SP.P.ph + SP.P.grund + SP.P.r + SP.P.weg") for pg in alle]
     ok(len(set(e)) == 1 and e[0].startswith("ende"), f"Monitor als Wirt: Partie fertig, auf allen fünf Geräten gleich ({e[0][:16]})")
     ok(not schlecht, "Ort des Agenten: an seinem Handy richtig, bei allen anderen geheim " + " · ".join(sorted(set(schlecht))))
-    return neu_laden
 
 
 def stufe(m, n):
@@ -258,16 +298,22 @@ def monitor_wirt_pruefen(seite, spiele, haupt, rnd):
     m.bring_to_front(); stufe(m, 3); ok(m.is_checked("#erkl"), "ab Werk erklärt Funzel die erste Runde")
     h[0].bring_to_front(); h[0].tap("#los"); m.bring_to_front(); m.wait_for_function("SP.satz.startsWith('Ich erkläre')", timeout=15000); passt(m, "Erklärung")
     m.locator("#fKn button", has_text="überspringen").tap(); m.wait_for_function("SP.satz.startsWith('Der Agent flieht')"); ok(m.locator("#fKn button").count() == 0, "«Erklärung überspringen»: Funzel sagt nur noch das Nötige")
-    rest = monitor_partie(m, h, rnd, True)               # gestartet am Handy des Agenten
+    # Der erste Zug in Ruhe: Nur der Agent zieht, die Jäger warten, bis Funzel es gesagt hat. Vorher las der Test die Sätze erst nach der ganzen
+    # Partie: Bei schnellem Spiel fallen Sätze weg, das Neuladen leert die Liste, und nach einer Runde war manchmal schon Schluss.
+    erster_zug(h[0], rnd, lambda: m.evaluate("SP.P.ph"))
+    ok(m.evaluate("[SP.P.ph, SP.P.r, SP.P.via.length].join()") == "jagd,1,1", "Runde 1: Der Agent ist gezogen, die Jäger sind dran")
+    m.bring_to_front(); m.wait_for_function("SP.gesagt.includes('dran0')", timeout=20000); G = m.evaluate("SP.gesagt")
+    i_ = [i for i, x in enumerate(G) if x.startswith("weg") or x == "da"]; ok(len(i_) == 1 and i_[0] < G.index("dran0"), f"im Spiel: womit der Agent fuhr, danach wer dran ist ({G[-2:]})")
+    monitor_partie(m, h, rnd, True)               # gestartet am Handy des Agenten
     m.bring_to_front(); g_ = m.evaluate("SP.P.grund"); m.wait_for_function("k => SP.gesagt.includes(k)", arg="entkommen" if g_ == "zeit" else g_); ok(True, f"Schluss: Funzel sagt, wer gewonnen hat ({g_})")
-    G = m.evaluate("SP.gesagt"); ok([x for x in G if x[:4] in ("dran", "kann")] and [x for x in G if x.startswith("weg") or x == "da"], "im Spiel: wer dran ist und womit der Agent fuhr"); passt(m, "Schluss")
+    passt(m, "Schluss")
     if m.is_visible("#szene"):
         m.tap("#szene")
     ok(not m.is_visible("#szene"), "ein Tipp schliesst die gezeichnete Szene")
     for s_ in ("da", "gefasst", "umzingelt", "entkommen"):
         m.evaluate("k => SP.zeigeSzene(k)", s_); ok(m.is_visible("#szene svg"), f"Szene «{s_}» ist da"); m.tap("#szene")
     m.locator("#fKn button").nth(1).tap(); m.wait_for_selector("#lobby:not([hidden])"); stufe(m, 3); m.locator("#lobby .stadtw button").nth(1).tap(); m.wait_for_timeout(300); m.tap("#los")
-    rest = monitor_partie(m, h, rnd, rest); ok(not rest, "Agent, Monitor und Jäger laden mitten im Spiel neu und spielen weiter")
+    monitor_partie(m, h, rnd, False); ok(True, "Agent, Monitor und Jäger haben mitten im Spiel neu geladen und weitergespielt")
     h[0].bring_to_front(); h[0].locator("#kn button").first.tap(); m.wait_for_function("SP.P.ph === 'agent' && SP.P.r === 1"); ok(True, "«Nochmals» am Handy des Agenten")
     m.bring_to_front(); m.tap("#menue3"); m.tap("#mRollen"); m.tap("#mRollen"); m.wait_for_selector("#lobby:not([hidden])"); h[0].wait_for_function("SP.P.ph === 'lobby'"); ok(True, "am Monitor abbrechen: alle sind wieder bei den Rollen")
     f = [x for p in h + [m] for x in p.fehler]; ok(not f, "Monitor als Wirt: keine JavaScript-Fehler" + "".join(" " + x for x in f[:3]))

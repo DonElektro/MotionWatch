@@ -22,6 +22,7 @@ extends Control
 ## bleibt beim Mover auf C), der Knopf «Tempo» stellt das Rennen der Figur (1,8 … 40 m/s, nur mit «Schnelllauf» im Entwickler-Bereich).
 
 const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
+const SmSpiel = preload("res://scripts/spacemouse_spiel.gd")   # Hinweise mit den Tasten der SpaceMouse (Nr. sim-76)
 const T = preload("res://scripts/i18n.gd")
 const Person = preload("res://scripts/explore_person.gd")
 const Sym = preload("res://scripts/symbole.gd")
@@ -519,6 +520,24 @@ func state() -> Dictionary:
 			"ptempi": Person.TEMPI, "btn_speed": _btn_speed != null and _btn_speed.visible, "btn_speed_text": _btn_speed.text if _btn_speed != null else "",
 			"x": snappedf(r.position.x, 0.01), "z": snappedf(r.position.z, 0.01), "pads": Pads.geraete().size(),
 			"pad_name": Pads.geraete_name(Pads.geraete()[0]) if not Pads.geraete().is_empty() else ""}
+
+
+var _wisch := preload("res://scripts/finger_tasten.gd").Zug.new()
+
+
+func finger_umsehen(ev: InputEvent) -> bool:
+	"""Nr. sim-83, Schalter «Tablet»: beim Erkunden dreht Wischen über das Bild die Ansicht (main.gd _unhandled_input: nur, was kein Knopf nahm)"""
+	const UI = preload("res://scripts/ui_style.gd")
+	if not UI.tablet or not on or fly or (person != null and person.pause != null and person.pause.offen()):
+		_wisch.los()
+		return false
+	var z := _wisch.nimm(ev)
+	if z.is_empty():
+		return false
+	if str(z["art"]) == "zug":
+		orbit -= (z["rel"] as Vector2).x * 0.006
+		pitch = clampf(pitch + (z["rel"] as Vector2).y * 0.004, 0.05, 1.3)
+	return true
 
 
 func _set_device(d: String) -> void:
@@ -1089,6 +1108,8 @@ func _blocked(a: Vector3, b: Vector3) -> bool:
 
 
 func _help() -> String:
+	if Pads.maus_vorn and person_on() and not person.hund_steuert():
+		return SmSpiel.hilfe("frei")
 	if device == "pad" and person != null and person.get("tasten") != null and person.tasten.ps5():
 		if person_on():                                  # 29.11.2026 PS5-Standard: die Hilfe aus der Belegung (✕ ○ □ △ bei PS)
 			return person.tasten.pad_hilfe()

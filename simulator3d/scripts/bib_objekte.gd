@@ -163,8 +163,15 @@ func add(kind: String, p: Vector3, rot := 0.0, q := {}) -> Dictionary:
 		if neu:
 			var nah: bool = (to_world * p).length() < 45.0
 			_netz(Schoen.nachbar(q, Schoen.fein(m) if nah else 0), xf, str(d["lod"]), ck)
+		var haus: bool = Haeuser.an(m) and Haeuser.hat(kind)          # die alten Teile nur im Wärmebild
+		if haus:
+			Haeuser.stelle(m, root, kind, q, xf)
+			Haeuser.schild(kind, d)                                      # Schrift nie breiter als die Tafel
+		var baum: bool = ParkBaeume.hat(kind) and ParkBaeume.an(self)
+		if baum:
+			ParkBaeume.einzeln(self, kind, q, xf)
 		for part in d["p"]:
-			_part(part, xf, d["t"], str(d["lod"]), ck, neu and _glow_of(part[7]) == null)
+			_part(part, xf, d["t"], str(d["lod"]), ck, haus or (neu and _glow_of(part[7]) == null) or (baum and ParkBaeume.krone(kind, part)))
 	_extras(d, xf, rot)
 	if kind in SITZ_ARTEN and m.has_method("sitz_merken"):                                     # «Frei erkunden»: the own figure sits down on it (erkunden_welt.gd)
 		m.sitz_merken(to_world * p, float(SITZ_ARTEN[kind][0]) * sc, str(SITZ_ARTEN[kind][1]))
@@ -220,6 +227,7 @@ func many(kind: String, list: Array, q := {}) -> void:
 			groups[gk] = []
 		groups[gk].append(e)
 	var lod := str(d["lod"])
+	var n0 := root.get_child_count()
 	for gk in groups:
 		var items: Array = groups[gk]
 		for key in meshes:
@@ -254,6 +262,8 @@ func many(kind: String, list: Array, q := {}) -> void:
 		var xf := Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3.ONE * sc2), e[0])
 		_extras(d, xf, float(e[1]))
 		stats["instances"] += 1
+	if ParkBaeume.hat(kind) and ParkBaeume.an(self):
+		ParkBaeume.viele(self, kind, list, q, root.get_children().slice(n0))
 
 
 func line(kind: String, a: Vector3, b: Vector3, seg: float, q := {}, gaps := []) -> int:
@@ -402,6 +412,8 @@ func _skip(part: Array) -> bool:
 
 
 const Schoen = preload("res://scripts/camping_schoen.gd")
+const Haeuser = preload("res://scripts/haeuser_einbau.gd")     # schöne Gebäude (Nr. haeuser-1)
+const ParkBaeume = preload("res://scripts/park_baeume.gd")   # schöne Bäume statt Kugeln (haeuser-3)
 var _neu := {}                             # "Feld|lod|Oberfläche" -> [Ecken, Normalen, Farben] (schoen_netz.gd), nur sichtbares Bild
 
 

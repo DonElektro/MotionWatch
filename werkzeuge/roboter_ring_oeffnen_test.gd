@@ -85,7 +85,7 @@ func _process(_dt: float) -> bool:
 			lab = main.roboter
 			m = lab.model
 			check("Labor offen, 8 Segmente", bool(d.get("open", false)) and m.n() == 8, str(d.get("segments")))
-			check("Knopf «Ring öffnen (gerade)» auf Bewegen und bei den Haltungen", lab._w.get("oeffnen_btn") is Button and lab._w.get("oeffnen_btn_posen") is Button)
+			check("Knopf «Ring öffnen (gerade)» auf der Seite Ring (nur noch einmal, Nr. sim-69)", lab._w.get("oeffnen_btn") is Button and lab._gruppen["ring"].is_ancestor_of(lab._w["oeffnen_btn"]))
 			lab.set_hold(false)
 			lab.apply_pose("ring", true)
 			next_step()

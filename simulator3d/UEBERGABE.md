@@ -1,8 +1,110 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 31.12.2026 · Version **3.159.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.159.0 (real-sim-31590, 01.01.2027; Nr. haeuser-3, haeuser-8): Bäume statt Kugeln, Vorsorge beim Bauen der Häuser
+- Ferienpark, Bergdorf, Hofladen, Pfadilager, Festival: Tannen, Laub- und Obstbäume, Herbst bunt, Winter kahl. Einbau nur `bib_objekte.gd` (vier Stellen). Die Kugeln bleiben im Wärmebild, als Schatten, in Testläufen und auf dem Pi, `MW_PARKBAEUME=alt` zeigt sie.
+- Rechenzeit (Software-Grafik): meist -8 bis +4 %, mitten im Wald des Ferienparks normal +27 % (Besitzer: so lassen). **Offen:** echte Geräte.
+- `faden_sperre.gd`: Häuser im Hintergrund baut nur noch ein Faden auf einmal (Vorsorge gegen einen möglichen Absturz, Nachweis mit `faden_absturz.gd`).
+
+## NEU 3.158.0 (real-sim-31580, 31.12.2026; Nr. sim-83, sim-84, haeuser-9): Finger-Tasten mit dem Schalter «Tablet», zweiter Finger, Schnee
+- **Eine Frage für alle:** `UI.finger()` (`ui_style.gd`) = Touchscreen, den Godot kennt, oder Schalter «Tablet» und zuletzt kein Controller / keine SpaceMouse (`UI.pad_vorn`, gesetzt in `tablet.gd _wer_lenkt`, ein Tipp nimmt es zurück). Nie mehr direkt `DisplayServer.is_touchscreen_available()` fragen (nur `fenster.gd` und `web_demo.gd` tun es noch, mit Absicht).
+- `finger_tasten.gd`: Stick und runde Knöpfe für Spiele, die keine hatten: Maggie (`maggie_story.gd`), Schleicher / Wächter (`localplay.gd`), Roboter-Labor (`roboter_labor.gd _finger_tick`). `Zug` nimmt Finger oder linke Maus, je nachdem, was zuerst kommt.
+- Grossvater, Erkunden, Hospiz: die vorhandenen Tasten. Neu dort: Wischen mit der Maus (`kit_hud.gd _swipe_input`, `explore.gd finger_umsehen`), zweiter Finger auf Knopf und grünem Stick.
+- **Umweg, falls das Tablet nur einen Finger meldet:** Stick loslassen und innert 0,6 s «Springen» = der Sprung geht nach vorn (`_nachlauf`, `nachlauf`).
+- **Zweiter Finger überall (Nr. sim-84, wip-sim-finger2):** Beim Grossvater drückt ein zweiter Finger die runden Knöpfe auch auf iPad und Handy (`kit_hud.gd _zweiter`, fragt `UI.finger()` statt `UI.tablet`). Kurze Tipps zählen genau einmal. **Offen:** echtes iPad und Handy.
+- Aus = nichts davon. Test: `finger_tasten_test` (`FINGER_NUR=…`, Bilder `FINGER_BILD=<ordner>`). **Offen:** echtes Tablet.
+
+## NEU 3.157.0 (real-sim-31570, 31.12.2026; Nr. sim-74): Maschinen und Geräte
+- `maschinen.gd`: 16 selbst gebaute Geräte (Balkenmäher, Heureihe, Transporter, Bandrechen, Milchkannen, Weidezaun-Gerät, Spaltbock, Motorsäge, Rückewagen, Leiterwagen, Auffahrkeile,
+  Kanister, Roller, Schneefräse, Schneeschaufeln, Schlitten) mit dem Baukasten `haeuser_netz.gd`, je ein feines und ein einfaches Netz. Nur Kulisse.
+- `maschinen_orte.gd`: wo sie stehen (`ORTE`, je Ort wenige), passend zur Jahreszeit («heu», «schnee», «trocken»), mit Hindernis und Zwilling im Wärmebild. Prüfläufe von MoveEye (Flora «alt»): nichts davon.
+  Aufruf am Schluss von `bergtal.gd`, `ferienpark.gd`, `kompakt.gd`, `scenes.gd`. Test: `maschinen_test`, Bilder: `werkzeuge/maschinen_bilder.gd`, `werkzeuge/maschinen_orte_bilder.gd`.
+
+## NEU, noch ohne Nummer (wip-sim-dreibein, 31.12.2026; Nr. sim-72): MoveEye steht auf einem Dreibein
+- `dreibein.gd`: drei Beine mit Klemmen und Gummifüssen, Säule zum Ausziehen; `setze(hoch)` macht zuerst die Beine länger (Nabe bis 1,45 m), dann die Säule. Hängt im `rig`,
+  darum dreht nur noch der Kopf. Gerät 2 (`device.gd`) hat ein eigenes, auf dem Mover steht eine runde Stange (`mast_pole`, jetzt auch im `rig`). Beides wählt `main.stange(ab)`.
+- Ebene 256 / 512 wie das Gehäuse: Die eigene Kopfkamera sieht es nicht, alle anderen schon. Test: `dreibein_test`, Bilder: `werkzeuge/dreibein_bilder.gd`.
+
+## NEU, noch ohne Nummer (wip-sim-besucher, 31.12.2026; Nr. sim-77): Besucher mit den neuen Figuren
+- `besucher_schoen.gd`: `menschen.gd before_build` holt dort Gesicht, Haare, Bart, Hut, Brille und Kleider und legt sie als «figur» und «stil» in `Actor.npc_look`. Ort, Wetter und Jahreszeit entscheiden wie bisher.
+- Immer der leichte Satz (`stufe` «einfach», 55 000 bis 78 000 Dreiecke statt 180 000 bis 255 000). Höchstens 10 gleichzeitig, auf leichten Geräten 4 und nur ab 32 Bildern pro Sekunde, der Rest wie früher.
+- Wie früher bleiben: Testläufe, Prüfstand, Spielrunden (`menschen.gd real()`), Polizei, Kurier, Velofahrer und alles ohne Pakete. Test `besucher_schoen_test`, Gruppenbild `werkzeuge/besucher_bilder.gd`.
+
+## NEU 3.156.0 (real-sim-31560, 31.12.2026; Nr. sim-78): Musik wählen, mit Radio Pilatus
+- Licht & Ton › Spiel-Ton › «Musik» (`st_wahl`): `musik_wahl.gd`, ein Kind von `klang.gd`, gefragt in `klang.gd musik_wahl()`. Gespeichert in `user://spielton.json` («wahl»).
+- Stücke `pakete/musik/wahl_*.ogg` (nicht im Programm, erst beim Wählen von main geladen, Prüfsumme). Neu bauen: Workflow «Sim-Pakete» mit `auftrag=musik-ganz`, Dateien vom Zweig `auftrag-musik-ganz` holen,
+  dann `python3 werkzeuge/musik/eintragen.py`. **Erst nach dem Veröffentlichen auf main ladbar.**
+- Radio nur im Browser: `RADIO_JS` legt `window.mwSimRadio` an (Adresse aus radio-browser.info, Reserve wie `radio/index.html`). Es schweigt, wenn MoveEye schon Radio spielt, und in `klang.gd still()`.
+- Test `musik_wahl_test` (Radio nachgestellt, nie das echte Internet).
+
+## NEU, noch ohne Nummer (wip-sim-controller, 31.12.2026; Nr. sim-71): «Controller anlernen»
+- `pad_lernen.gd` + `pad_lernen_fenster.gd` (Mover › Controller): fragt 16 Tasten und 4 Stick-Richtungen ab, gemerkt pro Kennung in `main.pad_gelernt`. Danach steht in `pads.gd geraete()` statt des
+  echten ein gedachter Controller (Gerät 70 + Nummer, `ersatz`, zurück mit `echt()`), gleicher Weg wie bei der SpaceMouse. Kein Spiel muss etwas davon wissen.
+- Fehlende Tasten mit gehaltenem Menu (`ERSATZ`): Y / B / A / X = Kreuz, L1 = L3 (rennen), R1 = R3 (Ansicht), L2 = Select. Menu kurz wirkt dann beim Loslassen. Kanex (0ec2:1140): beenden erst nach 3 s
+  (`pads.gd menu_lang`). Testfenster `padtest.gd` in der Mitte, zeigt alle Tasten. Test: `pad_lernen_test`, Bilder: `werkzeuge/pad_lernen_bilder.gd`. Nicht am echten Kanex geprüft.
+
+## NEU, noch ohne Nummer (wip-sim-rand, 31.12.2026; Nr. sim-81): Ende der Welt und steile Wände beim freien Erkunden
+- `erkunden_rand.gd`: echter Rand (Bergtal 1006 m, Ferienpark 312 m ab Mitte, sonst 178 m), Nebel und Wind auf den letzten 45 m, umkehren mit Bellen. Wegweiser in `tore_von()`:
+  Taste «Weiterreisen» oder bis ans Ende der Strasse gehen, Auswahl als Seite «reisen» im Rucksack-Fenster, `reisen(szene)` blendet über. Der Mover behält seine 180 m.
+- `erkunden_hang.gd`: bis 35 Grad normal, bis 42 Grad mit den Händen, darüber rutschen (`steigung()` misst das Gelände, eine Stufe zählt nicht). Nur über `kit_figur.gd grenze` und `steil`,
+  darum bleiben die Geschichten gleich. Gesichert sind Wanderwege, Tourenwege und Klettersteige (`STEIGE`, Tritte und Seil in `bergtal.gd _steige()`): dort geht es überall hinauf.
+- Schalter «Überall hochlaufen» (`main.ex_ueberall`, Entwickler, ab Werk aus). Tests: `erkunden_rand_test`, `erkunden_hang_test`, `erkunden_touren_test`.
+- **Nach jeder Änderung am Gelände oder an Zielen:** `werkzeuge/erkunden_hang_karte.gd` nennt Ziele, die niemand mehr erreicht (im Bergtal heute keines von 148), und malt `/tmp/hang_<szene>.png`.
+
+## NEU, noch ohne Nummer (wip-sim-gruppen, 31.12.2026; Nr. sim-76): SpaceMouse mit klaren Gruppen
+- Tasten 1 bis 4 nach Gruppen (`spacemouse_belegung.gd STANDARD`, `3_lang` neu), als Figur `spacemouse_spiel.gd rolle()`, `rolle_taste()`. Eigene Belegungen in `sm_tasten` bleiben.
+- Laufen und lenken gleichzeitig: `spacemouse_spiel.gd lenken()`, bei hohem Tempo weitere Kurve, Regler `main.sm_lenken`. Neigung bis 10 Grad: `actor.gd kurve_neigung()`, auch mit dem Controller.
+- `spacemouse_anzeige.gd`: Symbole oben, was die Kappe bewegt. `spacemouse_bild.gd`: Gruppenfarben, kompakt (`klein()`), alles mit `main.sm_bild_alles`; MENU lang = `bild_weiter()`.
+- Hinweise in Spielen: `pads.gd maus_vorn` (zuletzt SpaceMouse), `spacemouse_spiel.gd hilfe()`. Test: `spacemouse_test` (`SM_NUR=figur`, Bilder: `SM_BILDER=<Ordner> SM_NUR=spiel`).
+
+## NEU, noch ohne Nummer (wip-sim-menue2, 30.12.2026; Nr. sim-69): Labor-Menü als Seiten
+
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-69): Labor-Menü als Seiten
+- `roboter_menue.gd` legt fest, was wo liegt. Startseite (Kennung «fahren»): Modell, Gangart / Lenkung / Hilfe-Stufe ▾, Tempo, Stopp, Neu, Power, Auto-Power, darunter Haltung, Bauen, Welt, Messen. Jede Gruppe ist eine eigene Seite, Seltenes unter
+  «Mehr». Erklärungen und Tasten stehen hinter ⓘ (`_erklaeren` sammelt lange graue Texte ein), die Suche hinter der Lupe. Unten links nur «Ansicht».
+- **Neues Modell oder neue Gruppe:** wie bisher `lab.gruppe(id, Titel, Hauptseite)` füllen. Wer in `roboter_menue.gd` nicht vorkommt, bekommt von selbst eine Zeile auf seiner Hauptseite. Ein leeres Blatt bekommt keine.
+- Kennungen in `lab._w`, `/control «tab»` (auch die ganz alten Namen und jede Gruppe) und `UI.set_open(gruppe, true)` gelten weiter. Die Zeile einer Gruppe ist ihre Meta «card», «nie» daran = ausgeblendet.
+- Steuerleiste ab Werk zu (`roboter_steuerung.gd leiste`); wer sie schon gespeichert offen hatte, behält sie offen.
+- Test: `roboter_menue_test` klickt alle 12 Modelle in vier Bildgrössen durch und vergleicht mit `werkzeuge/testdaten/roboter_menue_vorher.json` (Bestand des alten Menüs). Kommt etwas weg, gehört es mit Grund in `WEG`, `ERSATZ` oder `EINMAL`.
+- Nebenbei: Der Schriftzug «Roboter-Labor» in der Höhle stand spiegelverkehrt (`hoehle_labor.gd _halle`), jetzt lesbar von der Halle aus.
+
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-75): Bild für MoveEye ohne Bedienfeld
+- `padview.gd overlay_rects()` zählte die Farbstimmung (`farbstimmung.gd`, Ebene −50, Fläche über das ganze Fenster) als Fenster, darum kam mit `dock=1` das ganze Fenster samt Bedienfeld ins Bild. Nur ausserhalb von Lite.
+  Ebenen unter −20 zählen nicht mehr. Im Bild für MoveEye fehlt dafür die Farbstimmung. Test: `padview_bild_test`.
+- **Nr. sim-79:** Nur mit `dock=1` **und** `clean=1` in derselben Anfrage (neue Live-Seite, `padview.gd rein()`) fehlen neu auch Leiste unten samt Menüs, kleine Karte, «Gerät (LED und Tasten)» (`padview.gd chrome()`) und Hinweis-Kästchen (Meta `nur_fenster` am Kästchen: `toolbar.gd`,
+  `entdecken.gd`, `mehr.gd`, `spacemouse.gd`). Ein Tipp dorthin im Bild drückt nichts (`main_kamera.gd _hidden_chrome`). Karten, Fragen und geöffnete Fenster bleiben. Neue Kästchen brauchen die Meta.
+  Mit `dock=1` allein (Seite «Simulator», kompakte Karte) bleibt alles davon im Bild wie bisher.
+
+## NEU, noch ohne Nummer (wip-sim-bild12, 31.12.2026; Nr. sim-75, Punkt 12): flüssigeres Bild für MoveEye
+- `/view.jpg?fps=` (1 bis 25) bestimmt, wie oft gezeichnet wird, solange gefragt wird (`main_kamera.gd view_fps_now()`; zwei Seiten: die schnellere zählt), ohne `fps` wie bisher. `/info` nennt in `view.fps` die Grenze: 25, Lite 4.
+- Verkleinern und Packen laufen im `WorkerThreadPool` (`_pack_run`), im Hauptfaden bleiben Auslesen, Zusammensetzen und Ausschnitt. Über 10 Bildern pro Sekunde JPEG statt WebP (WebP braucht rund siebenmal so lang). Test: `view_fps_test`.
+
+## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
+
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
+- `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),
+  die letzte Wahl ist vorgewählt. Ohne Startbild wie bisher: Browser und `OHNE`-Optionen. Pfeile und Steuerkreuz fängt `_input` ab, sonst nimmt sie die Kamera.
+- Bilder: `texturen/start_abenteuer.webp`, `start_technik.webp`, aufgenommen im Bergtal mit `werkzeuge/startbild_bilder.gd`, fertig gemacht mit `startbild_bilder_fertig.py`. Neue Aufnahme: `AUGE`, `ZIEL`, `MITTE` in `gamen_start.gd` nachführen.
+  Fehlen die Bilder (Fassung ohne `texturen/`), bleiben Farbverläufe. In Lite steht alles still.
+- **Merke:** Eine eigene Kamera braucht `cull_mask` von `view_cam`, sonst sieht sie die Körper fürs Wärmebild (grüner Himmel). Test: `gamen_start_test`.
+
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-68): Roboter-Labor 2 mit Auto-Power
+- **Auto-Power** (Nr. sim-68, `roboter_autopower.gd`, vom Labor je Schritt mit `auto.tick`): Fahrbefehl hinein, Fahrbefehl hinaus. Ohne Hindernis unverändert. Was ein Roboter kann, steht in `koennen()` seiner Bewegung (Kopf der Datei);
+  Körpermasse und Grenzen je Variante in `KOERPER`. Bahnen: `roboter_gelaende.gd autopower()`, südlich z = −12, so gross wie der Roboter. Gelände-Test, Rund rollen, Ring, Abläufe und Gangart «KI» werden nie umgesteuert. Test: `roboter_autopower_test`.
+- **8-Segmenter** (`roboter_segment_koennen.gd`, `bew.segk`): Am Querhang spürt der Ring die Neigung 30 cm voraus, dreht talwärts oder klappt auf und geht weiter (wirkt von selbst, erst ab 2.5° Querneigung). Graben und Mauer: Der Körper
+  folgt einer Linie über das Hindernis, die Füsse stossen ihn. Gemeldete Grenzen mit Reserve: Mauer 30 cm, Graben 40 cm mit Power. Test: `roboter_segment_koennen_test`.
+- **Quad und Mover** (`roboter_fahrzeug_sprung.gd`): Turbo 1.5 s, danach 2 s Nachladen. Sprung nur mit den Federbeinen. T / J, Controller B / X, SpaceMouse SHIFT / CTRL kurz. Test: `roboter_fahrzeug_koennen_test`.
+- **Sechsbeiner** (`roboter_sechs_klettern.gd`, `bew.kletter`): klettert im Power-Mode an Felsstufen Tritt für Tritt, 1 bis 2 Füsse in der Luft, nur mit den Antrieben. Sicher ist ein Absatz von 13 cm, Felsen bis 35° nur als «versucht»
+  (rund jeder 20. Lauf bleibt an der Oberkante stecken, dann neu ansetzen). Glatte Schrägen geht er mit dem schnelleren Gang, die Reibung 0.9 endet bei 42°. Bahn «Steiler Fels» (`roboter_gelaende.gd _fels`). Auto-Power sieht viele kleine Stufen übereinander als einen Fels (`hindernis.stufig`): kein Weg führt darüber, der Sechsbeiner klettert ihn vom Fuss an, alle anderen gehen herum oder bleiben stehen. Test: `roboter_sechs_klettern_test`.
+- **Robi:** Auto-Power führt ihn aussen herum, ein Können hat er nicht (`KOERPER` «robi»). Gemessen bei 1 ×.
+- **Vierbeiner Pro am Graben** (`roboter_pro_klettern.gd`): Er setzt keinen Fuss mehr hinein, solange ein anderer Tritt geht (`_naechster`). Unten war das Bein fast gestreckt, beim Herausheben drückte das Knie auf die Kante und er kippte, oder er blieb stecken (auch in 3.154.0). Steht doch ein Hinterfuss unten, kommen die Vorderfüsse zu ihm zurück (`_fest`). Gemessen: 14 von 14 gestörten Fahrten ohne Sturz, Block 24 cm 8 von 8.
+- **Vierbeiner Pro an der Treppe** (`roboter_pro_bewegung.gd`): Beim Schritt setzt er den Fuss neben die Stufenkante (`_neben_kante`), und hängt der Fuss vorne an einer Stufe, geht er darüber, statt dort
+  zu stehen (`HAENGT`). Vorher kippte er in 2 bis 4 von 100 Fahrten (auch in 3.154.0), jetzt in 1 von 277.
+- **Merke:** Neue Hindernis-Bahnen und Können immer zusammen mit `roboter_autopower_test` prüfen: Wer neu etwas kann, bleibt dort nicht mehr stehen. `spacemouse_test` nur in Echtzeit, ohne `--fixed-fps`.
+- **Offen:** echte Geräte, Browser, Bildrate, Höhle (keine neuen Knöpfe). Kippt der Boden direkt unter dem Ring weg, fällt er weiterhin oft. Auf flachem Boden verlieren Räder manchmal für einen Schritt den Kontakt (schon vorher so).
 
 ## NEU 3.154.0 (real-sim-31540, 30.12.2026; Nr. robi-1): Robi, der Zweibeiner
 - **Modell «robi»** im Roboter-Labor und in der Höhle: 1,8 m, 88 kg, 26 Antriebe. Eigene Dateien `roboter_robi_*.gd`, jede mit Kopf: `_modell` (Körper, Antriebe, Bein-Rechnung),
@@ -391,7 +493,7 @@ Text `cpu_text_von()` in `main.gd`; im Fenster in der Titelzeile (`_titel_setzen
 
 ## NEU 3.122.0 (wip-wanderwagen, 22.12.2026): Wanderwagen im Roboter-Labor, Schritt 1
 
-- **Was:** drittes Fahrzeug in der Modell-Liste (auch in der Höhle): Gepäckwagen mit 2 Rädern, den eine gehende Figur an der Deichsel zieht. Er hilft bergauf nach Hilfe-Stufe (aus / 30 / 60 / 80 / 95 %), bremst bergab immer selbst (90 %) und lädt; voller Akku → Scheibenbremsen; Loslassen / Sturz = Motoren aus, sanft bis Halt; Feststellbremse. **Schritt 2 (Mitfahren, Zugbügel, Zelt, Licht, Mast) ist nicht gebaut**; das Klapprad liegt nur als Bild und Masse eingeklappt vorne.
+- **Was:** drittes Fahrzeug in der Modell-Liste (auch in der Höhle): Gepäckwagen mit 2 Rädern, den eine gehende Figur an der Deichsel zieht. Er hilft bergauf nach Hilfe-Stufe (aus / 30 / 60 / 80 / 95 %), bremst bergab immer selbst (90 %) und lädt; voller Akku → Scheibenbremsen; Loslassen / Sturz = Motoren aus, sanft bis Halt; Feststellbremse. Mitfahren, Zugbügel, Zelt, Licht und Mast: Schritt 2 unten.
 - **Dateien:** `roboter_fahrzeug_wagen.gd` (erbt von `…_modell.gd`: Form, Massen, Figur, Deichsel, Regler, Energie, Kippen, Bild), `…_wagen_bewegung.gd` (Befehl → Figur; «Gangart» = Hilfe-Stufe), `…_wagen_seiten.gd` (Bedienfeld, «Anleitung: Wanderwagen»), `…_wanderer.gd` (Figur, nur Bild). Alle vier im Export «labor». Test `werkzeuge/roboter_wagen_test.gd`.
 - **Physik:** Deichsel starr am Wagen, Kugelgelenk an der Figur; Kraft = Feder + Dämpfer in 3 Richtungen, implizit (`_deichsel_step`). Regler (`_antrieb_step`) kennt weder Masse noch Boden: nötige Kraft = gemessener Zug + eigene Radkraft (0,15 s gefiltert), schneller Teil aus Neigung × gewogenem Gewicht. Räder, Federung und Haft-Anker vom Quad, aber mit vorgegebenem Moment (`tab["moment_regler"]`: `tc` Motor, `scheibe` / `scheibe_v` Scheibenbremse).
 - **Energie:** Radleistung + Wicklung (`VERLUST` 20 % der Leistung am vollen Moment) + Leerlauf 0,25 N·m je Motor, Regler 95 %, Akku 97 % je Richtung, Elektronik 6 W. Annahmen, nicht gemessen.
@@ -400,6 +502,19 @@ Text `cpu_text_von()` in `main.gd`; im Fenster in der Titelzeile (`_titel_setzen
 - **Vereinfacht:** die Figur ist eine geführte Bewegung (zieht höchstens 300 N, fällt nicht um), Gepäck fest verzurrt.
 - **Tabelle je Art** (`ARTEN` in `roboter_fahrzeug_modell.gd`) ersetzt die Abfragen `art == "mover"`; Schritt 2 der Anleitung «Neues Fahrzeug hinzufügen» unten heisst jetzt: eine Zeile in `ARTEN`; weicht das Fahrzeug stark ab, eine eigene Klasse wie `roboter_fahrzeug_wagen.gd`.
 - **/control «roboter»:** `variante: "wagen"`, `lenkung` = h0 … h4, `loslassen`, `ankuppeln`, `feststellbremse` / `deckel` {on}, `zaehler`.
+
+### Schritt 2 (Nr. robi-4, 31.12.2026): Mitfahren, Zugbügel, Zelt, Licht, Mast
+
+- **Dateien:** `…_wagen_fahren.gd` (Umbau, Antrieb, Kurvenbremse, Fahrer), `…_klapprad.gd` (drittes Rad), `…_buegel.gd` (Figur am Zugbügel); `…_aufbau.gd` (Hülle: `setze(name, wert)`, `grund()`) mit `…_zelt.gd`, `…_licht.gd`, `…_mast.gd`. Die Köpfe sagen, was gerechnet wird. An der Deichsel ist `fahrt == null` und alles rechnet Zahl für Zahl wie in Schritt 1.
+- **Physik:** nichts hält ihn aufrecht ausser Rädern und Stützen. Mitfahren: Kurvenbremse mit Reserve zur Kippgrenze, der Fahrer lehnt sich, zu steil = er bleibt stehen (`zu_steil`), bevor das Klapprad abhebt.
+- **Wahl und Speichern:** `WAHL_W` in `p` (modus, v_fahrt, gangart, v_gehen / v_joggen / v_skates, licht, camping, mast, mastbild), gesetzt über `set_param()`; das Labor speichert `p` wie bisher. `einrichten()` (nur das Bedienfeld ruft es) stellt alles vor dem ersten Bau wieder her, das Zelt ist immer eingepackt. Höhle und Bergtal beginnen immer an der Deichsel.
+- **Bedienfeld:** Zeilen «Fahrart» (oben) und «Zelt, Licht und Mast» (unter Auto-Power), `_platz()` in `…_wagen_seiten.gd`. Lehnt der Wagen ab, steht der Grund dort (`_grundzeile`), daneben je nach Grund ein Knopf (`HILFEN`: Gepäck auf 35 kg, Feststellbremse anziehen, Zelt abbauen, Wieder ankuppeln). Neuer Grund mit Knopf = eine Zeile in `HILFEN`.
+- **Tests:** `roboter_wagen_fahren_test`, `roboter_wagen_aufbau_test` (ohne Bedienfeld), `roboter_wagen_labor_test` (alles über die Knöpfe, speichern, Modellwechsel). Bilder: `roboter_wagen_labor_bilder.gd`, `…_fahren_bilder.gd`, `…_aufbau_bilder.gd`.
+- **Labor, Tasten:** `roboter_steuerung.gd` `AKTIONEN_W`, `standard_wagen()` (M / L / X, Controller X / B / Back), nur bei `_wagen()`; Steuerkreuz und R1 / L1 gelten je Fahrart (`…_wagen_seiten.gd` `tempo_stufe()`, `gang_wechseln()`). `/control` «set» {id, value} = `befehl()`.
+- **Höhle und Bergtal:** Feld «Wanderwagen» oben links (`hoehle_labor.gd` `_wagen_feld()`), Aktionen in `hoehle_roboter.gd` `wagen_aktion()`, `/control` «wagen» {id, value}. Beginnt immer an der Deichsel. Mitfahren und Zugbügel draussen höchstens `WAGEN_TAL_KMH` (eine Konstante). Test `roboter_wagen_hoehle_test` (`--bruecke`, `--hang`: nur Berichte).
+- **Grenzen im Tal:** Die Brücken tragen keinen Roboter (Boden = Höhenkarte, `decks` gelten nur für Figuren): über dem Tüfelsschlund stürzt er rund 20 m ab. Gleich vor der Höhle fällt der Boden mit 30° (1,6 m), dann mit 22° und 7° quer: mitfahrend kippte er dort (nach vorne geneigt trägt fast nur das Klapprad, das seitlich keinen Halt gibt). Der Hangschutz hält darum oben an, hinaus geht es an der Deichsel.
+- **Hangschutz** (`…_wagen_hangschutz.gd`, Mitfahren und Zugbügel): tastet den Boden voraus ab, rechnet je Stelle die Kipp-Reserve (samt Federn und Lehnen) und gibt `v_max` und `halt` («quer», «runter», «hinauf») an, sonst keine Kraft. Dazu die Scheibe am Klapprad (`rad.bremse`) mit ABS vorne und hinten. Gegenproben: `fahrt.hangschutz`, `fahrt.vorne_bremse` = false. Messen: `roboter_wagen_hoehle_test --hang --saat 7` und `--ausgang`. Gemessen 31.12.2026, je 40 Fahrten geradeaus: Saat 7 vorher 11 gekippt / 1023 m, jetzt 0 / 869 m; Saat 11 jetzt 0 / 947 m; Höhlenausgang mitfahrend 10 von 10 angehalten, keiner gekippt.
+- **Falle:** `fahrt` hält `buegel`, darum kennt `buegel` seine `fahrt` nur schwach (`weakref`); sonst werden beide nie frei.
 
 ## NEU 3.121.0 (real-sim-grafik, 22.12.2026): Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal
 

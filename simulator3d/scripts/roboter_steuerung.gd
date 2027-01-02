@@ -56,7 +56,11 @@ const AKTIONEN_FZ := [
 	["tempo_hoch", "Tempo-Stufe höher", "druck"], ["tempo_tief", "Tempo-Stufe tiefer", "druck"],
 	["schneller", "Schneller (halten)", "halten"], ["langsamer", "Langsamer (halten)", "halten"],
 	["gang_weiter", "Nächste Lenkart", "druck"], ["gang_zurueck", "Vorherige Lenkart", "druck"],
-	["stopp", "Stopp", "druck"], ["neu", "Neu hinstellen", "druck"]]
+	["stopp", "Stopp", "druck"], ["neu", "Neu hinstellen", "druck"],
+	["turbo", "Turbo", "druck"], ["springen", "Springen", "druck"]]                # Quad und Mover im Power-Mode (Nr. sim-68)
+# dazu nur beim Wanderwagen (Nr. robi-4; was sie tun: roboter_fahrzeug_wagen_seiten.gd aktion()); Turbo und Springen hat er nicht
+const AKTIONEN_W := [["w_fahrart", "Nächste Fahrart", "druck"], ["w_licht", "Licht aus / automatisch / ein", "druck"],
+	["w_los", "Loslassen / wieder ankuppeln", "druck"]]
 const FZ_SPEICHER := "user://fahrzeug_steuerung.json"
 const TEMPO_STUFE := 0.5               # m/s je Druck (Wanderwagen: TEMPO_STUFE_W)
 const TEMPO_STUFE_W := 0.1
@@ -70,7 +74,7 @@ const KNOPF_NAMEN := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3", 
 var lab                                # roboter_labor.gd
 var profile := {}                      # eigene Profile: Name -> {tasten, pad, umkehren, totzone}
 var aktiv := STANDARD
-var leiste := true                     # untere Leiste sichtbar
+var leiste := false                    # untere Leiste sichtbar (ab Werk zu, Nr. sim-69; ein gespeicherter Stand bleibt)
 var zur_mitte := true                  # Körper verschieben: loslassen = sanft zurück zur Mitte
 var out := Vector3.ZERO                # sanfter Fahrbefehl (x seitwärts + links, y vor, z drehen + links)
 var roh := Vector3.ZERO                # ungeglättet, ohne Tempo-Faktor
@@ -149,7 +153,16 @@ static func standard_fz() -> Dictionary:
 	(s["pad"] as Dictionary).erase("schneller")
 	(s["pad"] as Dictionary).erase("langsamer")
 	(s["pad"] as Dictionary).merge({"gas": _ax(JOY_AXIS_TRIGGER_RIGHT, 1), "bremse": _ax(JOY_AXIS_TRIGGER_LEFT, 1),
-			"tempo_hoch": _bt(JOY_BUTTON_DPAD_UP), "tempo_tief": _bt(JOY_BUTTON_DPAD_DOWN)})
+			"tempo_hoch": _bt(JOY_BUTTON_DPAD_UP), "tempo_tief": _bt(JOY_BUTTON_DPAD_DOWN), "turbo": _bt(JOY_BUTTON_B), "springen": _bt(JOY_BUTTON_X)})
+	(s["tasten"] as Dictionary).merge({"turbo": KEY_T, "springen": KEY_J})
+	return s
+
+
+static func standard_wagen() -> Dictionary:
+	"""(Turbo und Springen bleiben darin stehen: ein hier angelegtes Profil gilt auch für Quad und Mover)"""
+	var s := standard_fz()
+	(s["tasten"] as Dictionary).merge({"w_fahrart": KEY_M, "w_licht": KEY_L, "w_los": KEY_X})
+	(s["pad"] as Dictionary).merge({"w_fahrart": _bt(JOY_BUTTON_X), "w_licht": _bt(JOY_BUTTON_B), "w_los": _bt(JOY_BUTTON_BACK)})
 	return s
 
 
@@ -159,6 +172,9 @@ func fahrzeug_belegung() -> void:
 	akt_liste = AKTIONEN_FZ
 	datei = FZ_SPEICHER
 	std_cb = standard_fz
+	if _wagen():
+		akt_liste = AKTIONEN_FZ.filter(func(a): return not a[0] in ["turbo", "springen"]) + AKTIONEN_W
+		std_cb = standard_wagen
 	map_titel = "Belegung der Fahrzeuge: Tastatur und Controller"
 	map_fuss = "Der linke Stick lenkt bei «Wie ein Auto» und Panzerlenkung; bei Allradlenkung fährt er seitwärts. «Drehen / lenken» wirkt bei jeder Lenkart. Die Laufroboter haben ihre eigene Belegung."
 
@@ -356,8 +372,14 @@ func laden() -> void:
 		for k in pr:
 			if str(k) != STANDARD and typeof(pr[k]) == TYPE_DICTIONARY:
 				profile[str(k)] = _sauber(pr[k], std_prof())
+	if _wagen():                                           # own profiles from before step 2: its three actions are new there
+		for p in profile.values():
+			if not AKTIONEN_W.any(func(a): return p["tasten"].has(a[0]) or p["pad"].has(a[0])):
+				for a in AKTIONEN_W:
+					p["tasten"][a[0]] = std_prof()["tasten"][a[0]]
+					p["pad"][a[0]] = std_prof()["pad"][a[0]]
 	aktiv = str(d.get("aktiv", STANDARD)) if profile.has(str(d.get("aktiv", ""))) else STANDARD
-	leiste = bool(d.get("leiste", true))
+	leiste = bool(d.get("leiste", false))
 	zur_mitte = bool(d.get("zur_mitte", true))
 	if fz and FileAccess.file_exists(SPEICHER):            # the bar on / off holds for all models together
 		var g = JSON.parse_string(FileAccess.get_file_as_string(SPEICHER))
@@ -668,6 +690,8 @@ func lenken(r: Vector3) -> Vector3:
 
 func tempo_stufe(d: int) -> void:
 	"""Steuerkreuz hoch / runter: das Höchsttempo eine Stufe höher / tiefer (= Regler «Tempo»)"""
+	if _wagen() and lab.fz_seiten.tempo_stufe(d):          # (riding or at the pull bar: 1 km/h)
+		return
 	var st := TEMPO_STUFE_W if lab.variante == "wagen" else TEMPO_STUFE
 	var t: float = lab.bew.tempo
 	lab.bew.tempo = snappedf((floorf(t / st + 0.001) + 1.0) * st if d > 0 else maxf((ceilf(t / st - 0.001) - 1.0) * st, st), 0.01)
@@ -734,6 +758,14 @@ func aktion(akt: String) -> void:
 			tempo_stufe(1)
 		"tempo_tief":
 			tempo_stufe(-1)
+		"w_fahrart", "w_licht", "w_los" when _wagen():
+			lab.fz_seiten.aktion(akt)
+		"turbo", "springen" when _fz():
+			if lab.fz_koennen():                               # (der Wanderwagen nicht)
+				if akt == "turbo":
+					lab.turbo()
+				else:
+					lab.spezial()
 		"modus":
 			set_modus("gehen" if ist_ring() else "ring")
 		"ring_rollen":
@@ -754,6 +786,11 @@ func aktion(akt: String) -> void:
 func _fz() -> bool:
 	"""das Labor zeigt ein Fahrzeug (Quad / Mover): «Gangart» = Lenkart, kein Ring, kein Körper verschieben"""
 	return lab != null and lab.has_method("fahrzeug") and bool(lab.fahrzeug())
+
+
+func _wagen() -> bool:
+	"""der Wanderwagen: Fahrart, Licht und Loslassen auf Tasten, Tempo und Gangart je Fahrart"""
+	return _fz() and lab.variante == "wagen"
 
 
 func _pro() -> bool:
@@ -790,6 +827,8 @@ func _gaenge() -> Array:
 
 
 func gang_wechseln(dirn: int) -> void:
+	if _wagen() and lab.fz_seiten.gang_wechseln(dirn):
+		return
 	var bew = lab.bew
 	var ids: Array = _gaenge().map(func(x): return x[0])
 	var i := ids.find(bew.gang)
@@ -1122,19 +1161,19 @@ func build(area: Control) -> void:
 		(ga.get_child(0) as Label).text = (T.t("Hilfe-Stufe") if lab.variante == "wagen" else T.t("Lenkung"))
 		ob.tooltip_text = T.t("Lenkung wechseln (N, Schultertasten LB / RB)")
 		mo.visible = false
-		var sch := PanelContainer.new()                    # the name of the steering, big, for a moment (R1 / L1, d-pad)
-		sch.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.92), UI.ACC, 10, 10, 1))
-		sch.anchor_top = 0.2
-		sch.anchor_bottom = 0.2
-		sch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sch.visible = false
-		var sl := Label.new()
-		sl.add_theme_font_override("font", UI.heading_font())
-		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sl.add_theme_font_size_override("font_size", 20)
-		sch.add_child(sl)
-		area.add_child(sch)
-		_ui["schild"] = sch
+	var sch := PanelContainer.new()                    # the name of the steering, big, for a moment (R1 / L1, d-pad); all robots: lab.melde()
+	sch.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.92), UI.ACC, 10, 10, 1))
+	sch.anchor_top = 0.2
+	sch.anchor_bottom = 0.2
+	sch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sch.visible = false
+	var sl := Label.new()
+	sl.add_theme_font_override("font", UI.heading_font())
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sl.add_theme_font_size_override("font_size", 20)
+	sch.add_child(sl)
+	area.add_child(sch)
+	_ui["schild"] = sch
 	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else (0.05 if _pro() else 0.1 if _robi() else 0.01), 6.0 if _fz() else (0.8 if _pro() else 0.8 if _robi() else 0.25), 0.1 if _fz() else 0.01, func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
@@ -1182,20 +1221,19 @@ func build(area: Control) -> void:
 	ml.custom_minimum_size = Vector2(210, 0)
 	cv.add_child(ml)
 	_ui["meldung"] = ml
-	# chip «Steuerung» in the bar of the lab (views / camera / info): the drive bar on / off
-	var vb: Control = lab._w.get("viewbar")
+	# «Steuerung» in the field «Ansicht» of the lab: the drive bar on / off
+	var vb: Control = lab._w.get("ansicht_an")
 	if vb != null:
 		var chip := Button.new()
 		chip.text = T.t("Steuerung")
 		chip.set_meta("sym", "steuerung")
 		chip.tooltip_text = T.t("Untere Leiste mit Steuerung ein / aus")
 		chip.focus_mode = Control.FOCUS_NONE
-		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.custom_minimum_size = Vector2(130, 44)
+		chip.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip.pressed.connect(func(): set_leiste(not leiste))
 		vb.add_child(chip)
-		var hint: Control = lab._w.get("hint")
-		if hint != null:
-			vb.move_child(chip, hint.get_index())
 		_ui["chip"] = chip
 	if not Input.joy_connection_changed.is_connected(_joy_changed):
 		Input.joy_connection_changed.connect(_joy_changed)
@@ -1447,7 +1485,7 @@ func sticks() -> Control:
 	v.add_theme_constant_override("separation", 4)
 	h.add_child(v)
 	v.add_child(UI.small(T.t("Drehen (Q / E)")))
-	var ds := dreh_stick(170.0)
+	var ds := dreh_stick(130.0)
 	ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(ds)
 	_ui["page_dreh"] = ds

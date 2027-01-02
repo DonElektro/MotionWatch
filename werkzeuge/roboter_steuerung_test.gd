@@ -105,7 +105,9 @@ func _process(_dt: float) -> bool:
 			lab = main.roboter
 			m = lab.model
 			st = lab.steu
-			check("Steuerung da, untere Leiste sichtbar", st != null and (st._ui["bar"] as Control).visible and st._ui.has("joy") and st._ui.has("kompass"), "")
+			check("Steuerung da, untere Leiste ab Werk zu (Nr. sim-69), der Knopf «Steuerung» öffnet sie", st != null and not (st._ui["bar"] as Control).visible)
+			(st._ui["chip"] as Button).pressed.emit()
+			check("untere Leiste sichtbar", (st._ui["bar"] as Control).visible and st._ui.has("joy") and st._ui.has("kompass"), "")
 			_profile_tests()
 			next_step()
 		1:

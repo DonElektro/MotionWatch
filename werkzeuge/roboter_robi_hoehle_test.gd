@@ -1,8 +1,8 @@
 extends SceneTree
 ## CI: --fixed-fps 60
 ## Test «Robi in der Höhle im Bergtal» (Nr. robi-1), ohne Bild: dort gebaut mit derselben Stelle wie im Labor. Geprüft:
-##   · wählbar, eine Gangart («Gehen»), eingefroren im Labor · geht in der Halle, im Felsgang und draussen auf dem Vorplatz, immer 1 ×
-##     (kein Schub: er würde ihn umwerfen) · dreht · Power-Mode · 2 × ist zu gross für den Gang · die Leiste nennt ihn · zurück ins Labor
+##   · wählbar, ab Werk «Gehen», eingefroren im Labor · geht in der Halle, im Felsgang und draussen auf dem Vorplatz, immer 1 ×
+##     (kein Schub: er würde ihn umwerfen) · dreht · rennt in Halle und Gang, bremst vor der Wand, springt · Power-Mode · 2 × ist zu gross für den Gang · die Leiste nennt ihn · zurück ins Labor
 ##   cd simulator3d && <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/roboter_robi_hoehle_test.gd" -- --no-update --no-tour
 ## Ende: «RoboterRobiHoehle-Test OK» oder «SCRIPT ERROR: RoboterRobiHoehle-Test: …» (Exit-Code 0 / 1).
 
@@ -61,6 +61,27 @@ func _geht(wo: String, xf: Transform3D, n: int, r := 0.0) -> void:
 	hl.control({"do": "fahren"})
 
 
+func _rennt(wo: String, xf: Transform3D, v_min: float) -> void:
+	"""with the gait «Rennen», 7 s forwards: never into a wall, never a fall"""
+	hl.control({"do": "fahren"})
+	hl.robo.set_gang("rennen")
+	hl.robo.versetzen(xf)
+	await _schritte(120)
+	var stuerze: int = hl.robo.bew.stuerze
+	var c: Vector3 = hl.robo.model.com()
+	var v := 0.0
+	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
+	for i in range(840):
+		await physics_frame
+		v = maxf(v, Vector2(hl.robo.model.com_tempo().x, hl.robo.model.com_tempo().z).length())
+	var d: Vector3 = hl.robo.model.com() - c
+	ok(wo, hl.robo.bew.stuerze == stuerze and hl.robo.bew.zustand in ["", "rennt"] and v > v_min and (v_min > 0.0 or hl.robo.model.com_tempo().length() < 1.0),
+			"%.2f m, bis %.2f m/s, %s" % [Vector2(d.x, d.z).length(), v, str(hl.robo.bew.werte())])
+	hl.control({"do": "fahren"})
+	await _schritte(300)
+	hl.robo.set_gang("gehen")
+
+
 func _flach(um: Vector2, f: Vector3) -> Vector2:
 	"""the flattest 3 m to walk within 30 m (valley metres)"""
 	var beste := um
@@ -113,6 +134,14 @@ func _run() -> void:
 	await _geht("Felsgang: geht, kein Schub", Transform3D(B, hl.W(12.0, 0.0, 0.0)), 480)
 	var pa := _flach(HL.tal_xz(-14.0, 0.0), B.x)
 	await _geht("draussen auf der Wiese: geht, kein Schub", Transform3D(B, b.W(Vector3(pa.x, Bt.H(pa.x, pa.y), pa.y))), 480)
+	await _rennt("Felsgang: rennt", Transform3D(B, hl.W(12.0, 0.0, 0.0)), 1.2)
+	var Q: Basis = B * Basis(Vector3.UP, PI * 0.5)         # (the hall is 24 m wide: begin 6 m from the wall)
+	await _rennt("Halle: rennt, bremst vor der Wand", Transform3D(Q, robo.start_xf.origin + Q.x * 6.0), 0.0)
+	robo.versetzen(robo.start_xf)
+	await _schritte(120)
+	robo.bew.start_ablauf("hochsprung")
+	await _schritte(600)
+	ok("Halle: Hochsprung", robo.bew.zustand == "" and float(robo.bew.letzter_sprung.get("hoch", 0.0)) > 0.3, str(robo.bew.werte()))
 	await wait(0.4)
 	ok("die Leiste nennt ihn", hl._hud_lbl.text.contains("Robi") and (hl._w["tempo_text"] as Label).text.contains("Robi"), hl._hud_lbl.text)
 	hl.set_power(true)

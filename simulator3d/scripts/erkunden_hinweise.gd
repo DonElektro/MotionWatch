@@ -46,6 +46,8 @@ func _darf() -> bool:
 		return false
 	if (person.gestalten != null and person.gestalten.offen) or (person.sachen != null and person.sachen.menu_offen()):
 		return false
+	if person.hang.haende or person.hang.rutscht or (person.hang.gesichert and person.hang.m > person.hang.HAENDE):
+		return false                                         # auf einem Klettersteig oder beim Rutschen (Nr. sim-81)
 	return person.haltung == "stehen" and person.wasser == "" and str(person.figur.zustand) == "boden" and person._abseil.is_empty()
 
 
@@ -53,6 +55,8 @@ func pruefen() -> String:
 	"""what E would do here: "" | klettern | abseilen | seil_fehlt"""
 	if not _darf():
 		return ""
+	if person.rand.gilt() and not person.rand.am_tor(person.actor.position).is_empty():
+		return "reisen"
 	var p: Vector3 = person.figur.pos()
 	var fw: Vector3 = person.figur.vorne()
 	var k: Dictionary = Welt.kante(main, p, float(person.actor.heading), person.kletter_hoehe())
@@ -90,6 +94,8 @@ func text() -> String:
 	match art:
 		"klettern":
 			s = T.t("Hochklettern")
+		"reisen":
+			s = T.t("Weiterreisen")
 		"abseilen":
 			s = T.t("Abseilen")
 		"seil_fehlt":

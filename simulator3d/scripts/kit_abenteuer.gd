@@ -20,6 +20,7 @@ extends Node
 const T = preload("res://scripts/i18n.gd")
 const Figur = preload("res://scripts/kit_figur.gd")
 const Regie = preload("res://scripts/kit_regie.gd")
+const Pads = preload("res://scripts/pads.gd")
 const Hud = preload("res://scripts/kit_hud.gd")
 const Par = preload("res://scripts/kit_parcours.gd")
 const Hund = preload("res://scripts/kit_maggie.gd")
@@ -184,7 +185,7 @@ func tx(s: String) -> String:
 	d["bezug"] = T.t(bz)
 	d["lia_bezug"] = T.t(str(d["lia_bezug"]))
 	if s.contains("{sitz_taste}"):                            # 22.12.2026: the hint names the button of the device in use
-		d["sitz_taste"] = T.t("Aktion") + {"touch": "", "pad": " / ✚ ←"}.get(geraet(), " / X")
+		d["sitz_taste"] = T.t("Aktion") + {"touch": "", "pad": " / 3" if Pads.maus_vorn else " / ✚ ←"}.get(geraet(), " / X")
 	return T.t(s, d)
 
 
@@ -202,6 +203,8 @@ func taste_text(was: String) -> String:
 		"touch":
 			return ""
 		"pad":
+			if Pads.maus_vorn:
+				return "4" if was == "sprung" else "3"
 			var ps: bool = ETasten.Steu.ps_erkannt(main)
 			if was == "sprung":
 				return "✕" if ps else "A"
@@ -819,7 +822,7 @@ func _layers_zurueck() -> void:
 func touch_an() -> bool:
 	if _touch_force >= 0:
 		return _touch_force == 1
-	return DisplayServer.is_touchscreen_available()
+	return preload("res://scripts/ui_style.gd").finger()
 
 
 # =======================================================================================================================

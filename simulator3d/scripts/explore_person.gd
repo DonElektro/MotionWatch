@@ -58,13 +58,14 @@ const ETasten = preload("res://scripts/erkunden_tasten.gd")   # Tastenbelegung f
 const TURN := 2.4                    # rad/s: A / D drehen in der Ich-Sicht (und im Testgang pwalk)
 const LEASH := 110.0                 # m: so weit von der Gruppe weg in der Geschichte (wie abenteuer_zweit.gd)
 const EYE := 1.62                    # m: Augenhöhe stehend (Rückfall, wenn die Figur keinen Kopf-Knoten hat)
-const BOUND := 180.0                 # m: ausserhalb des Bergtals so weit wie der Mover (main._drive)
 const FULL := 0.95                   # Stick / grüne Kugel so weit draussen = rennen
 const HALTUNGEN := Haltung.HALTUNGEN
 const POSTUR := Haltung.POSTUR
 const AUGE := Haltung.AUGE            # Rückfall ohne Kopf
 const TEMPI := [1.8, 3.0, 5.0, 10.0, 15.0, 20.0, 30.0, 40.0]   # m/s: Schnelllauf (rennen), Besitzer 21.11.2026 (bis 40)
 const V_MAX := 40.0
+const Rand = preload("res://scripts/erkunden_rand.gd")       # Ende der Welt: Wegweiser, Reisen, Nebel (Nr. sim-81)
+const Hang = preload("res://scripts/erkunden_hang.gd")       # steile Wände: rutschen, Hände, Klettersteige (Nr. sim-81)
 const HANG_SANFT := 0.7             # rise / run (35°): up to here uphill at full speed (fast run too)
 const HANG_MIN_K := 0.45            # ... at the wall (kit_figur.STEIL 1.25): this part of the speed
 const V_RENNEN := 3.45               # m/s: normales Rennen (actor.PLAYER_SPEED[0] × 2.3) - Schnelllauf aus
@@ -75,6 +76,8 @@ const LOOK := {"col": "red", "size": "", "build": "", "hat": "", "pack": true}
 
 var ex
 var main
+var rand                             # erkunden_rand.gd
+var hang                             # erkunden_hang.gd
 var active := false                  # die Figur wird gesteuert (sonst steht sie, wo man sie gelassen hat)
 var actor: Node3D = null             # = figur.a (actor.gd, controlled)
 var yaw := 0.0                       # wohin die Figur schaut (actor.heading)
@@ -205,6 +208,7 @@ func _ready() -> void:
 	process_priority = -20                                   # before the actors: what the figure wants
 	regie = Regie.new(self)
 	figur = KitFigur.new(self)
+	hang = Hang.new(self)
 	_spaet = Node.new()
 	_spaet.name = "erkunden_spaet"
 	_spaet.process_priority = 95                             # after the actors: height, walls, water, the camera
@@ -254,6 +258,11 @@ func _ready() -> void:
 	hinweise.person = self
 	hinweise.main = main
 	add_child(hinweise)
+	rand = Rand.new()
+	rand.name = "erkunden_rand"
+	rand.person = self
+	rand.main = main
+	add_child(rand)
 	touren = Touren.new()
 	touren.person = self
 	touren.main = main
@@ -567,6 +576,8 @@ func _haltung_tick(ein: Dictionary) -> void:
 	if sachen != null:
 		k = sachen.tempo_faktor()                           # Etappe 3: strength, snow without ice axe, hurt
 	k *= _hang_k()                                           # really steep uphill: gently slower (never a drop to walking)
+	if main.get("schnee") != null:
+		k *= main.schnee.tempo(self)                         # knietiefer Schnee: langsamer (schnee.gd)
 	Haltung.tick(self, ein, _wunsch, k, sachen == null or sachen.darf_rennen(), renn_tempo(main))
 
 
@@ -574,6 +585,9 @@ func _hang_k() -> float:
 	"""the slope ahead (rise / run over 2 m along the heading): up to HANG_SANFT (walkable) the full speed - also the fast run;
 	steeper slower in proportion, down to HANG_MIN_K at the wall (kit_figur.STEIL); smoothed, never a jump"""
 	var ziel := 1.0
+	if hang.haende:
+		_hang = 1.0                                              # (erkunden_hang.gd sets the speed itself)
+		return 1.0
 	if wasser == "" and figur != null and str(figur.zustand) == "boden" and main.has_method("hilly") and main.hilly():
 		var h := float(actor.heading)
 		var fw := Vector3(-sin(h), 0, -cos(h))
@@ -645,12 +659,17 @@ func _process(dt: float) -> void:
 		ein["mv"] = Vector2.ZERO                             # designing / binoculars / rappelling: the figure stands
 		ein["sprung"] = false
 		_wunsch = {}
+	rand.vor(dt, ein)
 	_haltung_tick(ein)
+	hang.vor(dt, ein)
 	if haltung in ["sitzen", "liegen"]:
 		ein["mv"] = Vector2.ZERO
 		ein["sprung"] = false
 	if bool(_wunsch.get("klettern", false)) or bool(ein.get("sprung", false)):
-		if wasser == "" and figur.zustand == "boden":
+		if bool(_wunsch.get("klettern", false)) and rand.gilt() and not rand.am_tor(actor.position).is_empty():
+			rand.fragen()                                    # am Wegweiser am Rand der Welt: weiterreisen
+			ein["sprung"] = false
+		elif wasser == "" and figur.zustand == "boden":
 			if haltung != "stehen":
 				if bool(ein.get("sprung", false)):
 					haltung = "stehen"                      # first up, then a jump
@@ -756,7 +775,9 @@ func spaet(dt: float, real_dt: float) -> void:
 		_y_hoch = -INF
 	if not Haltung.wasser_tick(self, ton):
 		figur.nach(dt, _ein)
+	hang.nach(dt)
 	_bounds()
+	rand.nach(dt)
 	_kamera(dt, real_dt)
 	touch.tick()
 
@@ -856,11 +877,6 @@ func _bounds() -> void:
 			_setz_xz(b.WG(q.x, q.y, 0.0))
 		return
 	_anchor = null
-	if main.scene != "bergtal":
-		var cx := clampf(p.x, -BOUND, BOUND)
-		var cz := clampf(p.z, -BOUND, BOUND)
-		if cx != p.x or cz != p.z:
-			_setz_xz(Vector3(cx, 0, cz))
 
 
 # ---- the views ---------------------------------------------------------------------------------------------------------------

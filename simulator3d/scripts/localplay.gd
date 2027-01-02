@@ -110,6 +110,9 @@ func _ready() -> void:
 	help_l.add_theme_constant_override("outline_size", 5)
 	hud.add_child(help_l)
 	pause_btn = GA.pause_knopf(hud, _open_menu)
+	_finger = preload("res://scripts/finger_tasten.gd").new()   # Nr. sim-83
+	_finger.blick = func(r: Vector2): _umsehen(r)
+	add_child(_finger)
 	card = PanelContainer.new()                        # lobby / end of the round
 	card.add_theme_stylebox_override("panel", UI.box(Color(0.06, 0.08, 0.11, 0.94), UI.ACC, 16, 18, 1))
 	card.custom_minimum_size = Vector2(520, 0)
@@ -244,6 +247,7 @@ func _process(dt: float) -> void:
 			var img := vp.get_texture().get_image()
 			if img != null and not img.is_empty():
 				g._exposure(p, img)
+	_finger_tick()
 	_controls(dt)
 	_pad(dt)                                          # 3D-4.x: the game controller
 	if not active:
@@ -267,6 +271,9 @@ func _controls(dt: float) -> void:
 	var fw := float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
 	var rt := float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	var turn := float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q))
+	var fm: Vector2 = _finger.mv                            # Nr. sim-83: der Stick am Tablet
+	fw -= fm.y
+	rt += fm.x
 	if menu_box != null or rp_view.visible:
 		fw = 0.0
 		rt = 0.0
@@ -283,7 +290,7 @@ func _controls(dt: float) -> void:
 	p["mx"] = rt
 	p["my"] = -fw
 	p["yaw"] = wrapf(float(p["yaw"]) - turn * dt * 2.0, -PI, PI)
-	a.ctl_run = Input.is_key_pressed(KEY_SHIFT)
+	a.ctl_run = Input.is_key_pressed(KEY_SHIFT) or fm.length() > 0.96
 
 
 # ---- the game controller (3D-4.13: padmap.gd) ---------------------------------------------------------------------------
@@ -414,12 +421,7 @@ func _input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if ev is InputEventMouseMotion and _drag:
-		if role == "guard":
-			g.guard_yaw = wrapf(g.guard_yaw - ev.relative.x * 0.004, -PI, PI)
-			g.guard_tilt = clampf(g.guard_tilt - ev.relative.y * 0.003, deg_to_rad(-40.0), deg_to_rad(15.0))
-		else:
-			p["yaw"] = wrapf(float(p["yaw"]) - ev.relative.x * 0.005, -PI, PI)
-			p["pitch"] = clampf(float(p["pitch"]) - ev.relative.y * 0.004, deg_to_rad(-40.0), deg_to_rad(15.0))
+		_umsehen(ev.relative)
 		get_viewport().set_input_as_handled()
 		return
 	if not (ev is InputEventKey):
@@ -484,8 +486,55 @@ func _input(ev: InputEvent) -> void:
 			_card_sig = ""
 
 
+func _umsehen(rel: Vector2) -> void:
+	var g = main.game
+	if role == "guard":
+		g.guard_yaw = wrapf(g.guard_yaw - rel.x * 0.004, -PI, PI)
+		g.guard_tilt = clampf(g.guard_tilt - rel.y * 0.003, deg_to_rad(-40.0), deg_to_rad(15.0))
+	else:
+		p["yaw"] = wrapf(float(p["yaw"]) - rel.x * 0.005, -PI, PI)
+		p["pitch"] = clampf(float(p["pitch"]) - rel.y * 0.004, deg_to_rad(-40.0), deg_to_rad(15.0))
+
+
+var _finger = null                    # finger_tasten.gd: Stick und Knöpfe, nur mit dem Schalter «Tablet»
+var _finger_art := ""
+
+
+func _taste(k: int) -> void:
+	"""ein Knopf am Tablet tut genau, was die Taste tut"""
+	var e := InputEventKey.new()
+	e.keycode = k as Key
+	e.pressed = true
+	_input(e)
+
+
+func _finger_tick() -> void:
+	var ausl: Control = null                               # der runde Auslöser (gameshutter.gd) steht unten rechts
+	for o in (main.game.shut._ui if role == "guard" and main.game != null and main.game.shut != null else []):
+		if o != null and o.visible and o.btn != null and o.btn.is_visible_in_tree():
+			ausl = o.btn
+	var fahren: bool = role != "guard" or main.game_mode == "seek"
+	var art := "%s|%s|%s|%s" % [role, pause_btn.visible, T.lang(), ausl != null]
+	if art != _finger_art:
+		_finger_art = art
+		var l := []
+		if role == "guard":
+			l = [["Erwischt!", Color(1.0, 0.45, 0.4), KEY_SPACE]] if ausl == null else []
+			l += [["Licht", Color(1.0, 0.9, 0.5), KEY_G], ["Sirene", Color(0.95, 0.7, 0.3), KEY_V],
+					["Scan", Color(0.4, 0.75, 1.0), KEY_N], ["Zoom", Color(0.6, 0.85, 0.55), KEY_Z]]
+		else:
+			l = [["Ducken", Color(0.6, 0.85, 0.55), KEY_C], ["Kriechen", Color(0.6, 0.85, 0.55), KEY_X], ["Stein", Color(0.95, 0.7, 0.3), KEY_F],
+					["Lampe", Color(1.0, 0.9, 0.5), KEY_L]]
+		if not pause_btn.visible:
+			l.append(["Pause", Color(0.8, 0.85, 0.9), KEY_ESCAPE])
+		_finger.setzen(l.map(func(e): return [T.t(str(e[0])), e[1], _taste.bind(int(e[2]))]))
+	_finger.links = not fahren
+	_finger.hoeher = get_viewport_rect().size.y - ausl.get_global_rect().position.y if ausl != null and fahren else 0.0
+	_finger.zeigen(active and menu_box == null and not rp_view.visible and not card.visible, fahren)
+
+
 func _over_card(pos: Vector2) -> bool:
-	return (pause_btn.is_visible_in_tree() and pause_btn.get_global_rect().has_point(pos)) \
+	return _finger.ueber(pos) or (pause_btn.is_visible_in_tree() and pause_btn.get_global_rect().has_point(pos)) \
 			or (card.visible and card.get_global_rect().has_point(pos)) or (menu_box != null and menu_box.get_global_rect().has_point(pos)) \
 			or (main.game != null and main.game.shut != null and main.game.shut.over_button(pos))      # 3D-4.x: the round shutter button
 
@@ -564,11 +613,13 @@ func _karte_b() -> float:
 
 func _hud_gamen(vs: Vector2) -> void:
 	var an := GA.an(main)
+	if not an and (_finger.visible or not help_l.visible):
+		help_l.visible = not _finger.visible                # Nr. sim-83: mit dem Finger keine Tastatur-Zeile
 	if not an and not _gamen_war:
 		return
 	_gamen_war = an
 	pause_btn.visible = an and menu_box == null and not rp_view.visible and GA.pause_da(main)
-	help_l.visible = GA.zeigt(main, "tasten")
+	help_l.visible = GA.zeigt(main, "tasten") and not _finger.visible
 	var umbruch := TextServer.AUTOWRAP_WORD_SMART if an else TextServer.AUTOWRAP_OFF
 	for l in [top_l, tut_l, msg_l]:
 		l.autowrap_mode = umbruch

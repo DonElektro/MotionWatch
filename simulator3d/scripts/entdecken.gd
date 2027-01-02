@@ -717,6 +717,7 @@ func _place_chip() -> void:
 # ---- the small things on the screen (dezent: small, dark, no speech bubbles) -------------------------------------------------
 func _build_hint() -> void:
 	_hint_box = PanelContainer.new()
+	_hint_box.set_meta("nur_fenster", true)                 # nicht im Bild der Live-Seite von MoveEye (padview.gd rein())
 	_hint_box.theme = UI.theme()
 	_hint_box.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.9), Color(1, 1, 1, 0.10), 12, 8, 1))
 	_hint_box.visible = false

@@ -43,7 +43,7 @@ def pruef(ok, text):
 
 
 # what the page says about every row, read in one go
-ZEILEN = """() => [...document.querySelectorAll('#ms-list .mg')].filter(g => !g.hidden).map(g => { const m = [...g.querySelectorAll('.mi')].filter(x => !x.hidden), h = m.findIndex(x => x.classList.contains('ms-aus'));
+ZEILEN = """() => [...document.querySelectorAll('#ms-list .mg')].filter(g => !g.hidden).map(g => { const m = [...g.querySelectorAll('.mi:not(.sg-mehr)')].filter(x => !x.hidden), h = m.findIndex(x => x.classList.contains('ms-aus'));
   return {g: g.querySelector('.mgh').textContent, fach: h, n: h < 0 ? 0 : +m[h].querySelector('.ms-st').textContent, auf: !!g.querySelector('.ms-auf'),
     z: m.filter(x => !x.classList.contains('ms-aus')).map((x, i) => ({id: x.dataset.ms, st: x.querySelector('.ms-st').textContent, k: x.querySelector('.ms-st').className.replace('ms-st', '').trim(),
       f: x.classList.contains('ms-fach'), v: !!x.getClientRects().length, nach: h >= 0 && m.indexOf(x) > h}))}; })"""
@@ -83,6 +83,15 @@ def zu(pg):
     pg.locator("#ms-back").click(); pg.wait_for_function("() => !document.body.classList.contains('ms-sub')", timeout=8000)
 
 
+def tippe_schalter(pg, kurz):
+    """tap «Patrouille», then one state that was asked for AFTER the tap: an answer that was still on its way shows the old value for a moment
+    (31.12.2026, seen on GitHub) - what counts is what the page shows with the new state"""
+    with pg.expect_response(lambda r: "/api/set" in r.url and r.request.method == "POST", timeout=30000):
+        pg.locator('#ms-page [data-key="patrol"] input').click()
+    pg.evaluate("() => refresh()")
+    return warte_kurz(pg, kurz)
+
+
 def teil_fach(pg, base, stil):
     for seite in ("settings", "protect"):
         laden(pg, base + "/" + seite); pg.evaluate(OFFEN_GRUPPEN); pg.wait_for_timeout(300)
@@ -105,15 +114,27 @@ def teil_kurz(pg, base, req):
     oeffnen(pg, "sec:Power saving"); pruef(pg.locator("#pr-turbo").is_visible(), "Stromsparen aus: der eigene Schalter «Powermodus» bleibt da"); zu(pg)
     for v, k in (("sec:Loudspeaker", "voice_mode"), ("z:cloud", "blinki_cloud_key")):
         f = oeffnen(pg, v); pruef(k in f["keys"], "%s ist auch aus ganz da (wirkt ohne den Schalter)" % v); zu(pg)
+    # a state that was asked for before the tap and comes after it: the switch stays where the finger put it (31.12.2026)
+    req("/api/set", {"key": "patrol", "value": False, "lang": "de"}); laden(pg, base + "/settings"); oeffnen(pg, "sec:Patrol"); alt = []
+    pg.route("**/api/state**", lambda r: alt.append((r, r.fetch())))
+    for _ in range(100):
+        if alt:
+            break
+        pg.wait_for_timeout(100)
+    with pg.expect_response(lambda r: "/api/set" in r.url and r.request.method == "POST", timeout=30000):
+        pg.locator('#ms-page [data-key="patrol"] input').click()
+    da = len(alt); alt[0][0].fulfill(response=alt[0][1]); pg.wait_for_timeout(250); f = pg.evaluate(FENSTER); an = pg.evaluate("() => ctrl.patrol.input.checked")
+    pruef(da == 1 and f["satz"] == 0 and "patrol_dwell" in f["keys"] and an, "eine alte Antwort nach dem Tippen stellt den Schalter nicht zurück (%d, %s)" % (da, f["keys"][:3])); pg.unroute("**/api/state**"); zu(pg)
+    req("/api/set", {"key": "patrol", "value": False, "lang": "de"})
     # the values stay, the row stays under the finger
     req("/api/set", {"key": "patrol_dwell", "value": 9, "lang": "de"}); laden(pg, base + "/settings"); oeffnen(pg, "sec:Patrol")
-    pg.locator('#ms-page [data-key="patrol"] input').click(); f = warte_kurz(pg, False)
+    f = tippe_schalter(pg, False)
     wert = pg.evaluate("() => +ctrl.patrol_dwell.input.value")
     pruef(f["satz"] == 0 and "patrol_dwell" in f["keys"] and f["st"] == "an" and wert == 9, "Einschalten klappt den Rest auf, der Wert ist noch da (%s, %s)" % (f["keys"], wert)); zu(pg)
     IM = "() => { const m = document.querySelector('#ms-list .mi[data-ms=\"sec:Patrol\"]'); return [m.classList.contains('ms-fach'), m.querySelector('.ms-st').textContent]; }"
     pruef(pg.evaluate(IM) == [True, "an"], "eingeschaltet: die Zeile bleibt am Ort (%s)" % pg.evaluate(IM))
     laden(pg, base + "/settings"); pruef(pg.evaluate(IM) == [False, "an"], "nach dem Neuladen steht sie oben (%s)" % pg.evaluate(IM))
-    oeffnen(pg, "sec:Patrol"); pg.locator('#ms-page [data-key="patrol"] input').click(); f = warte_kurz(pg, True); zu(pg)
+    oeffnen(pg, "sec:Patrol"); f = tippe_schalter(pg, True); zu(pg)
     pruef(f["keys"] == ["patrol"] and pg.evaluate(IM) == [False, "aus"], "ausgeschaltet: sofort kurz, die Zeile springt nicht weg (%s)" % pg.evaluate(IM))
     laden(pg, base + "/settings"); pruef(pg.evaluate(IM) == [True, "aus"], "nach dem Neuladen liegt sie im Fach (%s)" % pg.evaluate(IM))
 

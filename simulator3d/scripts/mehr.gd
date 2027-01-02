@@ -94,6 +94,7 @@ func _ready() -> void:
 	werk.mehr = self
 	add_child(werk)
 	_toast = PanelContainer.new()
+	_toast.set_meta("nur_fenster", true)                 # nicht im Bild der Live-Seite von MoveEye (padview.gd rein())
 	_toast.theme = feedback.theme
 	_toast.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.97), UI.GRN.darkened(0.2), 12, 10, 1))
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE

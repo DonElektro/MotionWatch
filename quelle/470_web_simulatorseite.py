@@ -291,14 +291,16 @@ function scFineP(w) {                                // 639d: «▸ Feineinstell
 // ---- the simulator window (3D-3.18): mouse / finger / keys on a picture of /sim/view.mjpg go to the simulator ----
 function simViewBind(VI, opt) {
   opt = opt || {};
-  let Q = [], qT = null;
+  let Q = [], qT = null, NS = [0, 0];
+  VI.addEventListener("load", () => { if (VI.naturalWidth) NS = [VI.naturalWidth, VI.naturalHeight]; });
   const flush = () => { qT = null; if (!Q.length) return; const ev = Q; Q = [];
     post("/api/sim", {action: "view_in", ev: ev, lang: LANG}).catch(() => {}); };
   const push = (e, now) => { if (e.t === "move" && Q.length && Q[Q.length - 1].t === "move") Q[Q.length - 1] = e; else Q.push(e);
     if (now) { clearTimeout(qT); flush(); } else if (!qT) qT = setTimeout(flush, 70); };
   // 3.43.2: with object-fit: contain the picture may sit in black bars (window limited in height, full screen): count only the picture
   const pos = (ev) => { const r = VI.getBoundingClientRect(); let L = r.left, T = r.top, W = r.width || 1, H = r.height || 1;
-    const nw = VI.naturalWidth, nh = VI.naturalHeight, of = nw && nh ? getComputedStyle(VI).objectFit : "";
+    if (VI.naturalWidth && VI.naturalHeight) NS = [VI.naturalWidth, VI.naturalHeight];      // 0 while the next picture loads: then the size of the last one counts
+    const nw = NS[0], nh = NS[1], of = nw && nh ? getComputedStyle(VI).objectFit : "";
     if (of === "contain" || of === "scale-down") { const k = of === "scale-down" ? Math.min(1, W / nw, H / nh) : Math.min(W / nw, H / nh), w = nw * k, h = nh * k; L += (W - w) / 2; T += (H - h) / 2; W = w || 1; H = h || 1; }
     if (of === "cover") { const k = Math.max(W / nw, H / nh), w = nw * k, h = nh * k; L += (W - w) / 2; T += (H - h) / 2; W = w || 1; H = h || 1; }   // Sim-Ansicht (639zt): cut at the edges, the finger still meets the right place
     return {x: Math.max(0, Math.min(1, (ev.clientX - L) / W)), y: Math.max(0, Math.min(1, (ev.clientY - T) / H))}; };
@@ -397,7 +399,8 @@ const SIMQ = [{n: "low", f: 0.5, q: 55}, {n: "mid", f: 0.75, q: 70}, {n: "high",
 let SIM_WEBP = false;
 (() => { const i = new Image(); i.onload = () => { SIM_WEBP = i.width === 1; }; i.src = "data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA"; })();
 function simQMode() { try { return localStorage.getItem("mw-simq") || "auto"; } catch (e) { return "auto"; } }
-function simViewPoll(VI, fps) {
+function simViewPoll(VI, fps) {                    // fps: a number or a function (moveeye-7: up to 25 while playing)
+  const want = () => (typeof fps === "function" ? fps() : fps) || 8;
   let on = false, gen = 0, url = "", lvl = 2, slow = 0, fast = 0, ema = 0, fails = 0;
   const info = {w: 0, q: 0, fmt: "", kb: 0, lvl: 2, mode: "auto"};
   const params = () => {
@@ -410,7 +413,7 @@ function simViewPoll(VI, fps) {
     info.w = w; info.q = L.q; info.fmt = SIM_WEBP ? "webp" : "jpg"; info.lvl = lvl;
     const fs = !!(document.fullscreenElement || document.webkitFullscreenElement || VI.closest(".fs"));
     const clean = fs && (typeof PVPAD === "undefined" || !PVPAD);      // 2.95.92: full screen: the simulator hides its rover stick
-    return "w=" + w + "&q=" + L.q + "&fmt=" + info.fmt + (clean ? "&clean=1" : "") + (VI.closest("[data-bare]") ? "&bare=1" : "") + (VI.closest("[data-dock]") ? "&dock=1" : "");   // 538: without the buttons of the window; /sim: only the 3D view + dock
+    return "w=" + w + "&q=" + L.q + "&fps=" + want() + "&fmt=" + info.fmt + (clean ? "&clean=1" : "") + (VI.closest("[data-bare]") ? "&bare=1" : "") + (VI.closest("[data-dock]") ? "&dock=1" : "");   // 538: without the buttons of the window; /sim: only the 3D view + dock
   };
   const step = async (g) => {
     if (!on || g !== gen) return;
@@ -421,7 +424,7 @@ function simViewPoll(VI, fps) {
       const r = await fetch("/sim/view.jpg?" + params() + "&r=" + t0, {cache: "no-store", signal: ac ? ac.signal : undefined});
       if (r.ok) { const b = await r.blob(); if (on && g === gen && b.size > 0) { const u = URL.createObjectURL(b); const old = url; url = u; VI.src = u;
         if (old) setTimeout(() => URL.revokeObjectURL(old), 1000); info.kb = Math.round(b.size / 1024); }
-        const target = 1000 / (fps || 8), dt = Date.now() - t0;
+        const target = 1000 / want(), dt = Date.now() - t0;
         ema = ema ? ema * 0.7 + dt * 0.3 : dt;
         if (info.mode === "auto") {                    // too slow -> smaller / softer, fast for a while -> sharper
           if (ema > target * 2.5) { slow++; fast = 0; if (slow >= 4 && lvl > 0) { lvl--; slow = 0; ema = 0; } }
@@ -442,9 +445,10 @@ const SIMPAD = {name: "", on: false};
   if (window._simPad || !navigator.getGamepads) return; window._simPad = true;
   let last = "", lastT = 0, idle = true;
   const tick = () => {
-    let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {}
+    let g = null, P = []; try { P = [...navigator.getGamepads()].filter(x => x && x.connected); g = P[0] || null; } catch (e) {}
     SIMPAD.on = !!g; SIMPAD.name = g ? String(g.id).replace(/\(.*?\)/g, "").trim().slice(0, 40) : "";
     if (!g || document.hidden || (typeof window.mwPadOwn === "function" && window.mwPadOwn())) return;   // the «Controller-Ansicht» (538) has its own mapping
+    if (typeof window.mwPadNeu === "function") { g = P.find(x => !window.mwPadNeu(x)); if (!g) return; }   // 639zzzzzzzzxt: a controller with the new layout steers MoveEye
     // 2.98.10: the sticks go to the simulator unchanged - it takes off the drift itself (rest position + round dead zone)
     const ax = [0, 1, 2, 3].map(i => Math.round((g.axes[i] || 0) * 1000) / 1000);
     const bt = g.buttons.slice(0, 17).map(b => Math.round((b.value || (b.pressed ? 1 : 0)) * 100) / 100);
@@ -455,7 +459,7 @@ const SIMPAD = {name: "", on: false};
     post("/api/sim", {action: "pad", ax: ax, bt: bt, name: SIMPAD.name}).then(r => { if (r && r.rumble && window.MWPad) MWPad.rumble(g, r.rumble); });   // 2.98.41: the simulator lets it vibrate (542)
   };
   setInterval(tick, 66);
-  addEventListener("gamepadconnected", e => { if (typeof window.mwPadAsk === "function" && window.mwPadAsk(e)) return; try { toast("🎮 " + t("Controller connected") + ": " + String(e.gamepad.id).replace(/\(.*?\)/g, "").trim().slice(0, 40) + " – " + t("Start = menu of the simulator, left stick = head, right stick = mover")); } catch (x) {} });
+  addEventListener("gamepadconnected", e => { if (typeof window.mwPadAsk === "function" && window.mwPadAsk(e)) return; if (typeof window.mwPadNeu === "function" && window.mwPadNeu(e.gamepad)) return; try { toast("🎮 " + t("Controller connected") + ": " + String(e.gamepad.id).replace(/\(.*?\)/g, "").trim().slice(0, 40) + " – " + t("Start = menu of the simulator, left stick = head, right stick = mover")); } catch (x) {} });
 })();
 function simQBox(VP) {                             // «Bildqualität» under the picture of the simulator window
   try { if (I18N && I18N.de) Object.assign(I18N.de, {"Controller connected": "Controller verbunden", "Start = menu of the simulator, left stick = head, right stick = mover": "Start = Menü des Simulators, linker Stick = Kopf, rechter Stick = Mover", "Picture quality": "Bildqualität", "automatic": "automatisch", "very high": "sehr hoch", "high": "hoch", "medium": "mittel", "low": "niedrig"}); } catch (e) {}

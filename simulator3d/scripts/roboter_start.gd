@@ -3,7 +3,7 @@ extends RefCounted
 ## Browser Sim/?roboter=1 (web.gd roboter_args); der Wert geht als «variante» an das Labor (control open). Kurz nach dem
 ## Start (AUTOSTART_SEK) geht das Labor (roboter_labor.gd) auf.
 ## Vorerst nur am PC: auf kleinen Bildschirmen (kürzere Seite unter KLEIN_PT Punkten, im Browser CSS-Pixel) zuerst der kurze
-## Hinweis «Am besten am PC», das Bedienfeld ist zu und geht über den Knopf «Bedienfeld» auf (eine Taste H gibt es dort nicht);
+## Hinweis «Am besten am PC», das Bedienfeld ist zu und geht über «Ansicht» → «Bedienfeld» auf (eine Taste H gibt es dort nicht);
 ## das Labor geht trotzdem. Das Labor selbst bleibt, wie es ist: hier nur Öffnen und die zwei Dinge fürs Handy obendrauf.
 
 const T = preload("res://scripts/i18n.gd")
@@ -64,24 +64,10 @@ static func klein(r) -> bool:
 	return r.is_inside_tree() and klein_fuer(r.get_viewport().get_visible_rect().size)
 
 
-static func _panel(r, on: bool) -> void:
-	var p: Control = r._w.get("panel")
-	if p != null:
-		p.visible = on
-		r._panel_on = on                                # (the key H of the lab toggles from here)
-
-
 static func handy(r) -> void:
-	"""phone: panel closed, a button «Bedienfeld» in the bar of the views, the hint «Am besten am PC» (OK closes it)"""
-	_panel(r, false)
-	var vb: Control = r._w.get("viewbar")
-	if vb != null:
-		var pb := Button.new()
-		pb.name = "bedienfeld_knopf"
-		pb.text = T.t("Bedienfeld")
-		pb.focus_mode = Control.FOCUS_NONE
-		pb.pressed.connect(func(): _panel(r, not bool(r._panel_on)))
-		vb.add_child(pb)
+	"""phone: panel closed (it opens in the field «Ansicht» at the bottom), the hint «Am besten am PC» (OK closes it)"""
+	r.set_panel(false)
+	(r._w["chip_panel"] as Button).name = "bedienfeld_knopf"
 	var area: Control = r._w.get("area")
 	if area == null:
 		return
@@ -102,7 +88,7 @@ static func handy(r) -> void:
 	h.add_theme_font_override("font", UI.heading_font())
 	h.add_theme_font_size_override("font_size", 17)
 	v.add_child(h)
-	var l := UI.small(T.t("Das Roboter-Labor ist für Maus, Tastatur und einen grossen Bildschirm gebaut. Auf dem Handy geht es trotzdem – das Bedienfeld öffnest du mit «Bedienfeld»."), UI.TXT)
+	var l := UI.small(T.t("Das Roboter-Labor ist für Maus, Tastatur und einen grossen Bildschirm gebaut. Auf dem Handy geht es trotzdem – das Bedienfeld öffnest du unten mit «Ansicht»."), UI.TXT)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(300, 0)
 	v.add_child(l)

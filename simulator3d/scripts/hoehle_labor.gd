@@ -833,7 +833,7 @@ func _halle() -> void:
 	schild.pixel_size = 0.006
 	schild.modulate = Color(0.95, 0.62, 0.15)
 	schild.position = L(a0 + 0.04, 3.3, 0)
-	schild.rotation = Vector3(0, -PI / 2.0, 0)
+	schild.rotation = Vector3(0, PI / 2.0, 0)          # (readable from the hall)
 	hall.add_child(schild)
 	# the parking place of the robot (where it is put back): orange lines on the floor
 	var orange := _glow(Color(0.94, 0.62, 0.15), 0.6)
@@ -1016,7 +1016,7 @@ func touch() -> bool:
 	"""Handy / iPad: gesteuert wird mit dem grünen Stick (wie erkunden_touch.gd zeigen())"""
 	if test_touch >= 0:
 		return test_touch == 1
-	if DisplayServer.is_touchscreen_available():
+	if UI.finger():
 		return true
 	var ex = main.get("explore") if main != null else null
 	return ex != null and str(ex.get("device")) == "touch"
@@ -1113,6 +1113,10 @@ func hin() -> void:
 		robo.main = main
 		robo.hoehle = self
 		add_child(robo)
+	if get_node_or_null("expedition") == null:
+		var ex = load("res://scripts/expedition.gd").new()      # die Aufträge im Bergtal (Tafel in der Halle, Nr. expedition-1)
+		ex.name = "expedition"
+		add_child(ex)
 	_robo_bauen()
 	var cam: Camera3D = main.view_cam
 	var p0: Vector3 = cam.global_position
@@ -1556,6 +1560,7 @@ func _hud_zeigen() -> void:
 			pb.set_meta("aktion", e[2])
 			pb.pressed.connect(func(): robo.pro_aktion(pid))
 			pr.add_child(pb)
+		_wagen_feld()
 		var kr := HBoxContainer.new()                      # Power-Mode und Springen beim Fahren (Nr. sim-67)
 		kr.name = "kraft"
 		kr.add_theme_constant_override("separation", 6)
@@ -1584,12 +1589,85 @@ func _hud_zeigen() -> void:
 
 
 func _hud_zu() -> void:
+	if _w.has("wagen") and is_instance_valid(_w["wagen"]):
+		(_w["wagen"] as Control).visible = false
 	if _hud != null and is_instance_valid(_hud):
 		_hud.visible = false
 
 
 const UNTERGRUND := {"hoehle": "Höhle", "rock": "Fels", "scree": "Geröll", "snow": "Schnee", "glacier": "Gletscher",
 		"meadow": "Wiese", "forest": "Wald", "moor": "Moor", "road": "Strasse", "pass": "Passhöhe"}
+
+
+func _wagen_feld() -> void:
+	"""Wanderwagen (Nr. robi-4): eigenes Feld oben links, damit der Wagen in der Mitte frei bleibt; die Zeile «Wanderwagen» klappt die Knöpfe
+	ein und aus (auf kleinen Bildschirmen zuerst zu). Was sie tun: hoehle_roboter.gd wagen_aktion()"""
+	var pc := PanelContainer.new()
+	pc.name = "wagen"
+	pc.add_theme_stylebox_override("panel", UI.box(Color(0.08, 0.1, 0.13, 0.85), Color(0.94, 0.62, 0.15, 0.6), 10, 8, 1))
+	pc.position = Vector2(8, 8)
+	(_w["root"] as Control).add_child(pc)
+	_w["wagen"] = pc
+	var v := VBoxContainer.new()
+	v.custom_minimum_size = Vector2(216, 0)
+	v.add_theme_constant_override("separation", 4)
+	pc.add_child(v)
+	var kn := VBoxContainer.new()
+	kn.add_theme_constant_override("separation", 4)
+	kn.visible = not _klein()
+	for wid in ["zeile", "fahrart", "gangart", "los", "licht", "zelt", "mast", "gepaeck"]:
+		var wb := Button.new()
+		wb.name = "wagen_" + wid
+		wb.focus_mode = Control.FOCUS_NONE
+		wb.custom_minimum_size = Vector2(0, 40)
+		wb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if wid == "zeile":
+			wb.pressed.connect(func(): kn.visible = not kn.visible)
+			v.add_child(wb)
+			v.add_child(kn)
+		else:
+			wb.pressed.connect(func(): robo.wagen_aktion(wid))
+			kn.add_child(wb)
+		_w["wagen_" + wid] = wb
+	_w["wagen_knoepfe"] = kn
+	var wl := Label.new()
+	wl.name = "wagen_text"
+	wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(wl)
+	_w["wagen_text"] = wl
+	var wt := TextureRect.new()                            # the camera on the mast (not on Lite)
+	wt.name = "wagen_bild"
+	wt.custom_minimum_size = Vector2(216, 122)
+	wt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	v.add_child(wt)
+	_w["wagen_bild"] = wt
+
+
+func _wagen_zeile() -> void:
+	"""das Feld «Wanderwagen» nachführen"""
+	var an: bool = robo.ist_wagen() and robo.gebaut()
+	(_w["wagen"] as Control).visible = an
+	if not an:
+		return
+	var m = robo.model
+	var a = m.aufbau
+	var S := RL.FZ_WAGEN_SEITEN
+	(_w["wagen_gangart"] as Control).visible = m.modus == "buegel"
+	var tx := {"fahrart": T.t("Fahrart") + ": " + T.t(m.modus_info()["name"]), "gangart": T.t(m.gangarten()[int(m.p["gangart"])][1]),
+			"los": T.t("Neu hinstellen") if m.gekippt else T.t("Loslassen / Sturz") if m.angekuppelt else T.t("Wieder ankuppeln"),
+			"licht": T.t("Licht") + ": " + T.t(S.LICHT_W[a.LICHT.ARTEN.find(a.licht.modus)][1]), "zelt": T.t("Zelt abbauen") if a.zelt.auf else T.t("Zelt aufbauen"),
+			"mast": T.t("MoveEye-Mast") + ": " + T.t(S.MAST_W[a.mast.stufe]), "gepaeck": T.t("Gepäck") + ": " + str(int(m.p["last"])) + " kg"}
+	for k in tx:
+		var b: Button = _w["wagen_" + str(k)]
+		if b.text != tx[k]:
+			b.text = tx[k]
+	(_w["wagen_text"] as Label).text = robo.wagen_text()
+	(_w["wagen_zeile"] as Button).text = T.t("Wanderwagen") + ("  –" if (_w["wagen_knoepfe"] as Control).visible else "  +")
+	var wt: TextureRect = _w["wagen_bild"]
+	wt.texture = a.mast.bild(wt) if a.mast.stufe > 0 else null
+	wt.visible = wt.texture != null
+	(_w["wagen"] as Control).size = Vector2.ZERO
 
 
 func _hud_tick() -> void:
@@ -1608,6 +1686,7 @@ func _hud_tick() -> void:
 		return
 	(_w["pro"] as Control).visible = robo.ist_pro()
 	(_w["hud_springen"] as Button).visible = robo.ist_pro()
+	_wagen_zeile()
 	(_w["hud_power"] as Button).set_pressed_no_signal(bool(robo.power))
 	if robo.ist_pro():
 		for pb in (_w["pro"] as Control).get_children():
@@ -1668,6 +1747,11 @@ func control(d: Dictionary) -> Dictionary:
 			test_eingabe = Vector2(float(d.get("v", 0.0)), float(d.get("r", 0.0))) if d.has("v") else null
 		"zurueck":
 			zurueck()
+		"wagen":                                         # {"id", "value"}: hoehle_roboter.gd wagen_aktion()
+			var iw := info()
+			iw["ok"] = robo != null and robo.wagen_aktion(str(d.get("id", "")), d.get("value"))
+			iw["error"] = robo.wagen_grund if robo != null else ""
+			return iw
 		"tempo":
 			if robo != null:
 				robo.set_tempo(float(d.get("f", Robo.TEMPO_WERK)), bool(d.get("speichern", true)))
