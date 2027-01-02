@@ -95,6 +95,7 @@ const Veg = preload("res://scripts/vegetation.gd")
 const Wege = preload("res://scripts/wege.gd")        # «Wege und Strassen»: Asphalt, Feldwege (Normal / Hoch)
 const Schoen = preload("res://scripts/camping_schoen.gd")   # Grafik «Campingplatz» (22.12.2026): neue Formen an denselben Orten
 const Haeuser = preload("res://scripts/haeuser_einbau.gd")   # schöne Gebäude (Nr. haeuser-1)
+const AutoEinbau = preload("res://scripts/auto_einbau.gd")   # schöne Fahrzeuge (haeuser-3)
 var clip := 0.0
 var excl: Array = []
 var no_road := false
@@ -647,6 +648,8 @@ func static_car(p: Vector3, rot_y: float, col: Color) -> void:
 	m.set_obstacle_height(1.5)
 	if m.simreal != null:
 		m.simreal.note_car(c)                      # 3D-4.4: number plates that reflect; a cat may sit on the roof
+	if AutoEinbau.an(m):
+		AutoEinbau.parkiert(self, c, col)
 
 
 func mushroom(p: Vector3, s := 1.0) -> void:

@@ -15,16 +15,16 @@ const Flora = preload("res://scripts/flora.gd")
 const Netz = preload("res://scripts/auto_netz.gd")
 const Lager = preload("res://scripts/auto_lager.gd")
 const Fahrend = preload("res://scripts/auto_fahrend.gd")
-const WEIT := [INF, 35.0, 12.0]               # m: bis hier gilt die Stufe
+const WEIT := [INF, 26.0, 9.0]               # m: bis hier gilt die Stufe
 const LUFT := 3.0                              # m: so viel weiter weg, bis sie wieder geht
-const HOECHSTENS := [0, 5, 1]                  # parkiert: so viele gleichzeitig mittel und nah
+const HOECHSTENS := [0, 4, 1]                  # parkiert: so viele gleichzeitig mittel und nah
 const MOFA_KMH := 30.0
 const KOMBI_FARBEN := [Color(0.25, 0.35, 0.25), Color(0.08, 0.08, 0.1)]      # actor.gd _build_car: zwei von sechs Farben
 const MOFA_FARBE := Color(0.9, 0.55, 0.1)      # actor.gd _build_moto: eine von vier
 # Innenraum in der Lage des Modells: dort liegt kein Schnee [von, bis]
 const DRIN := {"auto": [Vector3(-0.85, 0.2, -0.95), Vector3(0.85, 1.29, 1.48)], "kombi": [Vector3(-0.85, 0.2, -0.95), Vector3(0.85, 1.29, 2.0)],
 		"b_auto": [Vector3(-0.85, 0.2, -0.94), Vector3(0.85, 1.38, 1.46)], "b_kombi": [Vector3(-0.85, 0.2, -0.94), Vector3(0.85, 1.38, 1.97)],
-		"b_suv": [Vector3(-0.85, 0.4, -1.0), Vector3(0.85, 1.57, 2.1)], "b_van": [Vector3(-0.9, 0.3, -1.6), Vector3(0.9, 2.05, 2.4)],
+		"b_suv": [Vector3(-0.85, 0.4, -1.0), Vector3(0.85, 1.55, 2.1)], "b_van": [Vector3(-0.9, 0.3, -1.6), Vector3(0.9, 2.05, 2.4)],
 		"b_traktor": [Vector3(-0.58, 0.9, 0.12), Vector3(0.58, 2.52, 1.2)]}
 
 var m
@@ -177,11 +177,12 @@ static func parkiert(sc, c: Node3D, _col: Color) -> void:
 		return
 	var farbe := lack(c)
 	var form := "kombi" if zahl(c.position) < 0.33 else "auto"
-	var e: Dictionary = verwalter(sc.m, sc.root)._dazu(c, Transform3D(), form, farbe)
+	var v := verwalter(sc.m, sc.root)
+	var e: Dictionary = v._dazu(c, Transform3D(), form, farbe)
 	for ch in c.get_children():
 		if ch is MeshInstance3D and ch.layers == 1 and not ch.mesh is QuadMesh:
 			e["alte"].append(ch)
-			ch.visible = false
+	v._alt_zeigen(e)
 	_strahler(c)
 
 
@@ -195,7 +196,12 @@ static func stelle(bib, kind: String, q: Dictionary, xf: Transform3D) -> void:
 	e["xf"] = xf
 	for mi: MeshInstance3D in [e["blech"], e["glas"], e["licht"]]:
 		if mi != null:
-			bib._lod(mi, "mid")
+			bib._lod(mi, "mid", false)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if leicht(bib.m):                                              # wie die alten Teile: dort ohne Schatten
+		(e["schatten"] as MeshInstance3D).visible = false
+	else:
+		bib._lod(e["schatten"], "mid", false)
 	if e["licht"] != null:
 		(e["licht"] as MeshInstance3D).material_override = bib._gmat(bib.cc("*fff4d8"))      # brennt wie die alte Lampe
 
@@ -229,10 +235,15 @@ func _dazu(eltern: Node3D, xf: Transform3D, form: String, farbe: Color) -> Dicti
 	h.name = "auto_neu"
 	h.transform = xf
 	eltern.add_child(h, true)
-	var d: Dictionary = Lager.hole(form, 0)
-	var e := {"node": h, "form": form, "farbe": farbe, "stufe": -1, "alte": [], "bib": null, "blech": _teil(h, "blech"), "glas": _teil(h, "glas"),
-			"licht": _teil(h, "licht") if d.has("licht") else null}
-	e["glas"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var d = Lager.hole(form, 0, form.begins_with("b_"))            # bei static_car stehen sonst noch kurz die Kisten da
+	var e := {"node": h, "form": form, "farbe": farbe, "stufe": -1, "alte": [], "bib": null, "blech": _teil(h, "blech"), "glas": _teil(h, "glas"), "schatten": _teil(h, "schatten"), "schnee": _teil(h, "schnee"),
+			"licht": _teil(h, "licht") if d != null and d.has("licht") else null}
+	for k: String in ["blech", "glas"]:                            # den Schatten wirft immer die leichte Fassung
+		e[k].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	e["schatten"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	e["schnee"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	e["schnee"].layers = int(m.HELPER_LAYER)                       # nie für MoveEye; auf der Foto-Ebene nur, solange Schnee liegt (_wetter)
+	e["schnee"].visible = false
 	wagen.append(e)
 	_stellen(e, 0)
 	return e
@@ -252,11 +263,16 @@ func _stellen(e: Dictionary, s: int) -> void:
 	var d = Lager.hole(e["form"], s)
 	if d == null:
 		return
+	var erst: bool = int(e["stufe"]) < 0
 	e["stufe"] = s
+	if erst:
+		_alt_zeigen(e)
 	var b: MeshInstance3D = e["blech"]
 	b.mesh = d["haupt"]
-	b.set_surface_override_material(0, Netz.material(e["farbe"]))
+	b.set_surface_override_material(0, Netz.material(e["farbe"], false))
 	(e["glas"] as MeshInstance3D).mesh = d.get("glas")
+	(e["schnee"] as MeshInstance3D).mesh = d.get("schnee")
+	(e["schatten"] as MeshInstance3D).mesh = Lager.hole(e["form"], 0)["haupt"]
 	if e["licht"] != null:
 		(e["licht"] as MeshInstance3D).mesh = d.get("licht")
 
@@ -286,11 +302,19 @@ func stand(sofort := false) -> void:
 	var liste := []
 	if not leicht(m) and (Lager.mit_faden or sofort):
 		var auge := augen(m)
+		var blick := []
+		var c: Camera3D = m.get_viewport().get_camera_3d()
+		if c != null:
+			blick.append(-c.global_transform.basis.z)
+		if m.get("view_cam") != null and m.view_cam.is_inside_tree():
+			blick.append(-m.view_cam.global_transform.basis.z)
 		for e: Dictionary in wagen:
 			var d := INF
 			var p: Vector3 = (e["node"] as Node3D).global_position
-			for x: Vector3 in auge:
-				d = minf(d, x.distance_to(p))
+			for i in range(auge.size()):
+				var w: Vector3 = p - auge[i]
+				var hinten: bool = i > 0 and w.length() > 4.0 and w.dot(blick[i - 1]) < 0.0      # hinter der Ansicht: andere zuerst
+				d = minf(d, w.length() * (2.5 if hinten else 1.0))
 			if d < float(WEIT[1]) + LUFT:
 				liste.append([d, e])
 		liste.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
@@ -314,12 +338,13 @@ func stand(sofort := false) -> void:
 
 func _alt_zeigen(e: Dictionary) -> void:
 	"""Testlauf: die Kisten. Bei der Bibliothek liegen sie nur im Wärmebild, darum entsteht ihr Bild hier aus denselben Teilen"""
-	(e["node"] as Node3D).visible = not alt
-	if e["bib"] != null and alt and (e["alte"] as Array).is_empty():
+	var kisten: bool = alt or int(e["stufe"]) < 0                 # oder der Faden rechnet gerade und das neue Bild fehlt noch
+	(e["node"] as Node3D).visible = not kisten
+	if e["bib"] != null and kisten and (e["alte"] as Array).is_empty():
 		e["alte"] = _kisten(e["bib"], e["kind"], e["q"], e["xf"])
 	for mi in e["alte"]:
 		if is_instance_valid(mi):
-			mi.visible = alt
+			mi.visible = kisten
 
 
 static func _kisten(bib, kind: String, q: Dictionary, xf: Transform3D) -> Array:
@@ -358,17 +383,20 @@ func _wetter() -> void:
 	for e: Dictionary in wagen:
 		if not is_instance_valid(e["node"]):
 			continue
-		var b: MeshInstance3D = e["blech"]
+		var b: MeshInstance3D = e["schnee"]
 		var d: float = (e["node"] as Node3D).global_position.distance_to(dinge._mitte) if da else INF
 		if d < weit:
-			if b.material_overlay == null:
-				b.material_overlay = _schnee(e)
-		elif b.material_overlay != null:
-			b.material_overlay = null
+			if not b.visible:
+				b.material_override = _schnee(e)
+				b.layers = int(m.HELPER_LAYER) | int(m.FOTO_LAYER)   # wie die Hauben: nur im Fenster
+				b.visible = true
+		elif b.visible:
+			b.visible = false
+			b.layers = int(m.HELPER_LAYER)
 
 
 func _schnee(e: Dictionary) -> ShaderMaterial:
-	if not e.has("schnee"):
+	if not e.has("decke"):
 		var s := ShaderMaterial.new()
 		s.shader = load("res://shaders/schnee_ding.gdshader")
 		s.set_shader_parameter("noise_tex", m.noise_tex)
@@ -381,8 +409,8 @@ func _schnee(e: Dictionary) -> ShaderMaterial:
 		s.set_shader_parameter("raum_inv", [Projection((e["node"] as Node3D).global_transform.affine_inverse()), null_, null_, null_, null_, null_])
 		s.set_shader_parameter("raum_min", PackedVector3Array([r[0]]))
 		s.set_shader_parameter("raum_max", PackedVector3Array([r[1]]))
-		e["schnee"] = s
-	return e["schnee"]
+		e["decke"] = s
+	return e["decke"]
 
 
 func _exit_tree() -> void:

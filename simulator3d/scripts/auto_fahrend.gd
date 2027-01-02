@@ -30,6 +30,7 @@ func aufbauen(m, form_: String, farbe_: Color, licht: Material = null) -> void:
 	form = form_
 	farbe = farbe_
 	einbau = load("res://scripts/auto_einbau.gd")
+	Lager.vorrat()
 	for k: String in ["haupt", "licht", "schluss", "blink_l", "blink_r", "fahrer", "tuer_l", "tuer_r"]:
 		teile[k] = _teil(k)
 	(teile["licht"] as MeshInstance3D).material_override = licht
@@ -61,7 +62,10 @@ func _stellen(s: int) -> bool:
 	var d = Lager.hole(form, s)
 	if d == null:
 		return false
+	var erst := stufe < 0
 	stufe = s
+	if erst:
+		_zeigen()
 	for k: String in teile:
 		_netz(teile[k], d.get(k))
 	for r: Array in _raeder:
@@ -103,12 +107,14 @@ func merken(n: Node) -> void:
 
 
 func _zeigen() -> void:
-	visible = not alt
+	"""das neue Bild oder (Testlauf; der Faden rechnet gerade und das neue fehlt noch) die alten Teile"""
+	var kisten := alt or stufe < 0
+	visible = not kisten
 	for k: String in ["tuer_l", "tuer_r"]:
-		(teile[k] as MeshInstance3D).visible = not alt
+		(teile[k] as MeshInstance3D).visible = not kisten
 	for mi: MeshInstance3D in alte:
 		if is_instance_valid(mi):
-			mi.visible = alt
+			mi.visible = kisten
 
 
 func _process(dt: float) -> void:
@@ -121,7 +127,7 @@ func _process(dt: float) -> void:
 	if a != alt:
 		alt = a
 		_zeigen()
-	_stellen(einbau.stufe_fuer(main, global_position, stufe))
+	_stellen(einbau.stufe_fuer(main, global_position, stufe) if stufe >= 0 else 0)
 	Lager.takt()
 
 

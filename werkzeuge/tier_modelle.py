@@ -21,12 +21,13 @@ Stacheln), dachs, hase (aus Fox umgeformt), wildschwein (aus Wolf umgeformt). Wa
   4. Nur die Bewegungen, die der Simulator braucht, mit einheitlichen Namen (Walk, Gallop, Gallop_Jump, Idle, Idle_2,
      Idle_2_HeadLow, Eating); Spuren der IK-/Hilfsknochen weg, gleichbleibende Spuren als ein Schlüssel (kleinere Datei).
   5. Kennzahlen (Rückenhöhe, Augen, Länge) stehen im GLB unter scenes[0].extras.moveeye (tier_modell.gd liest sie).
-Ausgabe: simulator3d/modelle/<datei>_glb.bin (GLB; Endung .bin, damit Godot es nicht importiert – geladen mit
+Ausgabe: simulator3d/modelle/<datei>_glb.bin (GLB, mit gzip gepackt; Endung .bin, damit Godot es nicht importiert – geladen mit
 GLTFDocument.append_from_buffer, wie Maggie).
 
 Aufruf: python3 werkzeuge/tier_modelle.py ORDNER_MIT_DEN_GLTF [ART …]   (ohne ART: alle)
 """
 import base64
+import gzip
 import hashlib
 import json
 import math
@@ -956,8 +957,9 @@ def bauen(art, ordner, out=None):
     glb += struct.pack("<I", len(js)) + b"JSON" + js + struct.pack("<I", len(blob)) + b"BIN\x00" + bytes(blob)
     out = Path(out) if out else MODELLE / cfg["out"]
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(glb)
-    print("  geschrieben: %s (%d Bytes, Bewegungen: %s)" % (out, len(glb), ", ".join(a["name"] for a in anims)))
+    zu = gzip.compress(glb, 9, mtime=0)                     # gepackt im Paket, tier_modell.gd entpackt beim Laden
+    out.write_bytes(zu)
+    print("  geschrieben: %s (%d Bytes, entpackt %d, Bewegungen: %s)" % (out, len(zu), len(glb), ", ".join(a["name"] for a in anims)))
 
 
 def main():

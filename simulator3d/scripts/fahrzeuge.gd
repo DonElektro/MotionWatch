@@ -21,6 +21,7 @@ extends Node
 
 const Quality = preload("res://scripts/quality.gd")
 const T = preload("res://scripts/i18n.gd")
+const AutoEinbau = preload("res://scripts/auto_einbau.gd")   # schöne Fahrzeuge (haeuser-3)
 const FILE := "user://fahrzeuge.json"
 const SAVE := ["fz_real", "fz_beam", "fz_glare", "fz_return"]
 var main
@@ -211,6 +212,7 @@ func _register(a) -> void:
 	# own thermal materials for the hot parts (they cool down when the engine is off)
 	if main.get("waerme_welt") == null:
 		s["th"] = _hot_parts(a, amb)
+	AutoEinbau.anbauten(s)
 	cars.append(s)
 	stats["vehicles"] += 1
 

@@ -8,6 +8,7 @@ extends RefCounted
 
 const Netz = preload("res://scripts/auto_netz.gd")
 const SCHWARZ := Color(0.055, 0.055, 0.06)
+const HIMMEL := Color(0.56, 0.55, 0.53)        # helle Innenverkleidung
 
 var f: Dictionary
 var stufe := 2
@@ -17,6 +18,7 @@ var tuer_einzeln := false                      # Türen als eigene Netze (fahren
 var _pkt := PackedVector2Array()               # Umriss rechts: (x, z)
 var _nrm := PackedVector2Array()
 var _weg := PackedFloat32Array()
+var _tiefe: Array = []                         # so weit ist die Oberkante vorn und hinten eingezogen
 
 
 func _init(form: Dictionary, stufe_ := 2, lack_ := Netz.LACK, einzeln := false) -> void:
@@ -161,7 +163,13 @@ func _deck_y(x: float, z: float) -> float:
 	var k := clampf(absf(x) / maxf(0.05, b), 0.0, 1.0)
 	var w: float = f["wolb"][0] if z < 0.0 else f["wolb"][1]
 	w *= smoothstep(0.0, 0.5, z - float(f["vorn"])) if z < 0.0 else smoothstep(0.0, 0.25, float(f["hinten"]) - z)
-	return oben(z) + w * (1.0 - k * k) + w * 0.35 * exp(-pow((k - 0.66) / 0.10, 2.0))
+	# vorn und hinten ist die Oberkante um die Rundung eingezogen: dort gilt die Höhe der Blechkante, sonst entsteht eine Stufe
+	if _tiefe.is_empty():
+		_tiefe = [ort(0.0, oben(float(f["vorn"]))).z - float(f["vorn"]), float(f["hinten"]) - ort(laenge(), oben(float(f["hinten"]))).z]
+	var von_vorn := z - float(f["vorn"])
+	var von_hinten := float(f["hinten"]) - z
+	var zo := z - float(_tiefe[0]) * (1.0 - smoothstep(float(_tiefe[0]), float(_tiefe[0]) * 5.0, von_vorn)) + float(_tiefe[1]) * (1.0 - smoothstep(float(_tiefe[1]), float(_tiefe[1]) * 5.0, von_hinten))
+	return oben(zo) + w * (1.0 - k * k) + w * 0.35 * exp(-pow((k - 0.66) / 0.10, 2.0))
 
 
 func haut() -> void:
@@ -169,12 +177,12 @@ func haut() -> void:
 	var marken := []                                              # [s, Unterkante]
 	var unten := float(f["unten"])
 	var ss := {}
-	for i in range(seg(12, 8, 5) + 1):
-		ss[snappedf(s_z(float(f["vorn"]) + 0.0) + s_z(float(f["vorn"]) + float(f["bug"][0])) * i / seg(12, 8, 5), 0.0001)] = true
+	for i in range(seg(12, 7, 5) + 1):
+		ss[snappedf(s_z(float(f["vorn"]) + 0.0) + s_z(float(f["vorn"]) + float(f["bug"][0])) * i / seg(12, 7, 5), 0.0001)] = true
 	var sh0 := s_z(float(f["hinten"]) - float(f["heck"][0]))
-	for i in range(seg(12, 8, 5) + 1):
-		ss[snappedf(lerpf(sh0, laenge(), float(i) / seg(12, 8, 5)), 0.0001)] = true
-	var nz := seg(16, 10, 5)
+	for i in range(seg(12, 7, 5) + 1):
+		ss[snappedf(lerpf(sh0, laenge(), float(i) / seg(12, 7, 5)), 0.0001)] = true
+	var nz := seg(9, 5, 2)                                        # die Seite ist fast gerade
 	for i in range(nz + 1):
 		ss[snappedf(s_z(lerpf(float(f["vorn"]) + float(f["bug"][0]), float(f["hinten"]) - float(f["heck"][0]), float(i) / nz)), 0.0001)] = true
 	for z in zt + [f["haube_bis"], f["heck_ab"]]:
@@ -189,7 +197,7 @@ func haut() -> void:
 				drin = true
 		if not drin:
 			marken.append([s, unten])
-	var nb := seg(18, 12, 8)
+	var nb := seg(18, 10, 7)
 	for zr: float in f["raeder"]:
 		marken.append([s_z(zr - r) - 0.00002, unten])
 		marken.append([s_z(zr + r) + 0.00002, unten])
@@ -241,7 +249,7 @@ func haut() -> void:
 				if reihen.is_empty() or float(m[0]) - float(reihen[-1]) > 0.004:
 					reihen.append(m[0])
 		var p := []
-		var nq := seg(16, 10, 6)
+		var nq := seg(16, 8, 4)
 		var fuss: float = f["fuss"][0 if vorn else 1]
 		for s: float in reihen:
 			var rand := ort(s, oben((_bei(s)[0] as Vector2).y))
@@ -279,7 +287,8 @@ func haut() -> void:
 					wo = "tuer_r" if seite > 0.0 else "tuer_l"
 				teil(wo).viereck("lack", alt[0], a, b, alt[1], Vector3(0.25 * seite, 1, 0).normalized(), lack)
 			alt = [a, b, m[0]]
-	_boden(marken)
+	if stufe > 0:
+		_boden(marken)
 
 
 static func _gespiegelt(z: PackedVector3Array) -> PackedVector3Array:
@@ -291,7 +300,7 @@ func _farbe(p: Vector3) -> Color:
 
 
 func _radkasten(zr: float, seite: float) -> void:
-	var nb := seg(18, 12, 8)
+	var nb := seg(18, 10, 7)
 	var r := float(f["bogen"])
 	var ry := float(f["rad_y"])
 	var innen := float(f.get("kasten", 0.5))
@@ -311,7 +320,7 @@ func _radkasten(zr: float, seite: float) -> void:
 	h.gitter("lack", [aussen, rand], [n, n], lack.darkened(0.35))
 	h.gitter("matt", [rand, tief], [n, n], SCHWARZ)
 	var m := Vector3(innen * seite, ry, zr)
-	for i in range(tief.size() - 1):
+	for i in range(tief.size() - 1 if stufe > 0 else 0):           # fern verdeckt das Rad die Rückwand
 		h.dreieck("matt", m, tief[i], tief[i + 1], Vector3(seite, 0, 0), Vector3(seite, 0, 0), Vector3(seite, 0, 0), SCHWARZ, SCHWARZ, SCHWARZ)
 
 
@@ -341,7 +350,7 @@ func _spalten() -> Array:
 	if not _sp.is_empty():
 		return _sp
 	var q: Array = f["saeulen"]                                 # vordere Ecke, …, hintere Ecke; dazwischen gerade
-	var n := seg(7, 5, 3)
+	var n := seg(7, 4, 3)
 	var fu: Array = f["fuss"]
 	var fo: Array = f["dach"]["fuss"]
 	for i in range(n):
@@ -349,7 +358,7 @@ func _spalten() -> Array:
 		var k := 1.0 - pow(u, 2.5)
 		_sp.append([q[0][0] * u, q[0][1] - fu[0] * k, q[0][2] * u, q[0][3] - fo[0] * k, "glas"])
 	for i in range(q.size() - 1):
-		var m := seg(5, 3, 1) if str(q[i][4]) == "glas" else seg(3, 2, 1)
+		var m := seg(5, 2, 1) if str(q[i][4]) == "glas" else seg(3, 1, 1)
 		for j in range(m):
 			var t := float(j) / m
 			_sp.append([lerpf(q[i][0], q[i + 1][0], t), lerpf(q[i][1], q[i + 1][1], t), lerpf(q[i][2], q[i + 1][2], t), lerpf(q[i][3], q[i + 1][3], t), q[i][4]])
@@ -443,6 +452,18 @@ func aufbau() -> void:
 				var h := teil(wo)
 				h.dreieck(st, p[i][j], p[i][j + 1], p[i + 1][j + 1], n[i][j], n[i][j + 1], n[i + 1][j + 1], c, c, c)
 				h.dreieck(st, p[i][j], p[i + 1][j + 1], p[i + 1][j], n[i][j], n[i + 1][j + 1], n[i + 1][j], c, c, c)
+		if stufe > 0:                                              # innen: Säulen, von den Scheiben aus zu sehen
+			for i in range(g1 + 1):
+				for j in range(sp.size() - 1):
+					if str(sp[j][4]) == "glas" and i < g1:
+						continue
+					var q := []
+					for e in [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]]:
+						q.append(p[e[0]][e[1]] - n[e[0]][e[1]] * 0.012)
+					var ni: Vector3 = -(n[i][j] as Vector3)
+					var zm: float = (float(sp[j][1]) + float(sp[j + 1][1])) / 2.0
+					var in_tuer: bool = tuer_einzeln and not zt.is_empty() and zm > float(zt[0]) - 0.001 and zm < float(zt[1]) + 0.001 and i < g1
+					teil(("tuer_r" if seite > 0.0 else "tuer_l") if in_tuer else "haupt").viereck("innen", q[0], q[1], q[2], q[3], ni, HIMMEL)
 		_rand = p[-1] if seite > 0.0 else _rand
 	# das Dach selbst
 	var dp := []
@@ -459,6 +480,11 @@ func aufbau() -> void:
 		dp.append(zp)
 		dn.append(zn)
 	teil("haupt").gitter("lack", dp, dn, lack)
+	if stufe > 0:                                                  # Dachhimmel
+		for i in range(0, dp.size() - 1):
+			for j in range(0, nq, 2):
+				var q := [dp[i][j], dp[i][mini(j + 2, nq)], dp[i + 1][mini(j + 2, nq)], dp[i + 1][j]]
+				teil("haupt").viereck("innen", q[0] + Vector3(0, -0.014, 0), q[1] + Vector3(0, -0.014, 0), q[2] + Vector3(0, -0.014, 0), q[3] + Vector3(0, -0.014, 0), Vector3.DOWN, HIMMEL)
 
 
 var _rand := PackedVector3Array()
@@ -470,8 +496,11 @@ func fleck(wo: String, st: String, s0: float, s1: float, hoehen: Array, hub: flo
 	rund (Eckigkeit, 2 = Ellipse), na, nb (Feinheit), dom (Wölbung)"""
 	var na: int = seg(int(o.get("na", 10)), maxi(2, int(o.get("na", 10)) * 2 / 3), maxi(1, int(o.get("na", 10)) / (3 if s1 - s0 < 0.7 else 2)))
 	var nb: int = seg(int(o.get("nb", 4)), maxi(1, int(o.get("nb", 4)) / 2), 1)
+	if bool(o.get("ganz", false)):                                 # läuft um die Ecke: immer gleich fein, sonst schaut das Blech durch
+		na = int(o["na"])
+		nb = maxi(nb, 2)
 	var eck := float(o.get("rund", 0.0))
-	hub += [0.016 if s1 - s0 < 0.7 else 0.026, 0.007, 0.0][stufe]                              # gröberes Blech steht weiter neben der genauen Fläche
+	hub += [0.016 if s1 - s0 < 0.7 else (0.026 if bool(o.get("ganz", false)) else 0.026), 0.013 if bool(o.get("ganz", false)) else 0.007, 0.0][stufe]                              # gröberes Blech steht weiter neben der genauen Fläche
 	for seite: float in o.get("seiten", [1.0, -1.0]):
 		var p := []
 		var n := []

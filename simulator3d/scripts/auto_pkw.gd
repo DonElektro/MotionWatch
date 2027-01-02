@@ -78,7 +78,7 @@ static func auto(stufe := 2, lack := Netz.LACK, einzeln := false, kombi := false
 		k.fleck("haupt", "matt", a, b, [0.385, 0.515, 0.385, 0.515], 0.006, schwarz, {"na": 4, "nb": 1})
 		var a2 := 0.0 if v else k.s_x(0.255, false)
 		var b2 := k.s_x(0.255, true) if v else ende
-		k.fleck("haupt", "matt", a2, b2, [0.395, 0.505, 0.395, 0.505], 0.009, Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
+		k.fleck("haupt", "matt", a2, b2, [0.395, 0.505, 0.395, 0.505], 0.016 if stufe > 0 else 0.008, Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
 	_fugen(k, kombi)
 	_anbauten(k, 1.55 if kombi else 0.92)
 	if stufe > 0:
@@ -294,19 +294,26 @@ static func parkiert(stufe := 2, lack := Netz.LACK, kombi := false, mass := Vect
 
 
 static func gelaende(stufe := 2, lack := Netz.LACK) -> Netz:
-	"""bib_objekte.gd «suv» (4,6 × 1,8 × 1,7 m): der Kombi höher gesetzt, grössere Räder, schwarze Verkleidung unten"""
+	"""bib_objekte.gd «suv» (4,6 × 1,8 × 1,7 m): der Kombi höher gesetzt, grosse Räder, breite schwarze Radläufe und Schürzen bis tief hinunter"""
 	var a := Netz.new(stufe)
-	var s := Vector3(1.0, 1.08, 1.055)
-	var hoch := 0.17
+	var s := Vector3(1.0, 1.10, 1.055)
+	var hoch := 0.135
 	a.dazu(auto(stufe, lack, false, true).alles(), Transform3D(Basis.from_scale(s), Vector3(0, hoch, 0)))
-	var r := rad(stufe, 0.375)
-	for t: Transform3D in raeder(s.z, 0.375):
+	var r := rad(stufe, 0.385)
+	for t: Transform3D in raeder(s.z, 0.385, 0.785):
 		a.dazu(r, t)
-	for m: float in [-1.35, 1.35]:                                    # Radläufe innen unten schliessen, Schutz unten
-		for v: float in [1.0, -1.0]:
-			a.polster("matt", Vector3(0.0, 0.33, (m * s.z + 0.52 * v)), Vector3(1.52, 0.16, 0.12), 0.05, Karosserie.SCHWARZ)
+	var schwarz := Color(0.075, 0.075, 0.08)
 	for v: float in [1.0, -1.0]:
-		a.polster("matt", Vector3(0.82 * v, 0.385, 0), Vector3(0.14, 0.11, 1.95), 0.045, Karosserie.SCHWARZ)
-		a.polster("matt", Vector3(0, 0.41, 2.10 * v), Vector3(1.36, 0.15, 0.20), 0.06, Karosserie.SCHWARZ)
-		a.polster("alu", Vector3(0, 0.375, 2.15 * v), Vector3(0.7, 0.07, 0.14), 0.03, Color(0.6, 0.61, 0.63))
+		for m: float in [-1.35, 1.35]:                                # Radlauf: ein Bogen aus Kunststoff deckt die Lücke über dem Rad
+			var ringe := []
+			var n := a.seg(12, 10, 6)
+			for i in range(n + 1):
+				var w := lerpf(-0.22, PI + 0.22, float(i) / n)
+				var q := Vector3(0, sin(w), -cos(w))
+				ringe.append([Vector3(0.865 * v, 0.395, m * s.z) + q * 0.428, 0.055, 0.032, 3.5, Basis(Vector3.RIGHT, q, Vector3.RIGHT.cross(q))])
+			a.schlauch("matt", ringe, a.seg(8, 6, 4), schwarz)
+		a.polster("matt", Vector3(0.845 * v, 0.325, 0), Vector3(0.15, 0.16, 1.94), 0.05, schwarz)                 # Schweller
+		a.polster("matt", Vector3(0, 0.345, 2.085 * v), Vector3(1.50, 0.17, 0.30), 0.08, schwarz)                  # Schürze vorn und hinten
+		a.polster("matt", Vector3(0, 0.345, 1.95 * v), Vector3(1.72, 0.15, 0.16), 0.05, schwarz)
+		a.polster("alu", Vector3(0, 0.30, 2.215 * v), Vector3(0.72, 0.07, 0.06), 0.025, Color(0.6, 0.61, 0.63))
 	return a
