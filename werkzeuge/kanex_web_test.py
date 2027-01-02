@@ -218,6 +218,16 @@ def zum(s, was, max_=40):
     return False
 
 
+def stick_wert(s, sel, vorher):
+    """Stick nach rechts halten, bis der Regler sich bewegt (höchstens 3 s): bei voller Last kommen 150 ms sonst zu keiner Abfrage"""
+    s.stick(1, 0)
+    try:
+        s.p.wait_for_function("([q, v]) => document.querySelector(q).value !== v", arg=[sel, str(vorher)], timeout=3000)
+    except Exception:
+        pass                                                   # bleibt der Wert stehen, wird die Prüfung danach rot
+    s.stick(0, 0); s.p.wait_for_timeout(150)
+
+
 def menues(br, base, bild):
     print("6 Menüs"); s = Seite(br, base); s.geh(); s.pad(); s.taste(START); s.p.wait_for_url("**/settings*", timeout=15000); s.bereit(); s.pad(); st = s.stand(); ok(st["menue"], "Menu kurz öffnet das Menü (Einstellungen)")
     s.p.wait_for_timeout(400); z = s.js_("() => { const f = document.querySelector('#knx-f').getBoundingClientRect(), z = MWKNX.ziel().getBoundingClientRect(); return [document.querySelector('#knx-f').hidden, Math.abs(f.left + 3 - z.left) + Math.abs(f.top + 3 - z.top), z.top]; }"); ok(not z[0] and z[1] < 6, "ein Rahmen steht um die erste Zeile %s" % z)
@@ -242,8 +252,8 @@ def menues(br, base, bild):
 
     s.geh("/settings?setting=led_bright", 2500); s.pad(); s.posts.clear(); g = s.js_("() => { const x = MWKNX.liste().find(e => e.type === 'range' && (e.closest('[data-key]') || {dataset: {}}).dataset.key === 'led_bright'); if (!x) return null; MWKNX.klick(x); return [x.value, MWKNX.stand().edit]; }")
     if ok(g and g[1], "Regler «Helligkeit der LED»: A hält ihn fest %s" % g):
-        s.stick(1, 0); s.p.wait_for_timeout(150); s.stick(0, 0); s.p.wait_for_timeout(150); v = s.js_("() => document.querySelector('[data-key=led_bright] input[type=range]').value"); s.taste(A); s.p.wait_for_timeout(700); d = s.weg("/api/set", "led_bright"); ok(float(v) > float(g[0]) and d and float(d[-1]["value"]) == float(v) and not s.stand()["edit"], "Stick ändert, A behält (%s → %s)" % (g[0], v))
-        v = s.js_("() => { const x = document.querySelector('[data-key=led_bright] input[type=range]'), v = x.value; MWKNX.klick(x); return v; }"); s.stick(1, 0); s.p.wait_for_timeout(150); s.stick(0, 0); s.p.wait_for_timeout(150); s.taste(B); s.p.wait_for_timeout(300); ok(s.js_("() => document.querySelector('[data-key=led_bright] input[type=range]').value") == v, "B stellt zurück")
+        reg = "[data-key=led_bright] input[type=range]"; stick_wert(s, reg, g[0]); v = s.js_("() => document.querySelector('[data-key=led_bright] input[type=range]').value"); s.taste(A); s.p.wait_for_timeout(700); d = s.weg("/api/set", "led_bright"); ok(float(v) > float(g[0]) and d and float(d[-1]["value"]) == float(v) and not s.stand()["edit"], "Stick ändert, A behält (%s → %s)" % (g[0], v))
+        v = s.js_("() => { const x = document.querySelector('[data-key=led_bright] input[type=range]'), v = x.value; MWKNX.klick(x); return v; }"); stick_wert(s, reg, v); s.taste(B); s.p.wait_for_timeout(300); ok(s.js_("() => document.querySelector('[data-key=led_bright] input[type=range]').value") == v, "B stellt zurück")
     fertig(s)
     s = Seite(br, base, 1180, 820); s.geh("/settings"); s.pad(); s.stick(1, 0); s.p.wait_for_timeout(100); s.stick(0, 0); s.p.wait_for_timeout(200); bild(s.p, "menue_ipad"); s.taste(START, 1000); ok("Wählen" in s.p.inner_text("#knx-b") and s.stand()["bild"], "Menu lang zeigt im Menü die Tasten des Menüs"); bild(s.p, "menue_belegung_ipad"); fertig(s)
 
