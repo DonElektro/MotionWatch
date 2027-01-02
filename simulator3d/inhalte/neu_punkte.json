@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.158.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.159.0: zum Korrekturlesen.",
  "sim": {
+  "3.159.0": {
+   "punkte": [
+    {
+     "id": "baeume",
+     "ziel": {
+      "sim_einstellung": "jahr_tag"
+     },
+     "name": {
+      "de": "Echte Bäume statt Kugeln",
+      "en": "Proper trees instead of balls",
+      "fr": "De vrais arbres au lieu de boules",
+      "it": "Veri alberi al posto delle sfere",
+      "rm": "Vairas plantas enstagl da cullas"
+     },
+     "text": {
+      "de": "Schöne Bäume statt Kugeln: Im Ferienpark, Bergdorf, Hofladen, Pfadilager und Festival stehen jetzt echte Tannen, Laub- und Obstbäume, im Herbst bunt und im Winter kahl.",
+      "fr": "De beaux arbres au lieu de boules : le parc de vacances, le village de montagne, la ferme, le camp scout et le festival ont de vrais sapins, feuillus et arbres fruitiers, colorés en automne et nus en hiver.",
+      "it": "Begli alberi al posto delle sfere: nel parco vacanze, nel villaggio di montagna, alla fattoria, al campo scout e al festival ci sono veri abeti, latifoglie e alberi da frutto, colorati in autunno e spogli in inverno.",
+      "rm": "Bellas plantas enstagl da cullas: en il parc da vacanzas, en il vitg da muntogna, tar la butia dal bain, en il champ da battasendas ed al festival stattan ussa vairs pigns, plantas da feglia e da fritga, d'atun coluradas e d'enviern nivas.",
+      "en": "Proper trees instead of balls: the holiday park, mountain village, farm shop, scout camp and festival now have real firs, broadleaf and fruit trees, colourful in autumn and bare in winter."
+     },
+     "link": {
+      "de": "Zur Jahreszeit ›",
+      "en": "To the season ›",
+      "fr": "Vers la saison ›",
+      "it": "Alla stagione ›",
+      "rm": "Tar la stagiun ›"
+     }
+    }
+   ]
+  },
   "3.158.0": {
    "punkte": [
     {
