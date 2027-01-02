@@ -479,7 +479,8 @@ func _dazu(art: String, v: int, lage: Transform3D, farbe: Color, fest := false) 
 	v %= int(Netz.ARTEN[art][0])
 	var key := "%s|%d" % [art, v]
 	if art in Netz.GROB and not leicht:                              # Pflanzen in Gruppen von 8 m
-		key += "|%d|%d" % [floori(lage.origin.x / GRUPPE), floori(lage.origin.z / GRUPPE)]
+		var gp := GRUPPE if art != "schilf" else GRUPPE * 0.5             # das Schilf ist fein am teuersten
+		key += "|%d|%d" % [floori(lage.origin.x / gp), floori(lage.origin.z / gp)]
 	if fest:                                                         # Beete bleiben eigene Netze: sie gehören nicht zur Wiese
 		key += "|fest"
 		_job["fest"][key] = true

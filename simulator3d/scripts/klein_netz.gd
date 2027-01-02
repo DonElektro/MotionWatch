@@ -497,7 +497,7 @@ static func _nessel(b: Bau, v: int) -> void:
 static func _schilf(b: Bau, v: int) -> void:
 	b.weich = 0.0                                                # steht auch im Winter
 	b.nackt = 0.85
-	for i in range(24 + 4 * v):
+	for i in range(20 + 3 * v):
 		var a := b.r.randf() * TAU
 		var d := 0.62 * sqrt(b.r.randf())
 		var p := Vector3(cos(a) * d * 1.4, -0.25, sin(a) * d)

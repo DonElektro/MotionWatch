@@ -5686,6 +5686,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
 - `klang_bauen.py` – Trailer-Klänge bauen (Besitzer 01.11.2026: «Musik und Geräusche im Trailer klingen furchtbar»).
+- `klein_bilder.gd` – Kleine Objekte (Nr. haeuser-4): Bilder und Bildzeit in den echten Welten, alt und neu (dieselbe Szene, die kleinen Dinge aus- und eingeblendet).
+- `klein_test.gd` – Test kleine Objekte (klein_streu.gd, klein_orte.gd, klein_netz.gd; Nr. haeuser-4), ohne Bild:
 - `koepfe_haare.py` – Haare der Spielfigur aus Strähnen (Teil von koepfe_paket.py): Wurzeln auf der Kopfhaut, gekämmt entlang der Kopfform, unten
 - `koepfe_huete.py` – Kopfbedeckungen der Spielfigur (Teil von koepfe_paket.py), nach der Form des Kopfes gerechnet, damit sie wirklich sitzen.
 - `koepfe_ins_paket.sh` – Köpfe-Pakete der Spielfigur (figur_kopf.gd PAKETE) in die Simulator-Pakete Windows und Linux: legt simulator3d/pakete/koepfe_v1.zip
@@ -6337,6 +6339,9 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kitrain.gd` – «KI trainieren» (3D-4.x, Wunsch des Besitzers): ein Knopf in der Karte «Testen» → «Trainingsbilder für eine eigene KI».
 - `klang.gd` – Spielton (Besitzer 01.11.2026, Paket «Ton in den Spielen»): echte Geräusche, kurze Musik-Momente, Spannung, Überraschung,
 - `kleidung.gd` – «Kleidung nach Jahreszeit» (Zweig real-kleidung, 31.10.2026, Entscheid des Besitzers): EINE Stelle, die sagt, was die Menschen
+- `klein_netz.gd` – Kleine Objekte (Nr. haeuser-4): die Netze. Alles selbst gebaut, ohne Bilddatei; einmal gebaut, dann gemerkt.
+- `klein_orte.gd` – Kleine Objekte (Nr. haeuser-4): was für ein Boden ist wo, und was steht dort fest (Beete, Töpfe, Obstkisten, Holzstapel)? Nur lesen:
+- `klein_streu.gd` – Kleine Objekte (Nr. haeuser-4): Steine, Zapfen, Laub, Pilze, Kraut, Blumen, Sträucher, Schilf, Treibholz, Heu, Becher, Bretter und Beete in
 - `kompakt.gd` – 3D-4.x «Vier kompakte Szenen» (Besitzer, 31.10.2026): je rund 200 × 200 m, jede mit eigenem Charakter und mehreren
 - `kompakt_dorf.gd` – 3D-4.x «Bergdorf mit Stellplatz» (kompakt.gd): ein kleines Bergdorf an der Passstrasse, als Ort im Bergtal am Taleingang
 - `kompakt_festival.gd` – 3D-4.x «Festival-Gelände» (kompakt.gd, eigene Welt): eine flache Wiese, rund 200 × 200 m, mit Hauptbühne und kleiner

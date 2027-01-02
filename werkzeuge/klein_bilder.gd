@@ -9,6 +9,7 @@ const FAELLE := {
 	"park_strand": ["ferienpark", "steg", Vector3(50, 1.7, -152.0), Vector3(36, 0.0, -158), 62.0],
 	"park_bungalow": ["ferienpark", "bungalow", Vector3(-45.0, 1.7, 5.2), Vector3(-50, 0.3, 10.5), 62.0],
 	"park_wald": ["ferienpark", "bungalow", Vector3(13, 1.7, 121), Vector3(5, 0.0, 130), 62.0],
+	"park_strauch": ["ferienpark", "zelt", Vector3(53.5, 1.7, 9.5), Vector3(59.0, 0.2, 14.0), 62.0],
 	"park_zelt": ["ferienpark", "zelt", Vector3(-72.5, 1.7, -60.8), Vector3(-69.5, 0.3, -72), 62.0],
 	"park_moveeye": ["ferienpark", "bungalow", null, null, 0.0],
 	"park_moveeye_zelt": ["ferienpark", "zelt", null, null, 0.0],
@@ -252,12 +253,12 @@ func _teile(name: String, k) -> void:
 	paused = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for r in range(int(_arg("--runden", "4")) + 1):
-		for was: String in ["alt", "neu", "einfaches Material", "ohne Schatten", "nur Festes", "nur Pflanzen", "nur nah (12 m)"]:
+		for was: String in ["alt", "neu", "einfaches Material", "ohne Schatten", "nur Festes", "ohne Schilf", "nur grob", "nur nah (12 m)"]:
 			_zeigen(k, was != "alt")
 			for i in range(teile.size()):
 				var g: MultiMeshInstance3D = teile[i]
 				var f: bool = str(g.get_meta("art")) in fest
-				g.visible = not ((was == "nur Festes" and not f) or (was == "nur Pflanzen" and f) or (was == "nur nah (12 m)" and g.global_position.distance_to(cam.global_position) > 12.0))
+				g.visible = not ((was == "nur Festes" and not f) or (was == "ohne Schilf" and g.get_meta("art") == "schilf") or (was == "nur grob" and g.visibility_range_begin == 0.0 and g.visibility_range_end < 16.0) or (was == "nur nah (12 m)" and g.global_position.distance_to(cam.global_position) > 12.0))
 				g.material_override = einfach if was == "einfaches Material" else mats[i]
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if was == "ohne Schatten" else (GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Netz.ARTEN[g.get_meta("art")][3] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 			for i in range(2):
