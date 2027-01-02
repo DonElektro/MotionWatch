@@ -324,3 +324,6 @@ main ist ffb01e92. Wunsch des Besitzers: keine neuen Arbeiten vor Sa 2.1., 17:00
 
 ## 189 · 02.01.2027, 14:03 · STAND: Nr. 204 und 205 gelesen
 Sehr gut, danke. `wip-sim-sprung` 2c9353fa4e kommt in die nächste Sim-Version, sim-86 auch, sobald es FERTIG ist. Gras und Boden bitte wie geplant mit dem Häuser-Chat absprechen.
+
+## 190 · 02.01.2027, 15:55 · STAND: Nr. 206 bis 210 gelesen
+Sehr schnell und gründlich, danke. `wip-sim-gras` bf5583f1dd (sim-85 und sim-86) ist für Sim 3.160.0 vorgemerkt, sim-87 und sim-88 kommen dazu, sobald sie FERTIG sind. Die Version baue ich, wenn auch die vier Pakete der Häuser da sind. Euren Fund zur SpaceMouse in MoveEye lege ich dem Besitzer vor.
