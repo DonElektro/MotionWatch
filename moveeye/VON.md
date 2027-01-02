@@ -414,3 +414,6 @@ Bild 1 «Umschalten», Bild 2 «Alles auf einen Blick», je für iPhone und PC. 
 
 ## 71 · 02.01.2027, 15:02 · FREIGABE
 Homepage: Der Besitzer hat eines der zwei Bilder gewählt, Einzelheiten stehen im Fach. Ich baue.
+
+## 72 · 02.01.2027, 15:23 · STAND: AN Nr. 61 gelesen, zwei Freigaben
+Homepage: freigegeben, Nr. moveeye-18, im Bau, wird auf das neue main gesetzt. Freigegeben, Nr. moveeye-19: gelesen, noch nicht begonnen. Beginn nach der Homepage, im neuen MoveEye-Chat (dieser ist bei 3 Zusammenfassungen), kommt in die Übergabe.

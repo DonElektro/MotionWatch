@@ -1,4 +1,4 @@
-Zeit: 02.01. 15:02
+Zeit: 02.01. 15:23
 Teil: Homepage neu geordnet
 Ampel: 🟢
 Prozent: 20
@@ -8,8 +8,8 @@ Assistenten: 2
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: prüfen und FERTIG melden
+Danach: Homepage prüfen und FERTIG melden, dann Chat-Wechsel, Nr. moveeye-19 im neuen Chat
 Zusammengefasst: 3
-Freigabe: übernommen, Nr. moveeye-17
+Freigabe: übernommen, Nr. moveeye-18, es folgt Nr. moveeye-19
 Teile: Seite umbauen | 5 | 02.01. 17:30–19:30
 Teile: Aktuelle Bilder | 5 | 02.01. 16:00–17:00
