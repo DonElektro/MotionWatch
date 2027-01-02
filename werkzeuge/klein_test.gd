@@ -4,7 +4,7 @@ extends SceneTree
 ##   1. Netze: jede Art und Fassung baut, zweimal gleich, nie höher als angegeben, steht am Boden;
 ##      die feine Form, ganz gewandert, ist genau die grobe (kein Sprung)
 ##   2. Alle Welten der Liste (Ferienpark an drei Standorten), alle vier Jahreszeiten: Hindernisse, Höhen, tree_spots, Zufall der Szene und Wärmebild
-##      unverändert; nichts um MoveEye, in seinem Blick, auf Wegen, in Türen oder in Hindernissen; nichts schwebt; zweimal gleich
+##      unverändert; nichts um MoveEye, in seinem Blick, auf Wegen, in Türen oder in Hindernissen; nichts schwebt, nichts in Zelten, Vorzelten, Häusern, Fahrzeugen; zweimal gleich
 ##   3. Testlauf: unsichtbar, die alten Blütenkugeln wieder da; MW_KLEINES=alt, Flora «alt», Bergtal: nichts; Lite: nur feste Dinge; Aufräumen
 ## Ende: «Kleines-Test OK» oder «SCRIPT ERROR: Kleines-Test: …» (Exit-Code 0 / 1).
 
@@ -88,6 +88,49 @@ func _netze() -> void:
 					gleich and b.end.y <= float(Netz.ARTEN[a][2]) + 0.03 and b.position.y < (0.04 if a == "gaense" else 0.03) and b.position.y > -0.5)
 
 
+func _topf_bei(k, p: Vector3) -> Vector3:
+	for e: Array in k.orte.fest:
+		if e[0] == "topf" and (e[2] as Transform3D).origin.distance_to(p) < 0.5:
+			return (e[2] as Transform3D).origin
+	return Vector3.INF
+
+
+func _daecher() -> Dictionary:
+	"""alle Dreiecke aus Zeltstoff und Fahrzeug- / Hauswand, nach Feldern von 2 m: [a, b, c, Art]"""
+	var out := {}
+	for n: Node in main.scenes.root.find_children("*", "MeshInstance3D", true, false):
+		var g := n as MeshInstance3D
+		if g.layers != 2 or g.mesh == null or g.is_queued_for_deletion():
+			continue
+		var art := "zelt" if g.material_override == main.tmats.get("tent") else ("haus" if g.material_override == main.tmats.get("caravan") or g.material_override == main.tmats.get("car", 0) else "")
+		if art == "":
+			continue
+		var f := g.mesh.get_faces()
+		for i in range(0, f.size(), 3):
+			var d := [g.global_transform * f[i], g.global_transform * f[i + 1], g.global_transform * f[i + 2], art]
+			var r := Rect2(d[0].x, d[0].z, 0, 0).expand(Vector2(d[1].x, d[1].z)).expand(Vector2(d[2].x, d[2].z))
+			if r.get_area() < 0.01 or r.position.length() > 90.0:
+				continue
+			for x in range(floori(r.position.x / 2.0), floori(r.end.x / 2.0) + 1):
+				for y in range(floori(r.position.y / 2.0), floori(r.end.y / 2.0) + 1):
+					if not out.has(Vector2i(x, y)):
+						out[Vector2i(x, y)] = []
+					out[Vector2i(x, y)].append(d)
+	return out
+
+
+func _darueber(raeume: Array, daecher: Dictionary, p: Vector3) -> String:
+	for h: Node3D in raeume:
+		var q: Vector3 = h.global_transform.affine_inverse() * p
+		if (h.plan["raum"] as Rect2).has_point(Vector2(q.x, q.z)):
+			return "im Haus"
+	for d: Array in daecher.get(Vector2i(floori(p.x / 2.0), floori(p.z / 2.0)), []):
+		var t: Variant = Geometry3D.ray_intersects_triangle(p + Vector3(0.003, 0.0, 0.007), Vector3.UP, d[0], d[1], d[2])
+		if t != null and (t as Vector3).y - p.y > 0.1 and (t as Vector3).y - p.y < (6.0 if d[3] == "zelt" else 2.2):
+			return "unter %s bei %s, %.1f m hoch" % [d[3], p.snapped(Vector3.ONE * 0.1), (t as Vector3).y - p.y]
+	return ""
+
+
 func _welt(name_: String, ort: String, arten: Array = []) -> void:
 	"""ohne die Zeile in main.gd bauen, dann von Hand anhängen: so sieht man, dass sich sonst nichts ändert"""
 	if name_ == "ferienpark":
@@ -103,7 +146,12 @@ func _welt(name_: String, ort: String, arten: Array = []) -> void:
 	var k = Streu.bauen(main)
 	var wo := "%s %s" % [name_, ort]
 	ok(wo + ": angehängt", k != null)
+	if "--gegenprobe" in OS.get_cmdline_user_args():               # ohne die Sperre: der Test muss Funde melden
+		k.orte._netze.clear()
+		k.orte._raeume.clear()
 	var erst := 0
+	var daecher: Dictionary = _daecher()
+	var raeume: Array = main.scenes.root.find_children("begehbar", "", true, false)
 	var gesehen := {}
 	for jahr: String in ["fruehling", "sommer", "herbst", "winter"]:
 		main.jahreszeiten.set_mode(jahr)
@@ -114,7 +162,7 @@ func _welt(name_: String, ort: String, arten: Array = []) -> void:
 		var l: Array = k.merk
 		var w := wo + " " + jahr
 		ok("%s: %d Dinge" % [w, l.size()], l.size() > (150 if arten.is_empty() else 60))
-		var z := {"kopf": 0, "blick": 0, "weg": 0, "tuer": 0, "hindernis": 0, "schwebt": 0, "falsch": 0, "strauch": 0}
+		var z := {"kopf": 0, "blick": 0, "weg": 0, "tuer": 0, "hindernis": 0, "schwebt": 0, "falsch": 0, "strauch": 0, "drinnen": 0}
 		var wer := {}
 		for e: Array in l:
 			var t: Transform3D = e[1]
@@ -125,7 +173,7 @@ func _welt(name_: String, ort: String, arten: Array = []) -> void:
 				z["strauch"] += 1
 			if d < 2.0:
 				z["kopf"] += 1
-			if float(e[2]) > 0.16 + 0.045 * d:
+			if float(e[2]) > 0.16 + 0.045 * d and not (d > 5.0 and t.origin.distance_to(_topf_bei(k, t.origin)) < 0.5):
 				z["blick"] += 1
 			if absf(t.origin.y - float(k.orte.boden_y.call(p.x, p.y))) > (0.42 if e[0] in ["sommer", "tulpe", "aster", "fruehling", "duerr", "salat"] else 0.02):
 				z["schwebt"] += 1
@@ -154,8 +202,13 @@ func _welt(name_: String, ort: String, arten: Array = []) -> void:
 					if float(main._ob_closest(o, p)[1]) < 0.0:
 						z["hindernis"] += 1
 						break
+		for e: Array in l:                                          # Gegenprobe ohne das Raster von klein_orte.gd: liegt ein Dach darüber?
+			var da: String = _darueber(raeume, daecher, (e[1] as Transform3D).origin)
+			if da != "":
+				z["drinnen"] += 1
+				wer[e[0]] = da
 		for c: String in z:
-			ok("%s: %s = %d%s" % [w, c, z[c], "" if c != "weg" or wer.is_empty() else " " + str(wer)], z[c] == 0)
+			ok("%s: %s = %d%s" % [w, c, z[c], "" if z[c] == 0 or wer.is_empty() else " " + str(wer)], z[c] == 0)
 		var h := hash(l)
 		k.merk = []
 		k.neu()

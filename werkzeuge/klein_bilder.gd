@@ -13,7 +13,7 @@ const FAELLE := {
 	"park_moveeye": ["ferienpark", "bungalow", null, null, 0.0],
 	"park_moveeye_zelt": ["ferienpark", "zelt", null, null, 0.0],
 	"park_moveeye_steg": ["ferienpark", "steg", null, null, 0.0],
-	"camping_platz": ["camping", "", Vector3(4.5, 1.7, -5.5), Vector3(8.5, 0.2, -11.0), 62.0],
+	"camping_platz": ["camping", "", Vector3(8.2, 1.7, -5.6), Vector3(6.6, 0.1, -10.2), 62.0],
 	"camping_weg": ["camping", "", Vector3(-3.0, 1.7, -15.0), Vector3(-12.0, 0.2, -20.5), 62.0],
 	"camping_moveeye": ["camping", "", null, null, 0.0],
 	"voll": ["camping_voll", "", Vector3(3.5, 1.7, -13.5), Vector3(11.0, 0.3, -19.0), 62.0],
@@ -129,6 +129,9 @@ func _run() -> void:
 			elif f[1] != "":
 				main.szene_spot = "%s=%s" % [f[0], f[1]]
 			seed(5)
+			var erst := _arg("--jahr", "sommer").get_slice(",", 0)           # vor dem Bau: das Bergtal baut sich sonst mitten im Bild neu
+			main.jahreszeiten.set_mode(erst)
+			main.bt_season = erst
 			main.set_scene(f[0])
 			await wait(2.0)
 		for jahr: String in _arg("--jahr", "sommer").split(","):
@@ -149,6 +152,12 @@ func _run() -> void:
 			if int(_arg("--messen", "0")) > 0:
 				await _messen(name, jahr, k)
 				continue
+			if _hat("--dreimal"):                                      # ändert sich das Bild auch ohne uns? alt, neu, alt
+				for z: bool in [false, true, false]:
+					_zeigen(k, z)
+					print("KLEIN DREIMAL %s: %.2f" % ["neu" if z else "alt", _mittel((await _bild()).get_region(Rect2i(0, vp.size.y * 3 / 4, vp.size.x, vp.size.y / 4)))])
+				continue
+			await _bild()                                                # einmal vorweg: im Bergtal färbt sich der Boden erst mit dem ersten Bild
 			for neu: bool in [false, true]:
 				_zeigen(k, neu)
 				var b := await _bild()
@@ -207,7 +216,7 @@ func _stellen(f: Array, jahr: String) -> void:
 
 
 func _ort(p: Vector3) -> Vector3:
-	var fp = main.scenes.data.get("kompakt", main.scenes.data.get("ferienpark"))
+	var fp = main.scenes.data.get("kompakt", main.scenes.data.get("ferienpark") if main.scene == "ferienpark" else null)      # sonst: MoveEye = Nullpunkt
 	var w: Vector3 = fp.park.transform * Vector3(p.x, 0, p.z) if fp != null else p
 	return Vector3(w.x, float(main.ground_y(w.x, w.z)) + p.y, w.z)
 

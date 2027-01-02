@@ -666,15 +666,15 @@ static func _farn(b: Bau, v: int) -> void:
 static func _weitere(b: Bau, art: String, v: int) -> void:
 	match art:
 		"streu":                                                # Waldboden: einzelne Nadeln und Blattstücke, weit verteilt, je ein Dreieck
-			for i in range(30):
+			for i in range(44):
 				var a := b.r.randf() * TAU
 				var d := 1.25 * sqrt(b.r.randf())
 				var p := Vector3(cos(a) * d, b.r.randf_range(0.008, 0.018), sin(a) * d)
 				var w := b.r.randf() * TAU
-				var l := b.r.randf_range(0.05, 0.11)
+				var l := b.r.randf_range(0.025, 0.055)
 				var x := Vector3(cos(w), 0, sin(w)) * l
 				var z := Vector3(-sin(w), 0, cos(w)) * l * (0.16 if (i + v) % 3 == 0 else 0.42)
-				var k: Color = [Color(0.4, 0.31, 0.21), Color(0.33, 0.27, 0.19), Color(0.47, 0.38, 0.26), Color(0.36, 0.33, 0.2)][b.r.randi() % 4]
+				var k: Color = [Color(0.4, 0.34, 0.25), Color(0.34, 0.29, 0.22), Color(0.47, 0.4, 0.3), Color(0.36, 0.34, 0.23)][b.r.randi() % 4]
 				k.a = 0.0
 				b.dreieck([p - x - z, p - x * 0.3 + z, p + x], [Vector3.UP, Vector3.UP, Vector3.UP], [k, k, k], 1.0)
 		"moos":                                                 # flache Polster, am Rand im Boden
@@ -733,7 +733,7 @@ static func _weitere(b: Bau, art: String, v: int) -> void:
 				var p := Vector3(cos(a) * d, b.r.randf_range(0.006, 0.05) * (1.0 - d), sin(a) * d)
 				var w := b.r.randf() * TAU
 				var l := b.r.randf_range(0.14, 0.3)
-				b.blatt(p, p + Vector3(cos(w) * l, b.r.randf_range(-0.004, 0.015), sin(w) * l), 0.011, Color(0.68, 0.58, 0.33).lerp(Color(0.56, 0.47, 0.27), b.r.randf()), 0.0, Vector3.UP, 0.5, 0.019)
+				b.blatt(p, p + Vector3(cos(w) * l, b.r.randf_range(-0.004, 0.015), sin(w) * l), 0.011, Color(0.64, 0.57, 0.4).lerp(Color(0.54, 0.48, 0.34), b.r.randf()), 0.0, Vector3.UP, 0.5, 0.019)
 		"kiste":                                                # Obstkiste aus Latten, mit Äpfeln oder leer
 			var h := Color(0.6, 0.49, 0.34, 0.0)
 			for x: float in [-0.25, 0.25]:

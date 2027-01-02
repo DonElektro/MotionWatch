@@ -13,6 +13,7 @@ var fp = null                            # ferienpark.gd, wenn er die Welt ist
 var k = null                             # kompakt.gd: Pfadilager, Hofladen, Bergdorf, Festival
 var szene := ""
 var im_ort := 0.0                        # Radius des Orts, wenn er in einer Welt liegt (0 = allein)
+var _spiegel := INF
 var im_tal := false                      # die Welt ist das Bergtal: ausserhalb des Orts nichts (es hat eigene Dinge)
 var boden_y: Callable                    # Höhe genau wie gezeichnet
 var platten: Array = []                  # [Lage umgekehrt, halbe Breite, halbe Tiefe]: hier liegt nichts
@@ -20,6 +21,10 @@ var tabu: Array = []                     # [Vector2, Radius]: Türen, Sensoren, 
 var fest: Array = []
 var alte: Array = []                     # Blütenkugeln der alten Beete: nur noch im Wärmebild
 var _rect: Array = []
+var _raeume: Array = []                  # [Lage umgekehrt, Rect2]: Innenräume begehbarer Häuser
+var _netze: Array = []                   # [Netz im Wärmebild, AABB in der Welt, Stoff | Haus | Holz]: noch nicht eingelesen
+var _dach := {}                          # Vector2i (RASTER m) -> unter Zelt, Vordach aus Stoff, Fahrzeug, Laube oder Bühne
+const RASTER := 0.25
 
 
 func _init(main) -> void:
@@ -50,6 +55,7 @@ func _init(main) -> void:
 		boden_y = func(x: float, z: float) -> float: return float(g0.call(x, z)) + (0.035 if _von_mitte(x, z) < float(k.place_r) else 0.0)
 	_platten()
 	_tabu()
+	_drinnen()
 	if fp != null and str(fp.place) == "":
 		_park()
 	_sonstige()
@@ -69,6 +75,76 @@ func _platten() -> void:
 		if szene == "baustelle" and s.x > 40.0 and s.z > 20.0 and s.z < 30.0:
 			continue                                                  # der Bauplatz selbst: dort liegen Kies und Bretter
 		platten.append([g.global_transform.orthonormalized().affine_inverse(), s.x / 2.0, s.z / 2.0])
+
+
+func _drinnen() -> void:
+	"""Zelte, Vorzelte, Häuser, Fahrzeuge: die alten Formen stehen alle im Wärmebild (Ebene 2), ihr Stoff verrät, was es ist"""
+	var arten := {m.tmat("tent"): "stoff", m.tmat("caravan"): "haus", m.tmat("tree"): "holz"}
+	if m.tmats.has("car"):
+		arten[m.tmats["car"]] = "haus"
+	for n: Node in sc.root.find_children("*", "MeshInstance3D", true, false):
+		var g := n as MeshInstance3D
+		if (g.layers & 2) == 0 or g.mesh == null or g.is_queued_for_deletion() or not arten.has(g.material_override):
+			continue
+		if arten[g.material_override] == "holz" and not (g.mesh is ArrayMesh or g.mesh is BoxMesh):
+			continue                                                   # Kronen, Stämme
+		_netze.append([g, g.global_transform * g.mesh.get_aabb(), arten[g.material_override]])
+	for n: Node in sc.root.find_children("begehbar", "", true, false):
+		if n.get("plan") is Dictionary and (n.plan as Dictionary).has("raum"):
+			_raeume.append([(n as Node3D).global_transform.affine_inverse(), (n.plan["raum"] as Rect2).grow(0.15)])
+
+
+func einlesen(von: Vector2, gross: float) -> void:
+	"""vor dem Bau eines Felds: die Dächer, die es berühren, ins Raster"""
+	var feld := Rect2(von, Vector2(gross, gross)).grow(1.0)
+	var rest := []
+	for e: Array in _netze:
+		var a: AABB = e[1]
+		if not feld.intersects(Rect2(a.position.x, a.position.z, a.size.x, a.size.z)):
+			rest.append(e)
+		elif is_instance_valid(e[0]):
+			_dach_dazu(e[0], str(e[2]))
+	_netze = rest
+
+
+func _dach_dazu(g: MeshInstance3D, art: String) -> void:
+	var f := g.mesh.get_faces()
+	var t := g.global_transform
+	for i in range(0, f.size(), 3):
+		var a := t * f[i]
+		var b := t * f[i + 1]
+		var c := t * f[i + 2]
+		var fl := (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)      # doppelte Fläche von oben
+		if absf(fl) < 0.02:
+			continue
+		var y := (a.y + b.y + c.y) / 3.0 - float(m.ground_y((a.x + b.x + c.x) / 3.0, (a.z + b.z + c.z) / 3.0))
+		if y < 0.12 or y > ({"stoff": 6.0, "haus": 2.25, "holz": 1.3}[art] as float) or (art == "holz" and absf(fl) < 0.5):
+			continue                                                   # Dachvorsprünge der Häuser zählen nicht: dort wächst Gras an der Wand
+		for z in range(floori(minf(a.z, minf(b.z, c.z)) / RASTER), floori(maxf(a.z, maxf(b.z, c.z)) / RASTER) + 1):
+			for x in range(floori(minf(a.x, minf(b.x, c.x)) / RASTER), floori(maxf(a.x, maxf(b.x, c.x)) / RASTER) + 1):
+				if _dach.has(Vector2i(x, z)):
+					continue
+				var px := (x + 0.5) * RASTER
+				var pz := (z + 0.5) * RASTER
+				var u := ((b.x - px) * (c.z - pz) - (b.z - pz) * (c.x - px)) / fl
+				var v := ((c.x - px) * (a.z - pz) - (c.z - pz) * (a.x - px)) / fl
+				if u > -0.08 and v > -0.08 and u + v < 1.08:
+					_dach[Vector2i(x, z)] = true
+
+
+func drinnen(x: float, z: float, luft: float) -> bool:
+	"""in oder unter Zelt, Vorzelt, Haus, Fahrzeug (luft: so weit ragt das Ding zur Seite)"""
+	for r: Array in _raeume:
+		var q: Vector3 = r[0] * Vector3(x, 0, z)
+		if (r[1] as Rect2).has_point(Vector2(q.x, q.z)):
+			return true
+	var n := ceili(luft / RASTER)
+	var k0 := Vector2i(floori(x / RASTER), floori(z / RASTER))
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			if _dach.has(k0 + Vector2i(i, j)):
+				return true
+	return false
 
 
 func platten_bei(x: float, z: float, r: float) -> Array:
@@ -116,7 +192,7 @@ func _von_mitte(x: float, z: float) -> float:
 
 
 func boden(x: float, z: float) -> String:
-	if im_ort > 0.0 and _von_mitte(x, z) > im_ort - 0.5:
+	if im_ort > 0.0 and _von_mitte(x, z) > im_ort - (0.5 if im_tal else 0.0):
 		if im_tal or fp == null:
 			return ""
 	elif im_ort > 0.0 or fp == null:
@@ -133,6 +209,11 @@ func _ort(x: float, z: float) -> String:
 		"wild":
 			return "wald" if z < -32.0 or absf(x) > 28.0 else "weide"
 		"seeufer":
+			if im_tal:                                               # der echte Bergsee, nicht die Platte der alten Szene
+				var t := _tiefe(x, z)
+				if z < -24.6 and absf(x) < 34.0 or t > 0.5:
+					return ""
+				return "nass" if t > 0.0 else ("ufer" if t > -0.4 else "wiese")
 			return "" if z < -26.4 else ("nass" if z < -24.9 else ("ufer" if z < -21.5 else "wiese"))
 		"bauernhof":
 			return "hof" if Vector2(x - 9.0, (z + 20.0) * 1.3).length() < 11.0 else ("weide" if x < -14.0 else "wiese")
@@ -145,6 +226,14 @@ func _ort(x: float, z: float) -> String:
 				return ""
 			return "camp"
 	return "wiese"
+
+
+func _tiefe(x: float, z: float) -> float:
+	"""m Wasser des Bergsees über dem Boden (unter 0: so hoch liegt das Ufer darüber)"""
+	var bt = sc.data.get("bergtal")
+	if _spiegel == INF:
+		_spiegel = float(bt.level_of(bt.LAKE1)) - float(bt.h0)
+	return _spiegel - float(m.ground_y(x, z))
 
 
 func _kompakt(x: float, z: float) -> String:
@@ -233,7 +322,16 @@ func wasserlinien(von: Vector2, gross: float) -> Array:
 					if feld.has_point(Vector2(w.x, w.z)):
 						out.append([w, "bach"])
 					t += 1.2
-	if szene == "seeufer":
+	if szene == "seeufer" and im_tal:
+		for j in range(ceili(von.y / 1.7), ceili((von.y + gross) / 1.7)):
+			for i in range(ceili(von.x / 1.7), ceili((von.x + gross) / 1.7)):
+				var p := Vector3(i * 1.7, 0, j * 1.7)
+				var b := boden(p.x, p.z) if p.length() < im_ort else ""
+				if b == "nass" and _tiefe(p.x, p.z) > 0.08:
+					out.append([p, "schilf"])
+				elif (b == "ufer" and _zahl(p) < 0.5) or (b == "nass" and _zahl(p) < 0.4):
+					out.append([p, "boeschung"])
+	elif szene == "seeufer":
 		for i in range(40):
 			var x := -33.0 + i * 1.7
 			if absf(x - 4.0) > 2.6:                                   # dort ist der Steg
@@ -309,7 +407,7 @@ func beet(mitte: Vector3, rot: float, lang: float, erde := true, tief := 0.5, st
 func topf(p: Vector3, gross := 1.0) -> void:
 	var z := _zahl(p)
 	fest.append(["topf", 0, _lage(p, z * TAU, gross), Color(1, 1, 1).darkened(0.18 * z)])
-	var l := _lage(p, z * 9.0, gross * 1.25)
+	var l := _lage(p, z * 9.0, gross * 0.95)
 	l.origin.y += 0.27 * gross
 	fest.append(["topfblume", 3, l, Color.WHITE])
 
@@ -340,6 +438,9 @@ func _park() -> void:
 
 func _geht(p: Vector3, luft: float) -> bool:
 	"""ist hier Platz für etwas Festes?"""
+	einlesen(Vector2(p.x, p.z) - Vector2.ONE, 2.0)
+	if drinnen(p.x, p.z, 0.0):
+		return false
 	for o: Dictionary in m._ob_near(Vector2(p.x, p.z)):
 		if float(m._ob_closest(o, Vector2(p.x, p.z))[1]) < luft:
 			return false
@@ -413,7 +514,7 @@ func _sonstige() -> void:
 			_beet_wenn(Vector3(7.25, 0, -9.6), -0.32, 3.2)
 			_beet_wenn(Vector3(-14.0, 0, -20.2), 0.03, 4.0)
 		"camping_voll":
-			_beet_wenn(Vector3(-22.6, 0, -24.0), PI / 2.0, 2.6)
+			_beet_wenn(Vector3(-21.3, 0, -24.0), PI / 2.0, 2.6)
 			_beet_wenn(Vector3(9.5, 0, -17.4), 0.0, 3.0)
 			_beet_wenn(Vector3(-11.0, 0, -17.4), 0.0, 3.0)
 		"stellplatz":

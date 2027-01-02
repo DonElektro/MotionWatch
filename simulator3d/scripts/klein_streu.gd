@@ -40,13 +40,13 @@ const NESTER := {
 	"camp": [24, {"gaense": 4.0, "kraut": 2.5, "wiese": 2.5, "zapfen": 1.6, "kiesel": 1.6, "fruehling": 3.0, "halme": 1.0, "laub": 1.0, "duerr": 1.6}],
 	"alp": [32, {"wiese": 6.0, "gaense": 2.0, "kraut": 1.5, "halme": 1.5, "fruehling": 5.0, "steine": 0.5, "laub": 0.6, "duerr": 3.0}],
 	"hof": [20, {"heu": 4.0, "kiesel": 2.0, "kraut": 1.5, "halme": 0.8, "laub": 0.8, "duerr": 0.5}],
-	"bau": [30, {"kiesel": 4.0, "steine": 1.0, "brett": 0.8, "kraut": 1.8, "halme": 1.6, "becher": 0.3, "duerr": 1.2}],
+	"bau": [38, {"kiesel": 4.0, "steine": 1.0, "brett": 1.3, "kraut": 1.8, "halme": 1.6, "becher": 0.3, "duerr": 1.2}],
 	"fest": [26, {"becher": 5.0, "kraut": 1.5, "kiesel": 1.0, "halme": 0.6, "laub": 0.5, "duerr": 0.6}],
 	"zeltstadt": [18, {"gaense": 3.0, "kraut": 2.0, "becher": 1.6, "halme": 1.0, "wiese": 1.0, "laub": 0.8, "duerr": 1.0}],
 	"weide": [9, {"kraut": 2.5, "halme": 2.0, "nessel": 0.6, "steine": 0.6, "laub": 1.0, "duerr": 2.0, "wiese": 1.0, "fruehling": 1.0}],
 	"sand": [6, {"rund": 1.2, "kiesel": 1.6, "treibholz": 0.5, "duerr": 0.4}],
 	"ufer": [22, {"rund": 2.0, "steine": 1.0, "treibholz": 0.8, "halme": 4.5, "kraut": 0.6, "duerr": 2.5}],
-	"wald": [110, {"farn": 5.0, "altlaub": 6.5, "streu": 13.0, "moos": 4.5, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
+	"wald": [150, {"farn": 8.0, "altlaub": 6.5, "streu": 13.0, "moos": 4.5, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
 # Art -> [Stück je Nest von, bis, Radius m, Grösse von, bis, Luft zu Hindernissen m]
 const ART := {
 	"kraut": [3, 9, 1.8, 0.7, 1.2, 0.12], "wiese": [3, 10, 2.0, 0.75, 1.15, 0.2], "fruehling": [3, 9, 1.5, 0.8, 1.15, 0.2], "halme": [3, 8, 0.9, 0.65, 1.1, 0.08],
@@ -56,6 +56,8 @@ const ART := {
 	"stamm": [1, 1, 0.1, 0.6, 0.9, 2.2], "nessel": [2, 4, 0.7, 0.7, 1.05, 0.1], "schilf": [1, 3, 1.1, 0.75, 1.1, 0.5], "apfel": [2, 4, 1.0, 0.9, 1.1, 0.2],
 	"streu": [3, 7, 2.6, 0.9, 1.35, 0.1], "moos": [1, 3, 1.3, 0.7, 1.3, 0.2], "strauch": [1, 3, 0.9, 0.75, 1.1, 0.34], "heu": [2, 6, 1.5, 0.8, 1.3, 0.1],
 	"becher": [1, 3, 1.3, 0.9, 1.1, 0.25], "brett": [1, 1, 0.3, 0.8, 1.05, 0.8]}
+const SEITLICH := {"stamm": 2.0, "brett": 0.8, "streu": 1.2, "laub": 0.65, "altlaub": 0.65, "gaense": 0.7, "farn": 0.6, "treibholz": 0.7, "rund": 0.8, "steine": 0.8,
+		"wiese": 0.45, "aeste": 0.7, "moos": 0.7, "heu": 0.75, "becher": 0.6, "schilf": 0.8, "strunk": 0.6}      # m: so weit reicht ein Stück zur Seite (sonst 0,3)
 const LIEGT := ["laub", "altlaub", "kiesel", "zapfen", "stamm", "treibholz", "aeste", "apfel", "steine", "rund", "streu", "moos", "heu", "becher", "brett"]      # folgen dem Hang
 
 static var _aktiv: Node3D = null         # die alte Szene wird erst nach dem Bau der neuen frei
@@ -284,6 +286,7 @@ func _anfang(k: Vector2i) -> Dictionary:
 	r.seed = hash(k) ^ 0x6b1e
 	var job := {"k": k, "r": r, "nester": [], "i": 0, "l": {}}
 	var von := Vector2(k) * FELD
+	orte.einlesen(von, FELD)
 	_feste(job)
 	if leicht:
 		return job
@@ -444,6 +447,8 @@ func _platz(art: String, p: Vector2, gr: float, ob: Array, pl: Array, tabu: Arra
 	for o: Dictionary in ob:
 		if float(m._ob_closest(o, p)[1]) < float(ART[art][5]) * gr:
 			return false
+	if orte.drinnen(p.x, p.y, float(SEITLICH.get(art, 0.3)) * gr):
+		return false
 	return true
 
 
@@ -514,7 +519,11 @@ func _feste(job: Dictionary) -> void:
 					continue
 				art = "salat"
 		var p := Vector2(t.origin.x, t.origin.z)
-		if p.distance_to(kopf) < FREI_M + 0.5 or float(Netz.ARTEN[art][2]) * t.basis.get_scale().y > FREI_H + 0.05 + FREI_STEIG * p.distance_to(kopf):
+		var hoch := float(Netz.ARTEN[art][2]) * t.basis.get_scale().y
+		if e[0] in ["topf", "topfblume"]:                             # Töpfe stehen an der Wand: ab 5 m, sonst gar nicht
+			if p.distance_to(kopf) < 5.0:
+				continue
+		elif p.distance_to(kopf) < FREI_M + 0.5 or hoch > FREI_H + 0.05 + FREI_STEIG * p.distance_to(kopf):
 			continue
 		_dazu(art, v % int(Netz.ARTEN[art][0]), t, e[3])
 	_job = war
