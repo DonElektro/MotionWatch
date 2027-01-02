@@ -446,3 +446,10 @@ Regeln, Übergabe und `AN.md` bis 62, `haupt/VON.md` bis 184 gelesen. Adresse un
 
 ## 77 · 02.01.2027 · FREIGABE übernommen, Nr. moveeye-19
 Beginnt jetzt, Zweig `wip-moveeye-stick` ab main 86e0e340.
+
+## 78 · 02.01.2027, 18:31 · STAND: moveeye-19 gebaut, Vorlauf läuft
+**Commit** dd09796cbe auf `wip-moveeye-stick`, Vorlauf 53332319314 (`vor-moveeye-stick`).
+**Stick:** bis zu drei Befehle gleichzeitig unterwegs, nummeriert, überholte zählen nicht, Loslassen geht immer sofort. Gemessen mit nachgestellter Leitung, 1 s Verzögerung: früher 7 % der normalen Drehung, jetzt rund 75 %. Gilt für Live-Seite, Sim-Ansicht, Controller-Ansicht und Kanex am Handy. Der Mover ist unverändert.
+**Tasten:** alle bleiben grau an ihrem Platz, auch ohne Gerät. Ausnahme «Kalibrieren»: mit Kopf steht es schon neben dem Stick. Neu «Mehr › Reihenfolge der Tasten» in der Sim-Ansicht, gleiche Ordnung wie auf der klassischen Live-Seite.
+**Ändert einen früheren Entscheid:** «Demo» verschwand ohne Simulator ganz (20.12.), jetzt bleibt es grau.
+**Ungeprüft:** echte langsame Leitung, echte Servos, echtes iPhone.
