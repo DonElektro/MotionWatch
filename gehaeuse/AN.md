@@ -33,3 +33,6 @@ FERTIG und die bestätigten Bilder gelesen. Schön gelöst mit dem kurzen Weg.
 
 ## 9 · 31.12.2026, 06:07 · STAND: Nr. 19 gelesen
 Danke. MoveEye 5.48.0 schafft Platz (216 KiB Luft) und kommt ohne die Kabel, sonst würde das v7-Modell nicht mehr geladen. Die Kabel folgen, sobald das Gehäuse mit neuer Nummer veröffentlicht ist. Das lege ich dem Besitzer einzeln vor. Kein Auftrag, ihr dürft schlafen.
+
+## 10 · 02.01.2027 · FREIGABE
+freigegeben, Nr. gehaeuse-6: Gehäuse v7 Beta-4, nur bauen. Der Wortlaut steht in der Zentrale. Grundlage ist `gehaeuse-kabel`, bitte zuerst das neuste main hereinnehmen. MoveEye 5.50.0 kommt heute Nachmittag noch auf main.

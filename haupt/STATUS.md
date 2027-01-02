@@ -1,17 +1,17 @@
-Zeit: 02.01. 15:01
+Zeit: 02.01. 15:05
 Teil: MoveEye 5.50.0 mit Kanex
 Ampel: 🟡
 Prozent: 95
-Macht gerade: MoveEye 5.50.0 mit Kanex ist ganz grün und bereit
-Fertig: rund 20 bis 40 Min. nach dem Codewort
+Macht gerade: MoveEye 5.50.0 mit Kanex wird veröffentlicht
+Fertig: 02.01. 15:25–15:45
 Assistenten: 0
-Wartet auf Besitzer: Codewort tippen, MoveEye 5.50.0 mit Kanex veröffentlichen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Plan für die offenen Skript-Fehler, dann Sim 3.160.0
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-167
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-168
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
 Teile: MoveEye 5.50.0 mit Kanex | 95 | wartet auf das Codewort
