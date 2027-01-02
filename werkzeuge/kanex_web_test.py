@@ -203,7 +203,10 @@ def welcher(br, base, bild):
     s.js_("([n]) => { padNeu(n, {index: 1}) }", [KANEX]); s.p.wait_for_timeout(600); s.posts.clear(); s.taste(A, n=1); a = len(s.weg("/api/quick", "photo")), len(s.weg("/api/light")); s.posts.clear(); s.taste(A, n=0); ok(a == (1, 0) and len(s.weg("/api/light")) == 1 and not s.weg("/api/quick"), "beide zugleich: jeder mit seiner Belegung")
     s.js_("() => { window.__p[0] = null; pvOpen(false); window.__so = false; Object.defineProperty(SIMV, 'open', {configurable: true, get: () => window.__so, set: () => {}}); }"); s.p.wait_for_timeout(500); s.js_("() => { window.__so = true }"); s.p.wait_for_timeout(300); s.taste(START, 1000, n=1); ok(not s.stand()["bild"], "in der Sim-Ansicht ruht die neue Belegung"); s.posts.clear(); s.taste(A, 250, n=1); ok([d for d in s.weg("/api/sim", "pad") if d["bt"][0] == 1] and not s.weg("/api/quick"), "dort gehen die Tasten roh an den Simulator wie bisher")
     s.js_("() => { window.__so = false }"); s.p.wait_for_timeout(700); s.posts.clear(); s.taste(A, 250, n=1); ok(not s.weg("/api/sim", "pad") and len(s.weg("/api/quick", "photo")) == 1, "auf der Live-Seite nie roh an den Simulator")
-    s.js_("() => { mwPs5.on = mwPs5.mine = true }"); s.p.wait_for_timeout(200); s.posts.clear(); s.taste(X, n=1); ok(not s.weg("/api/follow"), "«An PS5» läuft: die neue Belegung ruht"); fertig(s)
+    # «An PS5»: die Seite fragt den Server jede Sekunde, ob es noch läuft – auch diese Antwort ist nachgestellt, sonst schaltet sie mitten in der Prüfung ab
+    an = {"mine": True}; s.p.route(re.compile(r"/api/ps5in\?"), lambda q: (lambda a: q.fulfill(response=a, json={**a.json(), "on": an["mine"], "mine": an["mine"]}))(q.fetch()))
+    s.js_("() => { mwPs5.on = mwPs5.mine = true }"); s.p.wait_for_timeout(2500); s.posts.clear(); s.taste(X, n=1); ok(s.js_("() => mwPs5.on && mwPs5.mine") and not s.weg("/api/follow"), "«An PS5» läuft: die neue Belegung ruht")
+    an["mine"] = False; s.p.wait_for_function("() => !mwPs5.on", timeout=15000); s.p.wait_for_timeout(400); s.posts.clear(); s.taste(X, n=1); ok(len(s.weg("/api/follow")) == 1, "«An PS5» ist zu Ende: die neue Belegung gilt wieder"); s.p.unroute_all(behavior="ignoreErrors"); fertig(s)
 
 
 def zum(s, was, max_=40):
@@ -290,8 +293,9 @@ RUNDGANG = """async () => { const w = ms => new Promise(r => setTimeout(r, ms)),
   await ebene(0); await w(500); return out; }"""
 
 
-def schutz(br, base):
-    print("7 Schutz"); s = Seite(br, base); s.c.grant_permissions(["clipboard-read", "clipboard-write"]); boese, namen, n, gesamt, seiten, fest = [], [], 0, 0, 0, {"an": False}; gesendet, fenster = set(), [0]
+def schutz(br, base, haelfte=0):
+    """haelfte 0 = alles; 1 / 2 = jede zweite Seite, zusammen wieder alles (im CI zwei Zeilen, weil ein Durchgang dort über 11 Min. dauert)"""
+    print("7 Schutz" + (", Hälfte %d von 2" % haelfte if haelfte else "")); s = Seite(br, base); s.c.grant_permissions(["clipboard-read", "clipboard-write"]); boese, namen, n, gesamt, seiten, fest = [], [], 0, 0, 0, {"an": False}; gesendet, fenster = set(), [0]
     W = lambda j: [j["state"].get("arm_state"), holen(base, "/api/protect")[1].get("level")] + [bool(j["state"].get("camping"))] + [j["cfg"].get(k) for k in ("siren_on", "detection_on")]
     vorher = W(holen(base, "/api/state")[1])
     s.p.route("**/*", lambda r: r.fulfill(status=204, body="") if fest["an"] and r.request.is_navigation_request() else r.fallback())      # beim Drücken bleibt die Seite stehen
@@ -307,11 +311,21 @@ def schutz(br, base):
         nonlocal n, gesamt, seiten
         s.pad(warte=400); fest["an"] = True; r = s.js_(RUNDGANG); fest["an"] = False; seiten += r["seiten"]; gesamt += r["da"]; n += r["gedrueckt"]; fenster[0] += r["fenster"]; namen.extend(r["namen"])
         boese.extend((wo, "Rahmen erreicht", k) for k in r["keys"] if BOESE_KEY.search(k)); boese.extend((wo, "Fehler", x) for x in r["fehler"]); pruefe(wo)
+    alle, mein = [], []
+
+    def dran(wo):
+        alle.append(wo); ja = not haelfte or len(alle) % 2 == haelfte % 2
+        if ja:
+            mein.append(wo)
+        return ja
     for u in ("/fav", "/protect", "/zones", "/lastnight", "/recordings", "/timeline", "/diary", "/messages", "/log", "/more", "/tools", "/help"):
-        s.geh(u, 1000); druecken(u)
+        if dran(u):
+            s.geh(u, 1000); druecken(u)
     for u in ("/settings", "/protect"):
         s.geh(u); T = s.js_("() => [...document.querySelectorAll('#ms-list .mi[data-ms]')].filter(e => e.tagName === 'BUTTON').map(e => e.dataset.ms)")
         for ms in sorted(set(T)):
+            if not dran(u + " › " + ms):
+                continue
             if not s.js_("(m) => { const z = document.querySelector('#ms-page'), r = [...document.querySelectorAll('#ms-list .mi[data-ms]')].find(e => e.dataset.ms === m); if (z && z.getClientRects().length || !r) return false; r.click(); return true; }", ms):
                 s.geh(u, 500); s.js_("(m) => { const r = [...document.querySelectorAll('#ms-list .mi[data-ms]')].find(e => e.dataset.ms === m); if (r) r.click(); }", ms)
             s.p.wait_for_timeout(450); druecken(u + " › " + ms); s.js_("() => { const b = document.querySelector('#ms-back'); if (b) b.click(); }"); s.p.wait_for_timeout(300)
@@ -319,7 +333,10 @@ def schutz(br, base):
     ok(seiten > 40 and n > 150, "%d Seiten des Menüs, %d Knöpfe und Zeilen erreichbar, %d gedrückt, %d Fenster dabei aufgegangen" % (seiten, gesamt, n, fenster[0])); ok(not boese, "keine Anfrage und kein Knopf für Schutz, Alarm, Sirene %s" % boese[:8])
     neu = holen(base, "/api/state")[1]
     ok(vorher == W(neu) and None not in vorher, "der Stand des Schutzes ist gleich geblieben %s" % W(neu)); q = [d.split("?")[0] for d in s.dialoge]
-    ok(any(x.startswith("pw-off") for x in namen) and any("herunterfahren" in d for d in q) and any("neu starten" in d for d in q) and not [x for x in gesendet if x in ("/api/power", "/api/pause")], "Neustart, Herunterfahren und Pause nur mit der Rückfrage (%d Rückfragen, z. B. %s)" % (len(q), sorted(set(q))[:3])); fertig(s)
+    ok("/settings › system" in alle and not [x for x in gesendet if x in ("/api/power", "/api/pause")], "nirgends ein Neustart, Herunterfahren oder Pause ausgelöst (%d von %d Seiten in diesem Durchgang)" % (len(mein), len(alle)))
+    if "/settings › system" in mein:                            # dort stehen die drei Knöpfe; in der anderen Hälfte gibt es sie nicht
+        ok(any(x.startswith("pw-off") for x in namen) and any("herunterfahren" in d for d in q) and any("neu starten" in d for d in q) and not [x for x in gesendet if x in ("/api/power", "/api/pause")], "Neustart, Herunterfahren und Pause nur mit der Rückfrage (%d Rückfragen, z. B. %s)" % (len(q), sorted(set(q))[:3]))
+    fertig(s)
 
     s = Seite(br, base); s.geh("/protect"); s.pad(); L = [x[2] for x in s.js_(SAMMELN)]; ok(not [t for t in L if re.search(r"^(⚪|🟡|🛡) |Heute Nacht|⛺|🔕", t)] and [t for t in L if "Bei Alarm" in t], "Seite «Schutz»: die Stufen, Modi und «Heute Nacht» überspringt der Rahmen, die Zeilen nicht")
     r = s.js_("() => [...document.querySelectorAll('.prt-b,#pr-night,#mode-grid button')].map(e => MWKNX.klick(e))"); s.p.wait_for_timeout(500); ok(r and not any(r) and not [x for x in s.posts if BOESE.match(x[0])], "direkt gedrückt: abgelehnt (%d Knöpfe)" % len(r))
@@ -334,7 +351,7 @@ def schutz(br, base):
 
 def main():
     ap = argparse.ArgumentParser(description="Kanex steuert MoveEye: Webseite")
-    ap.add_argument("--datei", default=""); ap.add_argument("--bilder", default=""); ap.add_argument("--port", type=int, default=0); ap.add_argument("--nur", default="12345678", help="nur diese Teile, z. B. 23")
+    ap.add_argument("--datei", default=""); ap.add_argument("--bilder", default=""); ap.add_argument("--port", type=int, default=0); ap.add_argument("--nur", default="12345678", help="nur diese Teile, z. B. 23"); ap.add_argument("--haelfte", type=int, default=0, choices=(0, 1, 2), help="Teil 7 in zwei Hälften")
     a = ap.parse_args()
     datei = os.path.abspath(a.datei) if a.datei else max(glob.glob(os.path.join(DK.REPO, "webcam_bewegung_*_*_*.py")), key=lambda p: [int(x) for x in re.findall(r"(\d+)_(\d+)_(\d+)\.py$", p)[0]])
     tmp = tempfile.mkdtemp(prefix="mw_kanex_"); proc, base = DK.starten(datei, tmp, a.port or DK.freier_port())
@@ -346,7 +363,7 @@ def main():
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server"])
-            for n, f in (("1", lambda: ruhe(br, base)), ("2", lambda: tasten(br, base, bild)), ("4", lambda: belegung(br, base, bild)), ("5", lambda: welcher(br, base, bild)), ("6", lambda: menues(br, base, bild)), ("8", lambda: notaus(br, base, bild)), ("7", lambda: schutz(br, base))):
+            for n, f in (("1", lambda: ruhe(br, base)), ("2", lambda: tasten(br, base, bild)), ("4", lambda: belegung(br, base, bild)), ("5", lambda: welcher(br, base, bild)), ("6", lambda: menues(br, base, bild)), ("8", lambda: notaus(br, base, bild)), ("7", lambda: schutz(br, base, a.haelfte))):
                 if n in a.nur:
                     f()
             br.close()
