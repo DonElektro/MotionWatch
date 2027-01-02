@@ -1,4 +1,4 @@
-Zeit: 02.01. 19:54
+Zeit: 02.01. 21:25
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
@@ -12,8 +12,9 @@ Modus: Auto
 Danach: Sim 3.160.0, sobald die Häuser fertig sind
 Zusammengefasst: 1
 Reihenfolge: gilt ab 04.01., legt der Haupt-Chat am 03.01. abends fest
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-172
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-172, haupt-173 (Zentrale), haupt-174
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Frisch und Regeln (haupt-174) | 100 | 02.01. 21:25
 Teile: Zehn Punkte für den Berater (haupt-172) | 100 | 02.01. 19:54
 Teile: Berater-Regeln repariert (haupt-171) | 100 | 02.01. 19:51
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
@@ -84,6 +85,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Neue Box des Beraters mit «Frisch» | wenn du magst | beim Berater ansehen, 1 Min.
 Test: Kanex am Pi und iPhone | wenn du magst | Schritte in moveeye/VON.md Nr. 63, 8 Min.
 Test: Echte Bäume | wenn du magst | Schritte in haeuser/VON.md Nr. 36, 3 Min.
 Test: Neuer Schnee | wenn du magst | Schritte in haeuser/VON.md Nr. 33, 3 Min.

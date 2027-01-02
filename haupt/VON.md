@@ -466,3 +466,8 @@ Kacheln «Zuletzt veröffentlicht» und «Demnächst» hat der Haupt-Chat auf Wu
 
 ## 186 · 02.01.2027, 19:54 · REGEL: Nr. haupt-172 auf der Seite «Regeln», zehn Punkte für den Berater
 Fassung 1798916065-b968. Nur `Teil_Berater.md` ist geändert, der Berater liest es bitte neu. Neu ist der Abschnitt «Nicht vergessen», dazu je ein Satz bei Fragen, Codewort und Box. Alles stand schon in `Regeln_voll.md`, es gilt nichts Neues.
+
+## 187 · 02.01.2027, 21:25 · REGEL: Nr. haupt-174 auf der Seite «Regeln», «Frisch» und drei Regeln
+Fassung 1798921511-87c8. **Alle Chats:** 1. Meldet der Besitzer eine falsche Box oder Adresse, korrigiert ihr beim ersten Mal und merkt es euch («Wechsel: 1× falsche Box» in `STATUS.md`, ohne `STATUS.md` im Büro `chats/<id>.falsch`). Erst beim zweiten Mal im selben Chat ist der Wechsel sofort fällig (Regel 1.12). 2. Kann ein Fenster aufgehen, schreibt vorher «📲 Bleib kurz dran» (1.7, K8).
+**Berater:** 3. Stände aller Chats nur noch auf das Wort «Frisch» eintragen, bei «Bin wieder da…» und «St» nur nachsehen. 4. Neue Box mit Taste «Frisch»: `Box.md` neu holen, Angabe `"wer":"berater"`.
+Bitte `wechsel_faellig.py`, `lage.py` und `staende.py` neu holen. Selbsttests grün. Die neue Box ist im Browser bei 320, 350 und 390 Punkten Breite geprüft, die Tasten stehen in einer Reihe, auf dem iPhone noch nicht gesehen. Für die anderen Chats ist sie gleich wie vorher.
