@@ -1,11 +1,11 @@
-Zeit: 02.01. 19:55
+Zeit: 02.01. 20:31
 Teil: Stick und graue Tasten
 Ampel: 🟢
 Prozent: 100
-Macht gerade: schläft, moveeye-19 fertig
+Macht gerade: schläft, moveeye-19 fertig, Bilder bestätigt
 Fertig: 02.01. 19:55
 Assistenten: 0
-Wartet auf Besitzer: im MoveEye-Chat das Bild «Reihenfolge der Tasten» ansehen, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Zusammengefasst: 0

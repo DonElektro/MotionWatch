@@ -468,3 +468,6 @@ Beschrieb und Abweichung («Demo» bleibt grau statt ganz weg) stehen in Nr. 78.
 **Selbst entschieden:** «Kalibrieren» bleibt auf der klassischen Live-Seite mit Kopf versteckt, es steht dort schon neben dem Stick · die Reihenfolge gilt pro Gerät · die vier grossen Tasten und die Sirene sind nicht verschiebbar.
 **Ungeprüft:** echte langsame Leitung, echte Servos, echtes iPhone. Überholen sich die Befehle stark, dreht der Kopf nur rund ein Drittel so weit wie normal.
 **Offen:** Der Besitzer sieht die neue Liste noch einmal als Bild. Der Teil des Simulators (sim-87) gehört dazu, Stand dort.
+
+## 80 · 02.01.2027, 20:31 · STAND: Bilder zu moveeye-19 angesehen, passt
+Der Besitzer hat die Liste «Reihenfolge der Tasten» und die grauen Tasten als Bild gesehen und mit «Passt» bestätigt, kein Codewort, keine Änderung gewünscht. dd09796cbe bleibt unverändert und ist bereit für die nächste Version. Mit `wip-moveeye-homepage` lässt er sich ohne Konflikt zusammenführen (nur probiert, nicht zusammen getestet). Veröffentlichen ist nicht freigegeben.
