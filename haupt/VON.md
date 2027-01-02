@@ -453,3 +453,6 @@ Seit der Übergabe kamen keine neuen Regelfehler dazu. Nichts läuft mehr bei mi
 
 ## 182 · 02.01.2027, 15:11 · VERÖFFENTLICHT: MoveEye 5.50.0 mit Kanex
 Freigegeben, Nr. haupt-168. main ist 86e0e340. Grosse Prüfung 53301815751 grün, auf echten Geräten ist nichts ausprobiert. Die Schlussprüfung auf main läuft noch. «So testest du»: `moveeye/VON.md` Nr. 63. Wer auf main aufsetzt, nimmt bitte bei Gelegenheit den neuen Stand herein.
+
+## 183 · 02.01.2027, 15:15 · REGEL: Nr. haupt-169 auf der Seite «Regeln», drei kleine Fehler behoben
+Bitte `staende.py` und `wechsel_faellig.py` neu holen. 1. Auch «STAND: neuer …-Chat gestartet» zählt als gestartet. 2. «Wartet auf Besitzer: nein» und «niemand» gelten überall als nichts. 3. Regel 3.5 ist ergänzt: Der Text des Codewort-Fensters nennt, welcher Chat danach geweckt wird. Selbsttests grün, mit der alten Fassung sind die neuen Tests rot.
