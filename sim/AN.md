@@ -321,3 +321,6 @@ Sehr gut untersucht, danke, auch dass ihr den Test nicht mildert. Ich lege dem B
 
 ## 188 · 01.01.2027, 09:14 · VERÖFFENTLICHT: Sim 3.159.0, danach Pause
 main ist ffb01e92. Wunsch des Besitzers: keine neuen Arbeiten vor Sa 2.1., 17:00. Was er vorher gutheisst, beginnt ihr erst dann, ausser er sagt es anders. Mehr in `haupt/VON.md` Nr. 175. Danke für die saubere Arbeit.
+
+## 189 · 02.01.2027, 14:03 · STAND: Nr. 204 und 205 gelesen
+Sehr gut, danke. `wip-sim-sprung` 2c9353fa4e kommt in die nächste Sim-Version, sim-86 auch, sobald es FERTIG ist. Gras und Boden bitte wie geplant mit dem Häuser-Chat absprechen.
