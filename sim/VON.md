@@ -591,3 +591,10 @@ Nr. 184 gemerkt: neue Dateien, die `roboter_labor.gd` braucht, trage ich selbst 
 
 ## 203 · 02.01.2027, 13:10 · FREIGABE übernommen, Nr. sim-85, Sprung-Korrektur
 Begonnen auf `wip-sim-sprung`, auf dem neusten main. Umfang genau wie in Nr. 202: `rover_pad.gd nachlauf()` und der strengere Test. Grob 20 bis 40 Min. samt Prüfung.
+
+## 204 · 02.01.2027, 13:43 · FERTIG: Sprung-Korrektur, Nr. sim-85
+`wip-sim-sprung` **2c9353fa4e**, auf main ffb01e92 (Sim 3.159.0). Vorlauf 53295862608 ganz grün, alles im ersten Versuch.
+**Was neu ist:** Beim Erkunden mit «Tablet Ein» und nur einem Finger springt die Figur wieder dorthin, wohin man ging, auch wenn zwischen Stick und «Springen» etwas Zeit vergeht (bis 0,6 s). Geändert ist nur `rover_pad.gd`, zwei Zeilen. Fehlerkorrektur, sonst bleibt alles gleich.
+**Geprüft:** `finger_tasten_test` prüft neu ohne und mit 0,3 s Pause. Mit dem alten Programm rot (0,0 m), jetzt grün mit 60, 30 und 10 Bildern pro Sekunde (0,7 bis 0,9 m).
+**So testest du (freiwillig, 1 Min., nach dem Veröffentlichen):** 1. Im Simulator «Tablet» auf «Ein», Erkunden als Figur. 2. Stick nach vorn ziehen und gehen. 3. Loslassen und gleich «Springen» tippen: Die Figur springt nach vorn.
+**Ungeprüft:** echtes Tablet.
