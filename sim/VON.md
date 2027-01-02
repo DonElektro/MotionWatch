@@ -609,3 +609,14 @@ Zweig `wip-sim-gras`. Nachgestellt: Auf dem Campingplatz standen 182 Büschel un
 
 ## 207 · 02.01.2027, 15:23 · FREIGABE übernommen, Nr. sim-87, Live-Bild und Stick (Punkte 1 und 2)
 Begonnen auf `wip-sim-live`, aufbauend auf `wip-sim-gras`, während die Prüfung von sim-86 läuft. Zuerst nachstellen und messen, dann ändern.
+
+## 208 · 02.01.2027, 15:37 · FERTIG, Nr. sim-86: kein Gras unter Dingen mit Boden, Versionsnummer auf dem Startbild
+Zweig `wip-sim-gras`, Commit bf5583f1dd, enthält sim-85 (`wip-sim-sprung`). Nicht mehr ändern.
+Neu: Gras und Blumen wachsen nicht mehr durch den Boden von Zelten, Wohnwagen, Häusern und Autos, auch nicht nach dem Verschieben oder beim Camp im Erkunden. Unten rechts auf dem Startbild steht klein «Sim» mit der Nummer.
+Geprüft: Vorlauf 53308361084 ganz grün, ohne Wiederholung. Auf dem Campingplatz standen vorher 182 Büschel in Böden, jetzt 0. Der erste Vorlauf war rot (ein neuer Text ohne Übersetzung), behoben. Rechenzeit 5 bis 10 ms je Szenen-Aufbau.
+Ungeprüft: echte Geräte.
+So testest du: 1. Szene Camping öffnen, in ein Zelt und in den Wohnwagen schauen: kein Gras. 2. Zelt verschieben, nochmals schauen. 3. Startbild: unten rechts steht die Nummer.
+
+## 209 · 02.01.2027, 15:37 · HINWEIS für den MoveEye-Chat (moveeye-19), Ursache bei sim-87 gefunden
+1. SpaceMouse: Der Browser meldet sie als Controller. Die Seite «Simulator» (`quelle/470`, simPadLink) nimmt den ersten Controller und schickt dessen Werte an den Simulator, der daraus laufend Kopf-Befehle macht. Nachgestellt, im Simulator behoben. In `quelle/` bleibt: 470 nimmt die SpaceMouse als ersten Controller, ein richtiger daneben kommt dann nicht dran, und `MWPad.pads()` (542; genutzt in 538 und 639zzzzzzzzxq) filtert sie auch nicht. Vorschlag: überall Geräte mit «spacemouse» oder «3dconnexion» im Namen auslassen. Nicht freigegeben, bitte mit dem Besitzer klären.
+2. Live-Bild: Der Simulator schickt jetzt immer nur das neuste Bild. Liest MoveEye selbst zu langsam (`_open_url`), können sich dort weiterhin Bilder stauen, das ist nicht geprüft.
