@@ -1,4 +1,4 @@
-// Fell für Kuh, Schaf und Luchs (haeuser-3, Punkt 5; Modelle aus werkzeuge/tier_hof.py): wie maggie_fell.gdshader, dazu
+// Fell der Tiere aus tier_modell.gd HOF (haeuser-3, Punkt 5; Modelle aus werkzeuge/tier_hof.py): wie maggie_fell.gdshader, dazu
 //   wolle   = lockige Wolle dort, wo UV2.y (0 … 0.4, Wärme-Klasse bleibt «Fell») Wolle sagt: kleine runde Löckchen in Farbe und Normale
 //   flecken = feine, scharfe Flecken; wie dicht, steht im Vertex-Alpha (0 = keine)
 //   kante   = Flecken der Kuh als Maske im Vertex-Alpha (1 = Fleck, 0 = weiss), zuerst umgefärbt, dann mit scharfem Rand gemischt
@@ -77,8 +77,10 @@ void fragment() {
 		base = mix(base, g, umfaerben * (kante > 0.0 ? 1.0 : COLOR.a));
 	}
 	if (kante > 0.0) {
-		float u = vnoise(rest * 7.0) * 0.6 + vnoise(rest * 19.0 + 3.7) * 0.4;
-		float t = COLOR.a + (u - 0.5) * kante_unruhe;
+		float t = COLOR.a;
+		if (abs(t - 0.5) < kante_unruhe * 0.5 + 0.02) {          // (nur am Rand rechnen)
+			t += (vnoise(rest * 7.0) * 0.6 + vnoise(rest * 19.0 + 3.7) * 0.4 - 0.5) * kante_unruhe;
+		}
 		float kb = max(fwidth(t) * 0.75, 0.015);
 		base = mix(weiss, base, smoothstep(0.5 - kb, 0.5 + kb, t));
 	}
@@ -93,32 +95,37 @@ void fragment() {
 	vec3 p = rest;
 	float leg = smoothstep(bein_y, bein_y - 0.25, p.y);
 	vec3 q2 = mix(vec3(p.x * haar, p.y * haar, p.z * haar * 0.18), vec3(p.x * haar, p.y * haar * 0.18, p.z * haar), leg);
-	float n = vnoise(q2) * 0.65 + vnoise(q2 * 2.13 + 7.1) * 0.35;
 	float k = fein * (1.0 - smoothstep(0.4, 1.2, fw * haar));
+	float n = 0.5;
+	if (k > 0.001) {                                         // in der Ferne sieht man keine Haare: nichts rechnen
+		n = vnoise(q2) * 0.65 + vnoise(q2 * 2.13 + 7.1) * 0.35;
+	}
 	float ww = wolle * w_wolle;
+	float kw = ww * (1.0 - smoothstep(0.35, 1.0, fw * locken));
 	float hoehe = n * relief * k * (1.0 - ww);
 	base *= 1.0 + (n - 0.5) * 0.12 * k * (1.0 - ww);
-	if (ww > 0.01) {
+	if (kw > 0.01) {
 		// Löckchen: runde Kuppen, darin eine Windung; in der Ferne weich ausgeblendet
 		vec3 v = rest * locken + (vec3(vnoise(rest * 9.0), vnoise(rest * 9.0 + 4.0), vnoise(rest * 9.0 + 8.0)) - 0.5) * 0.9;
 		float d = zelle(v, 0.8);
 		float kuppe = 1.0 - smoothstep(0.1, 0.85, d);
 		float ring = 0.5 + 0.5 * cos(d * 15.0);
 		float h = kuppe * 0.8 + ring * 0.2 * kuppe;
-		float kw = ww * (1.0 - smoothstep(0.35, 1.0, fw * locken));
 		hoehe += h * wolle_tief * kw;
 		base *= mix(1.0, 0.70 + 0.42 * h, kw);
 	}
 	ALBEDO = base;
 	ROUGHNESS = mix(0.82, 0.95, ww);
 	SPECULAR = mix(0.32, 0.12, ww);
-	vec3 sx = dFdx(VERTEX);
-	vec3 sy = dFdy(VERTEX);
-	vec3 r1 = cross(sy, NORMAL);
-	vec3 r2 = cross(NORMAL, sx);
-	float det = dot(sx, r1);
-	vec3 grad = sign(det) * (dFdx(hoehe) * r1 + dFdy(hoehe) * r2);
-	NORMAL = normalize(abs(det) * NORMAL - grad);
+	if (k > 0.001 || kw > 0.01) {
+		vec3 sx = dFdx(VERTEX);
+		vec3 sy = dFdy(VERTEX);
+		vec3 r1 = cross(sy, NORMAL);
+		vec3 r2 = cross(NORMAL, sx);
+		float det = dot(sx, r1);
+		vec3 grad = sign(det) * (dFdx(hoehe) * r1 + dFdy(hoehe) * r2);
+		NORMAL = normalize(abs(det) * NORMAL - grad);
+	}
 	RIM = rand;
 	RIM_TINT = 0.55;
 }

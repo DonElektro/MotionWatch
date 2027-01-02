@@ -191,7 +191,7 @@ func _art(k: String) -> void:
 		return tm._eigene.filter(func(n): return n.is_visible_in_tree()).size()
 	var w1 := _bild(v, true)
 	await create_timer(0.3).timeout
-	ok(k + ": nur das Modell sichtbar", formen.call() == 0 and modell.call() == 3)
+	ok(k + ": nur das Modell sichtbar", formen.call() == 0 and modell.call() == 4)
 	OS.set_environment("MW_HOFTIERE", "alt")
 	tm._alt_t = 0.0                                          # (ohne Zuschauer steht die Welt still: von Hand weiter)
 	tm._process(0.01)
@@ -204,7 +204,7 @@ func _art(k: String) -> void:
 	main.testrun.running = false
 	tm._alt_t = 0.0
 	tm._process(0.01)
-	ok(k + ": danach wieder das Modell, Wärmebild unverändert", formen.call() == 0 and modell.call() == 3 and _bild(v, true) == w1)
+	ok(k + ": danach wieder das Modell, Wärmebild unverändert", formen.call() == 0 and modell.call() == 4 and _bild(v, true) == w1)
 	v.free()
 
 

@@ -79,6 +79,7 @@ func _aufbauen(main, n: Node3D, kind: String, v: Dictionary, e: Dictionary, sc: 
 	mi.layers = 1
 	mi.extra_cull_margin = 1.0
 	mi.visibility_range_end = WEIT
+	TierModell.schatten(mi, grob).visibility_range_end = WEIT
 	_augen(sc.find_children("*", "Skeleton3D", true, false)[0], meta, float(TierModell.ARTEN[kind]["auge_m"]) / einheit)
 	for c in holder.find_children("*", "MeshInstance3D", true, false):
 		eigene.append(c)
