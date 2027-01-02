@@ -1,9 +1,9 @@
-Zeit: 02.01. 13:10
+Zeit: 02.01. 13:14
 Teil: Sprung-Korrektur (sim-85)
 Ampel: 🟡
-Prozent: 10
-Macht gerade: baut die Korrektur für den Sprung mit einem Finger
-Fertig: 02.01. 13:35–14:00, samt Prüfung auf GitHub
+Prozent: 80
+Macht gerade: gebaut, die Prüfung auf GitHub läuft
+Fertig: 02.01. 13:35–14:00, wartet nur auf die Prüfung
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -30,7 +30,7 @@ Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
 Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
 Teile: Finger-Tasten (sim-83) | 100 | 31.12. 18:02
 Teile: Zweiter Finger überall (sim-84) | 100 | 31.12. 20:31
-Teile: Sprung-Korrektur (sim-85) | 10 | offen
+Teile: Sprung-Korrektur (sim-85) | 80 | 13:35–14:00
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
