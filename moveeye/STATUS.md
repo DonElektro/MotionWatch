@@ -1,9 +1,9 @@
-Zeit: 01.01. 18:00
+Zeit: 02.01. 13:31
 Teil: Kanex steuert MoveEye
-Ampel: 🟡
-Prozent: 95
-Macht gerade: Pause bis Sa 2.1., 17:00. Danach zwei rote Stellen in der Prüfung von 5.50.0 mit Kanex
-Fertig: Sa 2.1. 19:00–22:00, Unsicherheit gross, Ursache noch offen
+Ampel: 🟢
+Prozent: 100
+Macht gerade: beide roten Stellen in 5.50.0 sind geklärt und FERTIG gemeldet, der Haupt-Chat prüft jetzt die Version
+Fertig: fertig, Veröffentlichung beim Haupt-Chat
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines

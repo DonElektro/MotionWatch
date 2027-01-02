@@ -399,3 +399,9 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 
 ## 67 · 01.01.2027, 18:00 · STAND: AN Nr. 56 bis 58 übernommen
 `haupt/VON.md` bis 178 gelesen. Die zwei roten Stellen in 5.50.0 suche ich ab Sa 2.1., 17:00, Korrektur auf `wip-moveeye-kanex`, nichts gemildert. Bis dann ruht dieser Chat, der nächste Termin ist genau dann.
+
+## 68 · 02.01.2027, 13:31 · FERTIG zu AN Nr. 57 bis 59: beide roten Stellen in 5.50.0 geklärt
+**Commit** 1172355c42 auf `wip-moveeye-kanex`. Geändert sind nur `kanex_web_test.py` und `ci_tests.txt`. **Beide Ursachen lagen in den Tests, am Programm ist nichts falsch und nichts geändert.** Bitte in `real-5500` hereinnehmen, die gebaute 5.50.0 bleibt gültig.
+**1. «An PS5» läuft (kern-6):** Der Test behauptete der Seite nur, dass «An PS5» läuft. Die Seite fragt den Server aber jede Sekunde, und der echte Server sagte «nein». Je nachdem, wann die Frage kam, war der Test grün oder rot. Jetzt ist auch diese Antwort nachgestellt. Ohne sie ist er bei längerem Warten wie erwartet rot, mit ihr hier viermal grün. Neu prüft er auch, dass die Kanex-Belegung zurückkommt, wenn «An PS5» zu Ende ist.
+**2. Schutz-Rundgang (kern-7):** kein Hänger gefunden, er war nur zu lang. Schon beim grünen Lauf brauchte er 11:13 von 12 Min. Jetzt läuft er in zwei Hälften, kern-7 und kern-6, zusammen wieder alle 228 Seiten und rund 620 gedrückte Knöpfe. Das Zeitlimit bleibt gleich, die Mindestzahlen gelten neu für jede Hälfte. Hier brauchte jede rund 4 bis 5 Min.
+**Geprüft** mit der gebauten 5.50.0 aus `real-5500`: beide Hälften und der übrige Kanex-Test grün. **Ungeprüft:** derselbe Lauf auf GitHub, den macht ihr mit dem Vorlauf.
