@@ -380,8 +380,8 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
         if (o) o.click(); else if (q.go && J) q.go(J.cfg, J.state); setTimeout(moreBuild, 900); };
       g.appendChild(b); });
     mB.appendChild(g);
-    const lk = E("div", "sv-links"), add = (tx, f) => { const b = E("button", "", tx); b.type = "button"; b.onclick = f; lk.appendChild(b); };
-    if (typeof window.lvQsMove === "function") add(ORD ? "✓ " + T("Done") : "↕ " + T("Order of the buttons"), () => { ORD = !ORD; moreBuild(); mB.scrollTop = 0; });
+    const lk = E("div", "sv-links"), add = (tx, f, id) => { const b = E("button", "", tx); b.type = "button"; if (id) b.id = id; b.onclick = f; lk.appendChild(b); };
+    if (typeof window.lvQsMove === "function") add(ORD ? "✓ " + T("Done") : "↕ " + T("Order of the buttons"), () => { ORD = !ORD; moreBuild(); mB.scrollTop = 0; }, "sv-ordb");
     add("🕹 " + T("Sticks fly / look around") + (SV.sticks ? " ✓" : ""), () => { SV.sticks = !SV.sticks; LS.set("mw-simv-sticks", SV.sticks ? "1" : "0"); moreBuild(); });
     if (typeof window.pvOpen === "function") add("🎮 " + T("Controller view"), () => { mS.hidden = true; window.pvOpen(true); });
     add("🛡 " + T("Protection"), () => { location.href = "/protect"; });

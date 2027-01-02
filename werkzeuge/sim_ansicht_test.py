@@ -316,11 +316,11 @@ def ablauf(br, base, bilder):
     m = pg.inner_text("#sv-more"); ok("Sirene" in m and pg.locator("#sv-b-siren").count() == 1, "die Sirene liegt unter «Mehr»")
     ok(not [k for k in ("Folgen", "IR-Licht", "Aufnahme", "Aufnehmen") if k in m.split("\n")], "keiner der vier Knöpfe doppelt")
     R = "()=>[...document.querySelectorAll('#sv-ord .lvqs-row')].map(x=>x.dataset.id)"; G = "()=>[...document.querySelectorAll('#sv-mgrid .svb')].map(x=>x.lastElementChild.textContent)"
-    vor = pg.evaluate(G); pg.click("text=Reihenfolge der Tasten"); pg.wait_for_selector("#sv-ord"); r = pg.evaluate(R); foto(pg, "mehr_ordnen")
+    vor = pg.evaluate(G); ok("Reihenfolge der Tasten" in pg.inner_text("#sv-ordb"), "Knopf «Reihenfolge der Tasten»"); pg.click("#sv-ordb"); pg.wait_for_selector("#sv-ord"); r = pg.evaluate(R); foto(pg, "mehr_ordnen")
     ok(len(r) > 8 and not {"track", "white", "ir", "rec"} & set(r), f"Reihenfolge: Liste der kleinen Tasten, ohne die vier grossen ({r})")
     pg.click("#sv-ord .lvqs-row:nth-child(3) button:nth-of-type(1)"); pg.wait_for_timeout(300); r2 = pg.evaluate(R)
     ok(r2 == [r[0], r[2], r[1]] + r[3:], f"▲ schiebt eine Taste genau einen Platz nach vorne ({r2[:4]})")
-    pg.click("text=✓ Fertig"); pg.wait_for_selector("#sv-mgrid"); nach = pg.evaluate(G)
+    print("  Knopf:", pg.inner_text("#sv-ordb")); pg.click("#sv-ordb"); pg.wait_for_selector("#sv-mgrid"); nach = pg.evaluate(G)
     ok(len(nach) == len(vor) and nach != vor and sorted(nach) == sorted(vor), "danach stehen alle Tasten da, in der neuen Reihenfolge")
     pg.click("#sv-klass"); pg.wait_for_timeout(1300)
     ok(not pg.is_visible("#sv") and pg.locator("#sv-back").count() == 1 and pg.is_visible(".mwsimbar"), "«Klassisch» zeigt die gewohnte Live-Seite, mit Streifen und Weg zurück")
