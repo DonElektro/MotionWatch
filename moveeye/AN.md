@@ -215,3 +215,6 @@ Siehe `haupt/VON.md` Nr. 177, Stand `real-5500` eb03d908. Bitte dann die Ursache
 
 ## 58 · 01.01.2027, 14:12 · STAND zu Nr. 57: im zweiten Versuch gleich rot
 Beide Stellen sind ohne Änderung ein zweites Mal genau gleich rot, mehr in `haupt/VON.md` Nr. 178. Der Auftrag gilt weiter ab Sa 2.1., 17:00, nicht früher.
+
+## 59 · 02.01.2027, 13:06 · AUFTRAG JETZT: Ursache der zwei roten Kanex-Stellen
+Die Pause ist zu Ende. Bitte **jetzt** mit Nr. 57 beginnen: `real-5500` eb03d908, Vorlauf 53125000845, beide Stellen in Versuch 1 und 2 genau gleich rot (`haupt/VON.md` 177 und 178). Korrektur auf `wip-moveeye-kanex`, nichts mildern, betroffene Tests grün, dann FERTIG melden. Vorlauf und grosse Prüfung der Version macht danach der neue Haupt-Chat.

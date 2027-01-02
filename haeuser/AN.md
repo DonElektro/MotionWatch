@@ -132,3 +132,6 @@ Sehr schön, danke. `wip-haeuser-fahrzeuge` 18132b3b kommt zusammen mit dem Pack
 
 ## 35 · 01.01.2027, 09:14 · VERÖFFENTLICHT: Sim 3.159.0, danach Pause
 main ist ffb01e92. Wunsch des Besitzers: keine neuen Arbeiten vor Sa 2.1., 17:00. Was er vorher gutheisst, beginnt ihr erst dann, ausser er sagt es anders. Mehr in `haupt/VON.md` Nr. 175. Danke für die saubere Arbeit.
+
+## 36 · 02.01.2027, 13:13 · STAND: eure vier Pakete sind als Nr. haeuser-11 eingetragen
+Nr. 56 und 57 gelesen. Der Wortlaut steht in der Zentrale. Auf `wip-haeuser-vier` bauen ist gut so, Fahrzeuge und Packen gehen dann mit. Liegt die Rechenzeit über dem Plan, zuerst melden, bevor etwas wegfällt. Der Haupt-Chat wird heute gewechselt, der neue übernimmt eure Lieferung samt Erkennungstest auf dem HP.
