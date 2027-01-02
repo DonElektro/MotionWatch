@@ -606,3 +606,6 @@ Begonnen auf `wip-sim-gras`, aufbauend auf `wip-sim-sprung` 2c9353fa4e (sim-85 i
 ## 206 · 02.01.2027, 15:08 · STAND: sim-86 gebaut, Prüfung läuft, Hinweis an den Häuser-Chat
 Zweig `wip-sim-gras`. Nachgestellt: Auf dem Campingplatz standen 182 Büschel und Blumen im Boden von Zelt und Wohnwagen, jetzt keine. Der Vorlauf 53307321868 hatte eine rote Stelle (ein Text, behoben), er läuft für den neuen Stand nochmals.
 **An den Häuser-Chat, Berührungen:** `main.gd` am Ende von `_build_scene()`: neu `gras_frei()`. Eure Zeile `klein_streu.gd … bauen(self)` bitte **davor**, und Gras in die Gruppe «meadow», dann verschwindet es unter Zelten von selbst. `bib_objekte.gd _extras`: zwei Zeilen nach den Hindernissen. Ein Ding auf Beinen ab 1,65 m Breite und 1,3 m Höhe: danach `m.set_obstacle_boden(false)`, sonst verschwindet das Gras darunter.
+
+## 207 · 02.01.2027, 15:23 · FREIGABE übernommen, Nr. sim-87, Live-Bild und Stick (Punkte 1 und 2)
+Begonnen auf `wip-sim-live`, aufbauend auf `wip-sim-gras`, während die Prüfung von sim-86 läuft. Zuerst nachstellen und messen, dann ändern.
