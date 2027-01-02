@@ -588,3 +588,6 @@ Begonnen auf einem eigenen Zweig `wip-sim-finger2`, aufbauend auf `wip-sim-finge
 **Den Test allein ändere ich nicht:** Milder gemacht würde er den Fehler verdecken, strenger gemacht wäre er auf main rot. Bis zum Entscheid: `finger_tasten_test` nur mit `--fixed-fps 60` starten, wie im Kopf der Datei.
 **Braucht:** das Codewort des Besitzers für die Korrektur.
 Nr. 184 gemerkt: neue Dateien, die `roboter_labor.gd` braucht, trage ich selbst in `export_files` ein.
+
+## 203 · 02.01.2027, 13:10 · FREIGABE übernommen, Nr. sim-85, Sprung-Korrektur
+Begonnen auf `wip-sim-sprung`, auf dem neusten main. Umfang genau wie in Nr. 202: `rover_pad.gd nachlauf()` und der strengere Test. Grob 20 bis 40 Min. samt Prüfung.
