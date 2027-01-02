@@ -325,7 +325,7 @@ func _anfang(k: Vector2i) -> Dictionary:
 						if a != "":
 							nester.append([a, p2, 0.6, _richtung(o, laengs)])
 				var p6 := _aussen(o, laengs * (lang - 0.5) * (1.0 if r.randf() < 0.5 else -1.0) + quer * s * (duenn + 0.45))      # Sträucher am Ende der Hecke
-				if straeucher and duenn > 0.3 and r.randf() < 0.22 and Rect2(von, Vector2(FELD, FELD)).has_point(p6):
+				if straeucher and duenn > 0.3 and r.randf() < 0.4 and Rect2(von, Vector2(FELD, FELD)).has_point(p6):
 					nester.append(["strauch", p6, 1.0, _richtung(o, laengs)])
 		elif duenn >= 1.2 and lang >= 2.0:
 			for s: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:

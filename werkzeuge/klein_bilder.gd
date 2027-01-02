@@ -9,6 +9,7 @@ const FAELLE := {
 	"park_strand": ["ferienpark", "steg", Vector3(50, 1.7, -152.0), Vector3(36, 0.0, -158), 62.0],
 	"park_bungalow": ["ferienpark", "bungalow", Vector3(-45.0, 1.7, 5.2), Vector3(-50, 0.3, 10.5), 62.0],
 	"park_wald": ["ferienpark", "bungalow", Vector3(13, 1.7, 121), Vector3(5, 0.0, 130), 62.0],
+	"park_bei": ["ferienpark", "zelt", Vector3(0, 1.7, 0), Vector3(1, 0, 0), 62.0],
 	"park_strauch": ["ferienpark", "zelt", Vector3(53.5, 1.7, 9.5), Vector3(59.0, 0.2, 14.0), 62.0],
 	"park_zelt": ["ferienpark", "zelt", Vector3(-72.5, 1.7, -60.8), Vector3(-69.5, 0.3, -72), 62.0],
 	"park_moveeye": ["ferienpark", "bungalow", null, null, 0.0],
@@ -25,7 +26,7 @@ const FAELLE := {
 	"wald_moveeye": ["wald", "", null, null, 0.0],
 	"pfadi": ["pfadilager", "bach", Vector3(30.0, 1.7, -14.0), Vector3(40.0, 0.0, -8.0), 62.0],
 	"pfadi_rand": ["pfadilager", "feuer", Vector3(-14.0, 1.7, -24.0), Vector3(-20.0, 0.1, -32.0), 62.0],
-	"bauernhof": ["bauernhof", "", Vector3(1.0, 1.7, -11.5), Vector3(7.5, 0.3, -18.0), 62.0],
+	"bauernhof": ["bauernhof", "", Vector3(19.5, 1.7, -5.5), Vector3(13.5, 0.1, -15.5), 62.0],
 	"bauernhof_moveeye": ["bauernhof", "", null, null, 0.0],
 	"hofladen": ["hofladen", "hofladen", Vector3(7.5, 1.7, 12.5), Vector3(4.0, 0.4, 4.0), 62.0],
 	"hof_stall": ["hofladen", "stall", Vector3(-1.5, 1.7, -3.5), Vector3(-9.0, 0.3, -11.0), 62.0],
@@ -121,7 +122,8 @@ func _run() -> void:
 	if _arg("--auge") != "":
 		faelle = {_arg("--name", "probe"): [_arg("--welt", "ferienpark"), _arg("--ort", "zelt"), _vek("--auge"), _vek("--ziel"), 62.0]}
 	var da := ""
-	for name: String in faelle:
+	for name_: String in faelle:
+		var name := name_
 		var f: Array = faelle[name]
 		if da != "%s %s" % [f[0], f[1]]:
 			da = "%s %s" % [f[0], f[1]]
@@ -147,6 +149,19 @@ func _run() -> void:
 			k.focus_cam = cam
 			k.jetzt()
 			print("KLEIN %s: Felder %.1f ms (%d)" % [name, (Time.get_ticks_usec() - t1) / 1000.0, k.felder.size()])
+			if _arg("--bei") != "":                                     # das nächste Ding dieser Art suchen und hingehen
+				k.merk = []
+				k.neu()
+				k.jetzt()
+				var best := INF
+				for e: Array in k.merk:
+					var o: Vector3 = (e[1] as Transform3D).origin
+					if e[0] == _arg("--bei") and o.length() > 5.0 and o.length() < best:
+						best = o.length()
+						cam.look_at_from_position(o + Vector3(-o.x, 0, -o.z).normalized().rotated(Vector3.UP, 0.5) * 3.4 + Vector3(0, 1.6, 0), o + Vector3(0, 0.3, 0))
+				print("KLEIN BEI %s: %.1f m vor MoveEye" % [_arg("--bei"), best])
+				k.jetzt()
+				name = "%s_%s" % [f[0], _arg("--bei")]
 			if _hat("--teile"):
 				await _teile(name, k)
 				continue
