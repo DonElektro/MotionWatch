@@ -321,6 +321,7 @@ func _wetter() -> void:
 	st.set_shader_parameter("nass", nass)
 	Haus.einfach(leicht(m))
 	Auto.nass(nass)
+	Netz.tageslicht(float(m.light_level()))
 	var dinge = m.schnee.dinge if m.get("schnee") != null else null
 	var da: bool = dinge != null and bool(dinge._soll) and not alt
 	var weit: float = float(dinge.grenzen()[0]) if da else 0.0

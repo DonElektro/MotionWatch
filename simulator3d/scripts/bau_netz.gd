@@ -47,10 +47,17 @@ static func maschen(k: int) -> StandardMaterial3D:
 		mt.vertex_color_is_srgb = true
 		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		mt.roughness = 0.9
+		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED       # volle Beleuchtung je Bildpunkt kostete am Zaun ein Viertel der Bildzeit
 		_maschen[k] = mt
 	return _maschen[k]
+
+
+static func tageslicht(w: float) -> void:
+	"""die Maschen rechnen kein Licht: 0 Nacht … 1 Tag"""
+	for k in range(2):
+		var h := lerpf(0.05, 0.92, clampf(w, 0.0, 1.0))
+		maschen(k).albedo_color = Color(h, h, h)
 
 
 func tuch(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, col: Color, masche: Vector2, k := 0) -> void:
