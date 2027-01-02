@@ -62,7 +62,10 @@ PIN_ASK_JS = r"""<script id="mw-pin-ask">
     return busy;
   }
   window.mwPinAsk = ask;
+  // list instead of a further wrapper (639zzzzzzzzxt): fn(input, init) -> null = go on, {init} = with this init, {res} = this answer, nothing is sent
+  const GU = window.MW_FETCH_GUARDS = window.MW_FETCH_GUARDS || [];
   window.fetch = async function (input, init) {
+    for (const f of GU) { const x = f(input, init); if (x && x.res) return x.res; if (x && x.init) init = x.init; }
     const r = await F(input, init);
     try {
       if (r.status !== 403 || typeof input !== "string" || !init || String(init.method || "").toUpperCase() !== "POST") return r;
