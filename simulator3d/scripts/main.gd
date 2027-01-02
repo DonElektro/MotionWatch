@@ -1378,6 +1378,7 @@ func _build_scene() -> void:
 	if inhalte != null:
 		inhalte.on_scene()                       # F2: photo textures / HDRI sky for this scene (or back to the code materials)
 		Laden.puls()
+	load("res://scripts/klein_streu.gd").bauen(self)      # kleine Objekte (haeuser-4)
 	preload("res://scripts/flora.gd").ground(self)   # «Flora und Fauna»: meadow from the owner's photos (if F2 did not)
 	if Quality.lite():
 		_lite_scene.call_deferred(true)          # 3D-4.25: Lite - thin grass, far small things not drawn
