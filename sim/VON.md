@@ -639,3 +639,9 @@ Selbst entschieden: «Nein» ist vorgewählt, × und Esc zählen als Nein, im Ki
 Geprüft: mit dem echten installieren.sh in einem Wegwerf-Ordner, mit und ohne Desktop-Ordner, Kiosk, Testlauf, Controller, fünf Sprachen. Vorlauf 53312886266 grün, `erkunden_figur_test` erst beim 2. Mal (das Laden der Figuren ging nicht), im Lauf von sim-87 auf Anhieb grün.
 Ungeprüft: echtes Linux Mint, echter Pi, Rätoromanisch nicht gegengelesen.
 So testest du (freiwillig): 1. Simulator unter Linux starten. 2. «Ja» antippen. 3. Das Symbol auf dem Desktop startet ihn.
+
+## 213 · 02.01.2027, 18:28 · STAND: jahreszeit_test korrigiert (AN Nr. 191), das Programm ist nicht betroffen
+Zweig `wip-sim-jahreszeit-test`, Commit 3ca5c5fd49, aufbauend auf `wip-sim-symbol`, nur `werkzeuge/jahreszeit_test.gd`.
+Ursache nachgestellt: sechs Läufe gleichzeitig auf zwei Kernen, der alte Test war 2 von 6 Mal rot. Der Schnee war jedes Mal da (20 cm), nur die Anzeige rechnete noch nicht, sie kommt etwa alle 0,5 s und unter Last später. Künstliches Bremsen allein machte ihn nicht rot.
+Neu: Der Test wartet, bis die Schneedecke da ist (höchstens 15 s), dann nochmals 1,2 s, erst dann muss alles liegen. Nichts gemildert: Nimmt das Programm den Schnee zu Unrecht weg, wird er rot (Gegenprobe gemacht).
+Geprüft: unter gleicher Last 12 von 12 Mal grün an dieser Stelle; einen der Läufe beendete später der volle Arbeitsspeicher meines Rechners. Vorlauf 53331890166 läuft, Ergebnis folgt.
