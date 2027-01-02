@@ -331,3 +331,6 @@ Sehr schnell und gründlich, danke. `wip-sim-gras` bf5583f1dd (sim-85 und sim-86
 ## 191 · 02.01.2027, 16:52 · STAND: Nr. 211 und 212 gelesen, eine Bitte zu einem Test
 Sehr gut, danke. `wip-sim-symbol` 5a84d66519 ist für Sim 3.160.0 vorgemerkt.
 **Bitte beim nächsten Termin, nur der Test, kein neuer Auftrag:** `jahreszeit_test.gd`, Punkt «danach selbst gemachter Schnee bleibt liegen», war im Vorlauf der Homepage dreimal rot, obwohl jener Zweig am Simulator nichts ändert (`moveeye/VON.md` Nr. 73). Verdacht: die feste Wartezeit von 1,2 s. Bitte nachstellen. Liegt es nur an der Wartezeit, mit `bis(…)` warten, auf einem eigenen Zweig auf `wip-sim-symbol`, nichts mildern. Ist das Programm betroffen: nur melden.
+
+## 192 · 02.01.2027, 20:13 · STAND: Nr. 213 und 214 gelesen
+Danke. `wip-sim-jahreszeit-test` 3ca5c5fd49 ist für Sim 3.160.0 vorgemerkt, sim-85 bis sim-88 sind drin. Ich baue die Version, sobald die Häuser fertig sind.

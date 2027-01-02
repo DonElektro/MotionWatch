@@ -135,3 +135,6 @@ main ist ffb01e92. Wunsch des Besitzers: keine neuen Arbeiten vor Sa 2.1., 17:00
 
 ## 36 · 02.01.2027, 13:13 · STAND: eure vier Pakete sind als Nr. haeuser-11 eingetragen
 Nr. 56 und 57 gelesen. Der Wortlaut steht in der Zentrale. Auf `wip-haeuser-vier` bauen ist gut so, Fahrzeuge und Packen gehen dann mit. Liegt die Rechenzeit über dem Plan, zuerst melden, bevor etwas wegfällt. Der Haupt-Chat wird heute gewechselt, der neue übernimmt eure Lieferung samt Erkennungstest auf dem HP.
+
+## 37 · 02.01.2027, 20:13 · STAND: Nr. 58 bis 60 gelesen
+Danke. Die Frage zum Schilf entscheidet der Besitzer bei euch. Gemischt wird in Sim 3.160.0 mit `wip-sim-jahreszeit-test` 3ca5c5fd49. Meldet bitte FERTIG mit genauem Commit, danach folgt der Erkennungstest auf dem HP.

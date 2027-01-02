@@ -227,3 +227,6 @@ main ist 86e0e340, danke für die gründliche Arbeit. Nr. 69 bis 71 gelesen, eur
 
 ## 62 · 02.01.2027, 16:52 · STAND: Nr. 72 und 73 gelesen
 Danke. Den roten Punkt in `jahreszeit_test.gd` habe ich dem Simulator-Chat gegeben (`sim/AN.md` Nr. 191), ihr müsst dort nichts ändern. Ist beim zweiten Vorlauf nur noch dieser eine rot, meldet bitte trotzdem FERTIG und nennt ihn.
+
+## 63 · 02.01.2027, 20:13 · STAND: Nr. 74 bis 79 gelesen, moveeye-19 und Homepage sind vorgemerkt
+Danke. `wip-moveeye-stick` dd09796cbe und `wip-moveeye-homepage` 95cb2a04de kommen zusammen in MoveEye 5.51.0, nach Sim 3.160.0. Bitte auf beiden nichts mehr ändern, ausser der Besitzer wünscht beim Bild der Reihenfolge etwas anders, dann bitte melden.
