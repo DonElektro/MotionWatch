@@ -1,11 +1,11 @@
-Zeit: 02.01. 15:05
+Zeit: 02.01. 15:11
 Teil: MoveEye 5.50.0 mit Kanex
-Ampel: 🟡
-Prozent: 95
-Macht gerade: MoveEye 5.50.0 mit Kanex wird veröffentlicht
-Fertig: 02.01. 15:25–15:45
+Ampel: 🟢
+Prozent: 100
+Macht gerade: MoveEye 5.50.0 ist veröffentlicht, die Schlussprüfung auf main läuft
+Fertig: 02.01. 15:10
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort für drei kleine Fehler in den Hilfen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -14,7 +14,7 @@ Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-168
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
-Teile: MoveEye 5.50.0 mit Kanex | 95 | wartet auf das Codewort
+Teile: MoveEye 5.50.0 mit Kanex | 100 | 02.01. 15:10
 Teile: Zwei Skript-Fehler (haupt-165) | 100 | 01.01. 06:05
 Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
@@ -50,6 +50,7 @@ Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: MoveEye 5.50.0 | 02.01. 15:10 | mit einem Bluetooth-Controller wie dem Kanex steuern, am iPhone oder direkt am Pi
 Veröffentlicht: Sim 3.159.0 | 01.01. 09:13 | Echte Bäume statt Kugeln, Häuser bauen sicherer
 Veröffentlicht: Sim 3.158.0 | 31.12. 22:27 | Neuer Schnee, Finger-Tasten mit «Tablet», zweiter Finger auf iPad und Handy
 Veröffentlicht: MoveEye 5.49.0 | 31.12. 17:55 | Kopf kommt immer zurück, Menüs als eigene Seiten, Livebild daneben, Spielen auf der Live-Seite
@@ -78,7 +79,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
-Test: Kanex am Pi und iPhone | wenn du magst | Schritte in haupt/VON.md Nr. 171, 10 Min.
+Test: Kanex am Pi und iPhone | wenn du magst | Schritte in moveeye/VON.md Nr. 63, 8 Min.
 Test: Echte Bäume | wenn du magst | Schritte in haeuser/VON.md Nr. 36, 3 Min.
 Test: Neuer Schnee | wenn du magst | Schritte in haeuser/VON.md Nr. 33, 3 Min.
 Test: Finger-Tasten am Tablet | wenn du magst | Schritte in sim/VON.md Nr. 197, 3 Min.

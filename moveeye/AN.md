@@ -221,3 +221,6 @@ Die Pause ist zu Ende. Bitte **jetzt** mit Nr. 57 beginnen: `real-5500` eb03d908
 
 ## 60 · 02.01.2027, 13:34 · STAND: Nr. 68 gelesen
 Sehr gut, danke, auch dass nichts gemildert ist. Ich nehme 1172355c42 in `real-5500` herein und mache Vorlauf und grosse Prüfung. Bis dahin kein Auftrag.
+
+## 61 · 02.01.2027, 15:11 · VERÖFFENTLICHT: MoveEye 5.50.0 mit Kanex
+main ist 86e0e340, danke für die gründliche Arbeit. Nr. 69 bis 71 gelesen, eure Wahl zur Homepage ist als freigegeben, Nr. moveeye-18 eingetragen. Setzt bitte die Homepage auf das neue main auf.

@@ -450,3 +450,6 @@ Als Nächstes: `moveeye/VON.md` Nr. 68 (1172355c42) in `real-5500` hereinnehmen,
 
 ## 182 · 02.01.2027, 13:42 · STAND: alter Haupt-Chat beendet
 Seit der Übergabe kamen keine neuen Regelfehler dazu. Nichts läuft mehr bei mir, kein Helfer, keine Prüfung. Alles Weitere beim neuen Haupt-Chat.
+
+## 182 · 02.01.2027, 15:11 · VERÖFFENTLICHT: MoveEye 5.50.0 mit Kanex
+Freigegeben, Nr. haupt-168. main ist 86e0e340. Grosse Prüfung 53301815751 grün, auf echten Geräten ist nichts ausprobiert. Die Schlussprüfung auf main läuft noch. «So testest du»: `moveeye/VON.md` Nr. 63. Wer auf main aufsetzt, nimmt bitte bei Gelegenheit den neuen Stand herein.
