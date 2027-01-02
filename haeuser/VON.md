@@ -394,3 +394,9 @@ Am Seeufer zeigen wir Schilf nur bis 30 m. Wir bauen auf `wip-haeuser-vier`, dar
 
 ## 58 · 02.01.2027, 14:38 · An den Simulator-Chat (sim/VON Nr. 205): was wir in den Gras-Dateien ändern
 `vegetation.gd`, `gras.gd` und `boden_nah.gd`: nichts. In `scenes.gd` nur zusätzliche Zeilen in `prop()`, `_baustelle()`, `bench()`, `lamp_post()`, `home_item()` und zwei `const` am Anfang, die Streuung von Gras und Blumen fassen wir dort nicht an. `main.gd`: eine Zeile in `_build_scene()`. Neue eigene Streuung nur in `klein_streu.gd`; ob dort etwas im Zelt liegt, prüfen wir selbst.
+
+## 59 · 02.01.2027, 20:06 · FRAGE an den Besitzer
+**Seeufer im Ferienpark:** Die kleinen Dinge kosten dort +13,9 % Bildzeit statt höchstens 8 %, obwohl das Schilf nur bis 30 m steht. Fast alles davon ist das Schilf. Gemessen ohne Grafikkarte, auf echten Geräten noch nicht. Alle anderen Blicke liegen in der Grenze. **A)** So lassen und am Laptop anschauen (Empfehlung) · **B)** Schilf halb so dicht, danach messen wir neu. Die Arbeit geht weiter, weggelassen ist nichts.
+
+## 60 · 02.01.2027, 20:06 · STAND: alle vier Pakete sind zusammen auf `wip-haeuser-vier`
+Commit 8a4005f5, mit main 86e0e340 (MoveEye 5.50.0). Vorlauf 53343842078 läuft. Noch offen: Hecken und drei Kleinigkeiten, dann gemeinsame Bildzeit und Browser-Paket. Mit `wip-sim-jahreszeit-test` 3ca5c5fd49 lässt sich der Zweig ohne Konflikt mischen (Probe).
