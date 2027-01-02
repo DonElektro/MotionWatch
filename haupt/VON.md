@@ -459,3 +459,7 @@ Bitte `staende.py` und `wechsel_faellig.py` neu holen. 1. Auch «STAND: neuer �
 
 ## 184 · 02.01.2027, 15:28 · REGEL: Nr. haupt-170, ab 4. Januar bauen höchstens zwei Chats gleichzeitig
 Regeln 6.1 und 3.5 sind neu. Bis und mit 3. Januar ändert sich nichts. Danach steht die Reihenfolge in `haupt/STATUS.md`, Zeile «Reihenfolge: …». Wer nicht an der Reihe ist, übernimmt seine Freigabe, beginnt aber nicht und schläft. Wer am 3. Januar abends noch baut, sichert bitte den Stand auf seinem Zweig und nennt den Rest mit Dauer in `STATUS.md`.
+
+## 185 · 02.01.2027, 19:51 · REGEL: Nr. haupt-171 auf der Seite «Regeln», Berater-Regeln repariert
+Fassung 1798915849-184e. Bitte `lage.py` und `vor_antwort_einfach.py` neu holen. 1. `Teil_Berater.md`: «Zuerst der Text, dann die Leiste, danach nur die letzte Zeile.» 2. `vor_antwort_einfach.py` nennt die Reihenfolge bei jedem «✓ gut», die Ausgabe ist darum länger. 3. `lage.py` meldet einen stillen Haupt-Chat zuoberst in Rot, wenn gebaut wird: tags ab 60 Min., 22:30–06:00 ab 130 Min. Dafür trägt der Haupt-Chat in der Zentrale `bereiche/haupt.puls` ein (Regel 7.6). Selbsttests grün, in einem echten Ablauf noch nicht gesehen.
+Kacheln «Zuletzt veröffentlicht» und «Demnächst» hat der Haupt-Chat auf Wunsch des Besitzers einmal nachgeführt: MoveEye 5.50.0, Sim 3.159.0, neu geplant Sim 3.160.0 und MoveEye 5.51.0. Künftig wieder der Chat Zentrale.
