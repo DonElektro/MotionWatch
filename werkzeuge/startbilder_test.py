@@ -98,7 +98,8 @@ def lauf(datei):
     ns = HT.laden(datei)
     ns["CFG"]["hp_spiele_on"] = 0                            # 22.12.2026: die Spiele prüft homepage_test.py / spiele_web_test.py – hier nur ihre Kachel
     ns["hp_spiele_tile"] = lambda: True
-    VOLL.update(main=ns["hp_links_html"]("de", [1, 2, 3, 4], True), main5=ns["hp_links_html"]("de", [1, 2, 3, 4], False), plain6=ns["hp_index_html"]([1, 2, 3, 4], True),
+    bild = lambda k: "/api/startbilder/bild/hp-" + k       # 02.01.2027: die Bilder der Auswahl und der Kacheln, in der Vorschau von MoveEye
+    VOLL.update(main=ns["hp_links_html"]("de", [1, 2, 3, 4], True, bild=bild), main5=ns["hp_links_html"]("de", [1, 2, 3, 4], False, bild=bild), plain6=ns["hp_index_html"]([1, 2, 3, 4], True),
                 plain5=ns["hp_index_html"]([], False))
     CFG, HP = ns["CFG"], ns["HP"]
     ns["HP_TEST_HTTP"] = True
@@ -161,8 +162,12 @@ def lauf(datei):
        "Karte «Homepage»: Variante und Knopf unter «Startseite»")
     r = c.get("/startbilder/vorschau?v=B", headers=H["admin"])
     pv = r.get_data(as_text=True)                                   # (MoveEye adds its «✕ Zurück» to every page it serves)
-    ok(r.status_code == 200 and pv.startswith(ns["hp_index_html"]().split("</body>")[0]) and "/api/startbilder/bild/" not in pv,
+    ok(r.status_code == 200 and pv.startswith(ns["hp_index_html"](bild=lambda k: "/api/startbilder/bild/hp-%s?v=%s" % (k, ns["APP_VERSION"])).split("</body>")[0])
+       and "/api/startbilder/bild/titel" not in pv and pv.count('src="/api/startbilder/bild/hp-') >= 5 and "Startbilder/" not in pv,
        "Vorschau ohne Bilder = schlichte Startseite (%d)" % r.status_code)
+    rb = [c.get("/api/startbilder/bild/hp-" + k, headers=H["admin"]) for k in ns["HP_BILD_NAMEN"]]
+    ok(all(x.status_code == 200 and x.mimetype == "image/webp" and x.data[:4] == b"RIFF" for x in rb) and c.get("/api/startbilder/bild/hp-nix", headers=H["admin"]).status_code == 404
+       and c.get("/api/startbilder/bild/hp-welt-gamen", headers=H["Anna"]).status_code == 403, "Vorschau: die sieben Bilder, die mit MoveEye kommen (nur Admin)")
 
     print("2) hochladen, EXIF weg, Grössen", flush=True)
     ok(b"TestCamFirma" in raw, "Testfoto mit EXIF und GPS (%d KB)" % (len(raw) // 1024))
@@ -211,18 +216,22 @@ def lauf(datei):
     code, j = hp({"action": "start_on", "on": True})
     code, j = hp({"action": "publish"})
     idx = W.files.get("index.html", b"").decode("utf-8")
-    sb = sorted(p for p in W.files if p.startswith("Startbilder/"))
+    fest = sorted(ns["hp_bild_pfad"](k) for k in ns["HP_BILD_NAMEN"])   # 02.01.2027: kommen mit MoveEye, in jeder Variante und ohne eigene Fotos
+    eigene = lambda: sorted(p for p in W.files if p.startswith("Startbilder/") and p not in fest)
+    sb = eigene()
+    ok(len(fest) == 7 and all(W.files.get(p, b"")[:4] == b"RIFF" and (p in idx) == ("labor" not in p) for p in fest), "die sieben Bilder der Auswahl und der Kacheln hochgeladen (Roboter-Labor: ohne veröffentlichtes Paket noch keine Kachel)")
     ok(code == 200 and not j.get("err") and len(sb) == 6, "B: index.html + 6 Bilder (Titel, Panorama je gross + klein, Leiste 2) %s" % sb)
     ok(all(re.fullmatch(r"Startbilder/[a-z0-9-]+-[0-9a-f]{10}\.webp", p) for p in sb), "Namen: Platz + Prüfsumme, genau ein Punkt")
     ok(all(p in idx for p in sb), "index.html nennt jedes hochgeladene Bild")
-    ok(idx.index('href="Funk/"') < idx.index('href="Sim/"') < idx.index('id="sc"') < idx.index('class="strip"'), "B: Titelbild, Knöpfe, Panorama, Leiste")
-    ok("📡 Handy-Funkgerät" in idx and "Mein Lager, mein Wächter." in idx and "object-position:82.0% 70.0%" in idx, "📡, eigene Titelzeile, Fokuspunkt")
+    ok(idx.index('class="kopf"') < idx.index('class="wahl"') < idx.index('href="Sim/"') < idx.index('class="cap1"') < idx.index('id="sc"') < idx.index('class="strip"'),
+       "B: Streifen mit dem Titelbild, Auswahl, Kacheln, Satz, Panorama, Leiste")
+    ok("Handy-Funkgerät" not in idx and "Du gehst los – MoveEye kommt mit." in idx and "Mein Lager, mein Wächter." in idx and "object-position:82.0% 70.0%" in idx, "keine Kachel 📡, eigene Titelzeile, Fokuspunkt")
     def links_ok(h_):
-        pos_ = [h_.find('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/")]
-        return min(pos_) >= 0 and pos_ == sorted(pos_) and "📷 MoveEye" in h_ and "🗺️ Die Karte des Grossvaters" in h_ and "ℹ️ Besucherseite" in h_ \
-            and '"btn.i": "ℹ️ Visitor page"' in h_ and '"gv.all": "▶ Jeu complet"' in h_ and h_.count('class="tile t-') == 6 \
+        pos_ = [h_.find('href="%s"' % x) for x in ("Sim/?grossvater=1", "Spiele/", "demo/testen", "demo/", "Sim/", "Info/")]
+        return 'href="Funk/"' not in h_ and min(pos_) >= 0 and pos_ == sorted(pos_) and "📷 MoveEye" in h_ and "🗺️ Die Karte des Grossvaters" in h_ and "ℹ️ Besucherseite" in h_ \
+            and '"btn.i": "ℹ️ Visitor page"' in h_ and '"gv.all": "▶ Jeu complet"' in h_ and h_.count('class="tile t-') == 5 \
             and "La carte du grand-père" in h_ and "La charta dal tat" in h_ and 'class="mweye"' in h_ and "mws-b" in h_ and 'class="mws-p"' in h_
-    ok(links_ok(idx), "4.19.1 B: alle Links (MoveEye · Karte des Grossvaters · Spielecke · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
+    ok(links_ok(idx), "B: alle Links (Karte des Grossvaters · Spielecke | Testen · MoveEye · Simulator | Besucherseite, 5 Sprachen) und das bewegte Auge")
     ok("kapitel=" not in idx and 'data-t="gv.all"' in idx, "ohne veröffentlichten Browser-Simulator: nur «▶ Ganzes Spiel»")
     m_ = ns["sb_meta"]()
     for ver, want in (("3.77.0", []), ("3.78.0", [1, 2, 3, 4]), ("3.126.0", [1, 2, 3, 4, 5, 6]), ("3.127.0", [1, 2, 3, 4, 5, 6, 7]), ("3.153.0", [1, 2, 3, 4, 5, 6, 7, 8])):
@@ -230,9 +239,9 @@ def lauf(datei):
         got = [int(x) for x in re.findall(r'href="Sim/\?grossvater=1&amp;kapitel=(\d+)"', hk)]
         ok(got == want and (not want or hk.count('class="chip"') == len(want)), "A mit Sim %s: Kapitel-Knöpfe %s" % (ver, got))
     for v_ in ("A", "B"):
-        for rob, n in ((False, 6), (True, 7)):
+        for rob, n in ((False, 5), (True, 6)):
             hk = ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_, [1, 2, 3, 4], rob)
-            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d mp%s v-t"' % (n, " mr" if rob else "") in hk,
+            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d v-t"' % n in hk,
                "%s %s Kachel «🤖 Roboter-Labor»: %d Kacheln" % (v_, "mit" if rob else "ohne", n))
     sv = dict(ns["SIM3D_WEB"])
     ns["SIM3D_WEB"].update(version="3.78.0", size=1, sha256="0" * 64)
@@ -241,8 +250,8 @@ def lauf(datei):
     ok("roboter=1" not in ns["hp_fixed_items"]()[0]["get"]().read().decode(), "SIM3D_WEB 3.78.0: keine Kachel «Roboter-Labor»")
     ns["SIM3D_WEB"].update(version=ns["HP_ROBOTER_SIM"])
     hr = ns["hp_fixed_items"]()[0]["get"]().read().decode()
-    ok('href="Sim/?roboter=1"' in hr and hr.count('class="tile t-') == 7,
-       "SIM3D_WEB %s: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 auf der Startseite (7 Kacheln)" % ns["HP_ROBOTER_SIM"])
+    ok('href="Sim/?roboter=1"' in hr and hr.count('class="tile t-') == 6,
+       "SIM3D_WEB %s: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 auf der Startseite (6 Kacheln)" % ns["HP_ROBOTER_SIM"])
     sg = dict(ns["SIM3D_GROSSVATER"])                     # 29.11.2026: das Spiel als eigene Seite (grossvater-web.zip) veröffentlicht
     ns["SIM3D_GROSSVATER"].update(version="3.95.0", size=1, sha256="0" * 64)
     hg = ns["hp_fixed_items"]()[0]["get"]().read().decode()
@@ -267,8 +276,8 @@ def lauf(datei):
     code, j = hp({"action": "check"})
     rows = (j.get("check") or {}).get("rows") or []
     srow = [r for r in rows if r["path"].startswith("Startbilder/")]
-    ok(len(srow) == 6 and not any(r["probs"] for r in srow) and all(r["type"] == "image/webp" for r in srow),
-       "Prüfung: 6 Bilder ohne Problem (image/webp) %s" % [(r["path"], r["type"], r["probs"]) for r in srow][:3])
+    ok(len(srow) == 6 + 7 and not any(r["probs"] for r in srow) and all(r["type"] == "image/webp" for r in srow),
+       "Prüfung: 6 + 7 Bilder ohne Problem (image/webp) %s" % [(r["path"], r["type"], r["probs"]) for r in srow][:3])
     ok(j.get("start_variant") == "B" and j.get("start_pics") == 4, "Status: Variante B, 4 eigene Bilder")
 
     print("5) Wechsel auf A, ersetzen, entfernen", flush=True)
@@ -278,14 +287,15 @@ def lauf(datei):
     code, j = hp({"action": "start_variant", "v": "A"})
     ok(code == 200 and CFG["hp_start_variant"] == "A", "Variante A über die Karte «Homepage»")
     code, j = hp({"action": "publish"})
-    sa = sorted(p for p in W.files if p.startswith("Startbilder/"))
+    sa = eigene()
+    ok(all(p in W.files for p in fest), "A: die Bilder der Auswahl und der Kacheln bleiben")
     dels = [x[2] for x in W.log[n0:] if x[0] == "DELETE"]
     ok(len(sa) == 12 and not any("pano" in p or "leiste" in p for p in sa), "A: Titel + 5 Kapitelbilder × 2 = 12 (%d)" % len(sa))
     ok(sorted(dels) == sorted(p for p in sb if "pano" in p or "leiste" in p), "B-Bilder gelöscht, sonst nichts: %s" % dels)
     idx = W.files["index.html"].decode()
-    ok(idx.index('href="Funk/"') < idx.index('id="story"') and idx.count('class="band') == 4 and 'media="(orientation:portrait)"' in idx,
-       "A: Knöpfe unter dem Titelbild, 4 Kapitel, Hochformat fürs Handy")
-    ok(links_ok(idx), "4.19.1 A «Bildgeschichte»: alle Links (MoveEye · Karte des Grossvaters · Spielecke · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
+    ok(idx.index('href="Info/"') < idx.index('class="cap1"') < idx.index('id="story"') and idx.count('class="band') == 4 and 'media="(orientation:portrait)"' in idx,
+       "A: Auswahl und Kacheln unter dem Streifen, 4 Kapitel, Hochformat fürs Handy")
+    ok(links_ok(idx), "A «Bildgeschichte»: alle Links (Karte des Grossvaters · Spielecke | Testen · MoveEye · Simulator | Besucherseite, 5 Sprachen) und das bewegte Auge")
     ok("prefers-reduced-motion" in idx and all(x in idx for x in ("Über den Grat", "Lagerplatz", "Abend", "Nacht", "Du schläfst. MoveEye wacht.")), "A: Kapitel und Bewegung nur auf Wunsch")
     ok('"titel.line"' not in idx.split("var T=", 1)[1].split(",l=", 1)[0] and '"grat.say"' in idx, "eigener Text in allen Sprachen, andere übersetzt")
     old = [p for p in sa if p.startswith("Startbilder/lager-") and "-k-" not in p][0]
@@ -299,10 +309,10 @@ def lauf(datei):
     for k in ns["SB_SLOTS"]:
         api({"action": "reset", "slot": k})
     hp({"action": "publish"})
-    ok(len(W.uploads()) == n0 and any(p.startswith("Startbilder/") for p in W.files), "Startseite aus: nichts hochgeladen, nichts gelöscht")
+    ok(len(W.uploads()) == n0 and eigene() and all(p in W.files for p in fest), "Startseite aus: nichts hochgeladen, nichts gelöscht")
     hp({"action": "start_on", "on": True})
     code, j = hp({"action": "publish"})
-    ok(not any(p.startswith("Startbilder/") for p in W.files) and W.files.get("index.html") == ns["hp_index_html"]().encode(), "alle Bilder entfernt: schlichte Startseite, Startbilder/ gelöscht")
+    ok(not eigene() and all(p in W.files for p in fest) and W.files.get("index.html") == ns["hp_index_html"]().encode(), "alle Bilder entfernt: schlichte Startseite, eigene Startbilder/ gelöscht")
     ok(all(W.files.get("Funk/" + n) for n in ("index.html", "sw.js")), "Funk/ unberührt")
     ok(not [f for f in os.listdir(sbd) if f.endswith(".webp")], "Daten-Ordner ohne Bilder")
     logp = ns["LOG_FILE"]
@@ -330,6 +340,7 @@ def kapitel_klick(br):
             ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html if r.request.url.split("?")[0].endswith("/moveeye/") else
                                                   "<title>Ziel</title>") if r.request.resource_type == "document" else r.abort())
             pg = ctx.new_page(); pg.goto("http://homepage.test/moveeye/", wait_until="load"); pg.wait_for_timeout(300)
+            pg.locator("#wt-gamen").click()
             k = pg.locator('.t-g a.chip[href="Grossvater/?kapitel=7"]')
             sicht = k.count() == 1 and k.is_visible() and "".join(k.text_content().split()) == "Kapitel7" or k.text_content()
             breit = pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
@@ -468,8 +479,8 @@ def browser(datei, bilder, fotos):
                 p2.on("pageerror", lambda e: e2.append(str(e)))
                 p2.goto(base + "/startbilder/vorschau?v=" + v, wait_until="load"); p2.wait_for_timeout(1500)
                 ok(p2.evaluate("() => document.documentElement.scrollWidth") <= 390, "Vorschau %s: keine waagrechte Bildlaufleiste" % v)
-                ok(p2.evaluate("() => { const a = document.querySelector('main a'), h = document.querySelector('.hero'); "
-                               "return a.getBoundingClientRect().top - h.getBoundingClientRect().bottom; }") < 40, "Vorschau %s: Knöpfe direkt unter dem Titelbild" % v)
+                ok(p2.evaluate("() => { const a = document.querySelector('main .wahl'), h = document.querySelector('.kopf'); "
+                               "return a.getBoundingClientRect().top - h.getBoundingClientRect().bottom; }") < 40, "Vorschau %s: Auswahl direkt unter dem Streifen mit dem Titelbild" % v)
                 if bilder:
                     p2.screenshot(path=os.path.join(bilder, "vorschau_%s_390.png" % v))
                     p2.evaluate("window.scrollTo(0, %d)" % (h * (1.6 if v == "A" else 1.0))); p2.wait_for_timeout(1500)
@@ -480,8 +491,8 @@ def browser(datei, bilder, fotos):
                                  "Math.max(...[...document.querySelectorAll('main a')].map(a => a.getBoundingClientRect().right))]; }")
                 ok(ey and ey[1] >= ey[2] * 0.9 and ey[1] <= ey[2] * 1.5 and ey[3] < 80 and ey[4] == "mws-b",
                    "Vorschau %s: bewegtes Auge oben links beim Titel (B × H %s, Schrift %s px)" % (v, ey and [round(ey[0]), round(ey[1])], ey and ey[2]))
-                ok(ey and ey[5] == ["demo/testen", "demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
-                   "Vorschau %s 390 px: 6 Kacheln in der Reihenfolge, nichts ragt hinaus, zuoberst «Testen» %s" % (v, ey and ey[5]))
+                ok(ey and ey[5] == ["Sim/?grossvater=1", "Spiele/", "demo/testen", "demo/", "Sim/", "Info/"] and ey[6] <= 390,
+                   "Vorschau %s 390 px: 5 Kacheln und «Testen» in der Reihenfolge, nichts ragt hinaus %s" % (v, ey and ey[5]))
                 # 22.11.2026 (Besitzer, «Symbol-Animation»): die rote Person geht in den Ecken, Fächer und Pupille gehen mit
                 sy = p2.evaluate(SYM_JS)
                 ok(sy and sy[0] == ["mws-w", "mws-f", "mws-e", "mws-s", "mws-s", "mws-b"] and sy[1] == "rgb(224, 36, 43)" and sy[2] > 0 and sy[3] != sy[4],
@@ -493,8 +504,8 @@ def browser(datei, bilder, fotos):
                 p2.close()
             # 22.11.2026 (Besitzer: «Titel oben abgeschnitten, Kacheln unter dem Bildschirm»): die erste Ansicht passt ohne Scrollen
             fit = ("() => { const r = e => e.getBoundingClientRect(), h = r(document.querySelector('h1')), t = [...document.querySelectorAll('main .tile')].map(r), "
-                   "l = r(document.querySelector('.cap1 .line')); return [Math.round(h.top), Math.round(Math.max(...t.map(x => x.bottom))), innerHeight, "
-                   "document.documentElement.scrollWidth, innerWidth, t.length, Math.round(l.bottom), Math.round(Math.min(...t.map(x => x.top)))]; }")
+                   "l = r(document.querySelector('.cap1 .line')), v = [...document.querySelectorAll('main .tile')].filter(e => r(e).height > 0).length; return [Math.round(h.top), Math.round(Math.max(...t.map(x => x.bottom))), innerHeight, "
+                   "document.documentElement.scrollWidth, innerWidth, t.length, Math.round(l.top), v]; }")
             def voll(route):                                  # 22.11.2026: the tiles as with a released Sim (chapters 1-4; «main»: + Roboter-Labor)
                 if not VOLL.get("jetzt"):
                     return route.continue_()
@@ -506,35 +517,39 @@ def browser(datei, bilder, fotos):
                                     http_credentials={"username": "admin", "password": ADMIN_PW}, locale="de-CH")
                 pf = cf.new_page()
                 pf.route("**/startbilder/vorschau*", voll)
-                for v, n, kap in (("A", 6, ""), ("B", 6, ""), ("A", 6, "main5"), ("B", 6, "main5"), ("A", 7, "main"), ("B", 7, "main")):
+                for v, n, kap in (("A", 5, ""), ("B", 5, ""), ("A", 5, "main5"), ("B", 5, "main5"), ("A", 6, "main"), ("B", 6, "main")):
                     VOLL["jetzt"] = kap
                     pf.goto(base + "/startbilder/vorschau?v=" + v, wait_until="load"); pf.wait_for_timeout(800)
                     pf.evaluate("() => { const b = document.querySelector('.mw-back, #mw-back'); if (b) b.remove(); }")
-                    f = pf.evaluate(fit)
-                    ok(f[0] >= 0 and f[1] <= f[2] and f[3] <= f[4] and f[5] == n and f[6] <= f[7],
-                       "Vorschau %s %d × %d: Titel ganz sichtbar (oben %d px), alle %d Kacheln im Bild (unten %d ≤ %d), Satz über den Kacheln"
-                       % (v, w, h, f[0], n, f[1], f[2]))
+                    for welt, da in (("gamen", 3), ("testen", n - 2)):   # 02.01.2027: jede Welt der Auswahl passt für sich
+                        pf.locator("#wt-" + welt).click()
+                        f = pf.evaluate(fit)
+                        ok(f[0] >= 0 and f[1] <= f[2] and f[3] <= f[4] and f[5] == n and f[6] >= f[1] and f[7] == da,
+                           "Vorschau %s %d × %d, %s: Titel ganz sichtbar (oben %d px), ihre %d von %d Kacheln im Bild (unten %d ≤ %d), Satz darunter"
+                           % (v, w, h, welt, f[0], da, n, f[1], f[2]))
                     if kap:
                         ok(pf.evaluate("() => [...document.querySelectorAll('main a')].every(a => a.getBoundingClientRect().right <= innerWidth + 0.5)"),
-                           "Vorschau %s %d × %d mit Kapiteln 1–4%s: nichts ragt seitlich hinaus" % (v, w, h, " und «🤖 Roboter-Labor»" if n == 7 else ""))
+                           "Vorschau %s %d × %d mit Kapiteln 1–4%s: nichts ragt seitlich hinaus" % (v, w, h, " und «🤖 Roboter-Labor»" if n == 6 else ""))
                     if bilder:
                         pf.screenshot(path=os.path.join(bilder, "passt_%s%s_%dx%d.png" % (v, {"": "", "main5": "_kap", "main": "_6"}[kap], w, h)))
                 pf.unroute("**/startbilder/vorschau*")
-                for nm, n in (("plain5", 6), ("plain6", 7)):    # the simple page (no own pictures)
+                for nm, n in (("plain5", 5), ("plain6", 6)):    # the simple page (no own pictures)
                     pf.set_content(VOLL[nm]); pf.wait_for_timeout(300)
-                    f = pf.evaluate("() => { const r = e => e.getBoundingClientRect(), h = r(document.querySelector('h1')), t = [...document.querySelectorAll('main .tile')].map(r); "
-                                    "return [Math.round(h.top), Math.round(Math.max(...t.map(x => x.bottom))), innerHeight, document.documentElement.scrollWidth, innerWidth, t.length, "
-                                    "Math.round(Math.max(...[...document.querySelectorAll('main a')].map(a => a.getBoundingClientRect().right)))]; }")
-                    ok(f[0] >= 0 and f[1] <= f[2] and f[3] <= f[4] and f[5] == n and f[6] <= f[4],
-                       "schlichte Startseite %d × %d: Titel und alle %d Kacheln im Bild (unten %d ≤ %d)" % (w, h, n, f[1], f[2]))
+                    for welt in ("gamen", "testen"):
+                        pf.locator("#wt-" + welt).click()
+                        f = pf.evaluate("() => { const r = e => e.getBoundingClientRect(), h = r(document.querySelector('h1')), t = [...document.querySelectorAll('main .tile')].map(r); "
+                                        "return [Math.round(h.top), Math.round(Math.max(...t.map(x => x.bottom))), innerHeight, document.documentElement.scrollWidth, innerWidth, t.length, "
+                                        "Math.round(Math.max(...[...document.querySelectorAll('main a')].map(a => a.getBoundingClientRect().right)))]; }")
+                        ok(f[0] >= 0 and f[1] <= f[2] and f[3] <= f[4] and f[5] == n and f[6] <= f[4],
+                           "schlichte Startseite %d × %d, %s: Titel und Kacheln im Bild (%d, unten %d ≤ %d)" % (w, h, welt, n, f[1], f[2]))
                     if bilder:
-                        pf.screenshot(path=os.path.join(bilder, "passt_schlicht%s_%dx%d.png" % ("_6" if n == 7 else "", w, h)))
+                        pf.screenshot(path=os.path.join(bilder, "passt_schlicht%s_%dx%d.png" % ("_6" if n == 6 else "", w, h)))
                 cf.close()
             # 28.11.2026 (Fragebogen des Besitzers): jede Kachel hat ein Symbol (Bewegungs-Skizze), Schalter «Text / Symbol + Text /
             # Nur Symbol» wirkt, bleibt nach dem Neuladen (localStorage), ohne Speicher (set_content) ab Werk «Symbol + Text», keine JS-Fehler
             # 30.11.2026 (Besitzer): ab Werk «Text», der Schalter nur in der Vorschau des Admins sichtbar (schlichte Seite: ausgeblendet)
             sym_js = ("() => { const M = document.querySelector('main.tiles'), T = [...M.querySelectorAll('.tile')], vis = e => { const r = e.getBoundingClientRect(); "
-                      "return r.width > 4 && r.height > 4 && getComputedStyle(e).display !== 'none'; }; return {cls: M.className, n: T.length, "
+                      "return r.width > 4 && r.height > 4 && getComputedStyle(e).display !== 'none'; }; return {cls: M.className, n: T.length, da: T.map(vis), "
                       "sym: T.map(t => !!t.querySelector('svg.sym') && vis(t.querySelector('svg.sym'))), tt: T.map(t => t.querySelector('.tt').textContent), "
                       "ttv: T.map(t => t.querySelector('.tt').getBoundingClientRect().width > 4), tip: T.map(t => t.getAttribute('title')), "
                       "aria: T.filter(t => t.tagName === 'A').map(t => t.getAttribute('aria-label')), "
@@ -549,9 +564,9 @@ def browser(datei, bilder, fotos):
                 ps.on("pageerror", lambda e: es.append(str(e)))
                 ps.route("**/startbilder/vorschau*", voll)
                 VOLL["jetzt"] = "main"
-                ps.goto(base + "/startbilder/vorschau?v=A", wait_until="load"); ps.wait_for_timeout(500)
+                ps.goto(base + "/startbilder/vorschau?v=A#testen", wait_until="load"); ps.wait_for_timeout(500)   # 02.01.2027: die Welt mit dem Roboter-Labor
                 s0 = ps.evaluate(sym_js)
-                ok(s0["n"] == 7 and not any(s0["sym"]) and "v-t" in s0["cls"].split() and s0["pressed"] == ["t"] and s0["tt"][0] == "📷 MoveEye"
+                ok(s0["n"] == 6 and sum(s0["da"]) == 4 and not any(s0["sym"]) and "v-t" in s0["cls"].split() and s0["pressed"] == ["t"] and "📷 MoveEye" in s0["tt"]
                    and ps.locator(".vsw").is_visible(),
                    "Symbole %d × %d: ab Werk «Text» (keine Symbole, Emoji da), Schalter in der Vorschau sichtbar %s" % (w, h, s0["tt"]))
                 for v_ in ("s", "t", "st"):
@@ -559,13 +574,13 @@ def browser(datei, bilder, fotos):
                     ps.locator('.vsw button[data-v="%s"]' % v_).click(timeout=10000); ps.wait_for_timeout(150)
                     ps.reload(wait_until="load"); ps.wait_for_timeout(400)
                     s_ = ps.evaluate(sym_js)
-                    base_ok = s_["cls"].endswith("v-" + v_) and s_["pressed"] == [v_] and s_["n"] == 7 and s_["bottom"] <= s_["h"] and s_["sw"] <= s_["w"]
+                    base_ok = s_["cls"].endswith("v-" + v_) and s_["pressed"] == [v_] and s_["n"] == 6 and sum(s_["da"]) == 4 and s_["bottom"] <= s_["h"] and s_["sw"] <= s_["w"]
                     if v_ == "s":
-                        good = base_ok and all(s_["sym"]) and not any(s_["ttv"]) and s_["tip"] == s_["tt"] and all(s_["tip"]) and len(s_["aria"]) == 6 and all(s_["aria"])
+                        good = base_ok and s_["sym"] == s_["da"] and not any(s_["ttv"]) and s_["tip"] == s_["tt"] and all(s_["tip"]) and len(s_["aria"]) == 5 and all(s_["aria"])
                     elif v_ == "t":
-                        good = base_ok and not any(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "📷 MoveEye"
+                        good = base_ok and not any(s_["sym"]) and s_["ttv"] == s_["da"] and not any(s_["tip"]) and "📷 MoveEye" in s_["tt"]
                     else:
-                        good = base_ok and all(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "MoveEye" \
+                        good = base_ok and s_["sym"] == s_["da"] and s_["ttv"] == s_["da"] and not any(s_["tip"]) and "MoveEye" in s_["tt"] and "📷 MoveEye" not in s_["tt"] \
                             and s_["rob"][1] and s_["rob"][2] <= 1 and s_["rsym"] == s_["msym"]   # Besitzer 29.11.: «Roboter-Labor» ohne Umbruch, Symbol gleich gross
                     ok(good, "Symbole %d × %d: Schalter «%s» wirkt und bleibt nach dem Neuladen, Kacheln im Bild %s" % (w, h, v_, s_))
                     if bilder:
@@ -574,7 +589,7 @@ def browser(datei, bilder, fotos):
                 ps.goto("about:blank")                                    # 30.11.2026: set_content keeps the address - away from the preview
                 ps.set_content(VOLL["plain6"]); ps.wait_for_timeout(300)  # about:blank: localStorage throws -> default, no error
                 s_ = ps.evaluate(sym_js)
-                ok("v-t" in s_["cls"].split() and not any(s_["sym"]) and s_["n"] == 7 and not ps.locator(".vsw").is_visible(),
+                ok("v-t" in s_["cls"].split() and not any(s_["sym"]) and s_["n"] == 6 and not ps.locator(".vsw").is_visible(),
                    "Symbole schlichte Seite ohne Speicher: «Text», Schalter ausgeblendet %s" % s_["cls"])
                 ps.evaluate("() => document.querySelector('.vsw button[data-v=\"s\"]').click()"); ps.wait_for_timeout(150)
                 ok("v-s" in ps.evaluate("() => document.querySelector('main').className.split(' ')"), "ohne Speicher: Schalter wirkt trotzdem")

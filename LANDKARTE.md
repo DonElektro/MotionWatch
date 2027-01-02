@@ -436,7 +436,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
 - `TK_STYLE_HOOKS` (570, 2 Einträge): 639zzzzzzzzxu `_kxp_style` → 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 483 Teile
+## quelle/ – 484 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
@@ -3557,11 +3557,18 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): programm, web
 - Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+17) · Selbsttest `ms_selftest`
 
-### `639zzzh_homepage.py` · 1974 Zeilen
+### `639zzzh_bilder.py` · 17 Zeilen
+Daten: die Bilder der Startseite der Homepage (Auswahl «Gamen» / «MoveEye testen» und Kacheln), Aufnahmen aus dem Simulator und MoveEye, erzeugt von werkzeuge/homepage_bilder.py.
+- Einstieg (Kopf): HP_BILDER
+- Entscheide (Kopf): Startseite mit Auswahl und aktuellen Bildern (Besitzer 02.01.2027, Nr. moveeye-17)
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/homepage_test.py`, `werkzeuge/hp_auswahl_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest` (639zzzh_homepage), `mic_info_selftest` (639zzzh_mikrofon_info)
+
+### `639zzzh_homepage.py` · 2058 Zeilen
 «🌐 Homepage» (Einstellungen › System & Updates › Entwickler, nur der Admin, ab 19.12.2026 – vorher Mehr → Homepage): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse…
 - Einstieg (Kopf): _639zzzh_homepage_routes() (ROUTE_HOOKS: /api/homepage (POST), /homepage), hp_quiet(), hp_action(), hp_index_html(), HpErr
-- Entscheide (Kopf): MoveEye lädt die öffentlichen Seiten selbst auf den Webspace (Besitzer 14.11.2026); Startseite noch nicht, Simulator und Funk ja (15.11.2026); Roboter-Labor als eigene Seite (Besitzer 28.11.2026); Spiele auf der Homepage selbst, kein Link zum Raspberry Pi (Besitzer 22.12.2026)
-- Funktionen: `hp_quiet`, `_hp_file`, `hp_state`, `hp_save`, `_hp_clean`, `hp_base_ok`, `hp_public_ok`, `hp_public_url`, `_hp_conn`, `_hp_api`, `_hp_status`, `_hp_norm`, `hp_list`, `hp_funk_files`, `_hp_item`, `hp_info_ver`, `hp_info_own`, `hp_info_page`, `hp_part_on`, `hp_start_on`, `hp_part`, `hp_any_on`, `hp_fixed_items`, `hp_sim_check`, `hp_sim_items`, `hp_roboter_web`, `hp_robo_items`, `hp_grossvater_web`, `hp_gv_items`, `_hp_pkg_items`, `hp_spiele_tile`, `_hp_spiele_zip`, `hp_spiele_items`, `hp_content_id`, `_hp_wait_quiet`, `_hp_upload_once`, `_hp_put`, `_hp_ours`, `hp_publish`, `_hp_publish`, `_hp_job`, `hp_start`, `hp_auto_tick`, `_hp_worker`, `_hp_src_ok`, `hp_csp`, `hp_probe`, `hp_check`, `hp_status`, `hp_action`, `_639zzzh_homepage_routes`, `hp_view_html`, `_hp_web_vkey`, `hp_gv_kapitel`, `hp_roboter`, `hp_tiles_tx`, `hp_links_html`, `hp_index_html`, `_help_hp`, `homepage_selftest`
+- Entscheide (Kopf): MoveEye lädt die öffentlichen Seiten selbst auf den Webspace (Besitzer 14.11.2026); Startseite noch nicht, Simulator und Funk ja (15.11.2026); Roboter-Labor als eigene Seite (Besitzer 28.11.2026); Spiele auf der Homepage selbst, kein Link zum Raspberry Pi (Besitzer 22.12.2026); Startseite mit der Auswahl «Gamen» / «MoveEye testen», Funkgerät ohne Kachel (Besitzer 02.01.2027, Nr. moveeye-17)
+- Funktionen: `hp_quiet`, `_hp_file`, `hp_state`, `hp_save`, `_hp_clean`, `hp_base_ok`, `hp_public_ok`, `hp_public_url`, `_hp_conn`, `_hp_api`, `_hp_status`, `_hp_norm`, `hp_list`, `hp_funk_files`, `_hp_item`, `hp_info_ver`, `hp_info_own`, `hp_info_page`, `hp_part_on`, `hp_start_on`, `hp_part`, `hp_any_on`, `hp_fixed_items`, `hp_sim_check`, `hp_sim_items`, `hp_roboter_web`, `hp_robo_items`, `hp_grossvater_web`, `hp_gv_items`, `_hp_pkg_items`, `hp_spiele_tile`, `_hp_spiele_zip`, `hp_spiele_items`, `hp_content_id`, `_hp_wait_quiet`, `_hp_upload_once`, `_hp_put`, `_hp_ours`, `hp_publish`, `_hp_publish`, `_hp_job`, `hp_start`, `hp_auto_tick`, `_hp_worker`, `_hp_src_ok`, `hp_csp`, `hp_probe`, `hp_check`, `hp_status`, `hp_action`, `_639zzzh_homepage_routes`, `hp_view_html`, `_hp_web_vkey`, `hp_gv_kapitel`, `hp_roboter`, `hp_tiles_tx`, `hp_bild`, `hp_bild_pfad`, `hp_bild_items`, `_hp_img`, `hp_links_html`, `hp_index_html`, `_help_hp`, `homepage_selftest`
 - Klassen: `HpErr` (1 Methoden)
 - Routen: `/api/homepage (POST)`, `/homepage`
 - wird überschrieben von: `_hp_ours` → 639zzzzf; `hp_action` → 639zzzzf; `hp_fixed_items` → 639zzzzf; `hp_part` → 639zzzzf; `hp_status` → 639zzzzf
@@ -3569,7 +3576,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - nutzt: 300_werkzeuge_simulator3d (sim3d_fetch, sim3d_path, sim3d_ready, sim_manifest_load …); 639zzzze_produktbilder (pbild_apply, pbild_dir, pbild_meta); 574_anmelden_verschluesselt (seclogin_plain, seclogin_url); 620_daten_produktseite (info_html, info_ver); 074_servo_diagnose (_h); 390_protokoll_bedienermodus (_upd_request); 639zzp_qr_karten (qrk_admin_ok); 639zzzf_funk (funk_page)
 - genutzt von: 8 Teilen
 - Themen (CI): homepage, programm
-- Tests: `werkzeuge/homepage_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest`, `mic_info_selftest` (639zzzh_mikrofon_info)
+- Tests: `werkzeuge/homepage_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/hp_auswahl_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest`, `mic_info_selftest` (639zzzh_mikrofon_info)
 
 ### `639zzzh_mikrofon_info.py` · 112 Zeilen
 kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 2026-11) – ausser eine Funktion, die das Mikrofon braucht, ist an.
@@ -3579,7 +3586,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - wird überschrieben von: `health_check` → 639zzzzw_host_demo, 639zzzzzzzp, 639zzzzzzzzzzt
 - nutzt: 120_eigenes_wlan_uhr_ort (health_check); 639zzz_morse (morse_on)
 - Themen (CI): hardware, programm, web
-- Tests: `werkzeuge/homepage_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest` (639zzzh_homepage), `mic_info_selftest`
+- Tests: `werkzeuge/homepage_test.py`, `werkzeuge/hp_auswahl_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest` (639zzzh_homepage), `mic_info_selftest`
 
 ### `639zzzi_favoriten.py` · 598 Zeilen
 «★ Favoriten» (Besitzer 2026-11) – ein eigener Reiter mit Kacheln: Seiten, Aktionen, Schalter und Spiele, pro Benutzer gemerkt.
@@ -3796,9 +3803,9 @@ Gästeseite v2 auf dem Gerät und auf der Homepage (Besitzer 19.12.2026: nur noc
 - Routen: `/startbilder`, `/startbilder/vorschau`, `/api/startbilder (POST)`, `/api/startbilder/bild/<slot>`
 - überschreibt: `_hp_ours` (639zzzh_homepage); `hp_action` (639zzzh_homepage); `hp_fixed_items` (639zzzh_homepage); `hp_part` (639zzzh_homepage); `hp_status` (639zzzh_homepage)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzf_routes`, `PAGE_FILTERS` ← `_pf_639zzzzf`
-- nutzt: 639zzzh_homepage (_hp_item, _hp_ours, hp_action, hp_fixed_items …); 074_servo_diagnose (_h); 639zzzze_produktbilder (pbild_admin)
+- nutzt: 639zzzh_homepage (_hp_item, _hp_ours, hp_action, hp_bild …); 074_servo_diagnose (_h); 639zzzze_produktbilder (pbild_admin)
 - Themen (CI): homepage, programm
-- Tests: `werkzeuge/startbilder_test.py` · Selbsttest `startbilder_selftest`
+- Tests: `werkzeuge/hp_auswahl_test.py`, `werkzeuge/startbilder_test.py` · Selbsttest `startbilder_selftest`
 
 ### `639zzzzk_blinki_kern.py` · 644 Zeilen
 «Blinki fragen» – Kern: Sprachmodell auf dem Gerät (llama.cpp «llama-server» als eigener Prozess), Modell laden mit fester Prüfsumme, Motor einrichten, Pause bei Alarm / Bewegung / Hitze, Fragen der Reihe nach.
@@ -5639,6 +5646,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `himmel_test.gd` – Test (ohne Bild): neuer Himmel (himmel.gd).
 - `hoch_schutz_test.sh` – Prüfung «Hoch-Schutz» (grafik_hoch.gd, Besitzer 08.11.2026): Vulkan nur in Software -> sofort Normal; kein erstes Bild nach
 - `hoehle_labor_test.gd` – Test «Geheime Höhle mit Roboter-Labor im Bergtal» (Idee 48, Besitzer 20.12.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `homepage_bilder.py` – Bilder der Startseite der Homepage (Besitzer 02.01.2027, Nr. moveeye-17): legt die sieben WebP eines Ordners als Text in
 - `homepage_test.py` – Test «🌐 Homepage» (Teil 639zzzh) gegen einen falschen Webspace auf localhost – nie gegen den echten.
 - `hospiz_filme_test.gd` – Test der drei Filmszenen im Hospiz (hospiz_filme.gd, H2, 24.12.2026): echte Welt (Bergtal), ohne Bild.
 - `hospiz_spiel_test.gd` – Test «Das Hospiz» wie das erste Spiel (horror_spiel.gd, Besitzer 29.11.2026): echte Welt (Bergtal), ohne Bild.
@@ -5649,6 +5657,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `host_demo_test.py` – Test «Demo beim Host» (Teil 639zzzzw, --host-modus): Sperren, Pfad-Vorsilbe «/demo», WebSocket des Web-Simulators.
 - `host_testen_test.py` – Seite «Testen» auf der Homepage (Teil 639zzzzw_host_testen): Simulator und MoveEye in einem Fenster, im Browser durchgeklickt.
 - `hotspot_bevorzugen_test.py` – Test «📶 Mein Handy-Hotspot bevorzugen» (MoveEye Teil 639zzzzy) – mit erfundenem nmcli / iw / ip, nie mit dem echten Netz.
+- `hp_auswahl_test.py` – Test: die Auswahl «Gamen» / «MoveEye testen» auf der Startseite der Homepage (Besitzer 02.01.2027, Nr. moveeye-17, Teile
 - `hp_helfer.py` – HP-Testweg: Tests auf einem der drei Testrechner (alter HP, HP-Laptop, Tablet; self-hosted Runner) statt im lokalen Container.
 - `hp_kiosk_test.gd` – Test Karte «Simulator-PC» (scripts/hp_kiosk.gd: Controller koppeln, Browser, Ausschalten) - ohne Bild, ohne den HP:
 - `hp_nur_text_test.py` – Test: die Startseite der Homepage zeigt nur die Ansicht «Text» (Besitzer 30.11.2026, Teil 639zzzh).

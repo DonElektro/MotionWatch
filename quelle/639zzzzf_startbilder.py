@@ -19,10 +19,13 @@
 #     zum Byte-Limit (Panorama höchstens 400 KB, andere 250–300 KB, Leiste 160 KB). Das neue Bild wird aus den Bildpunkten
 #     gebaut: EXIF, GPS, XMP und ICC gehen nie mit. Kein Zuschnitt: der Fokuspunkt (fx / fy in %, «object-position») sagt,
 #     welcher Teil auf dem Handy sichtbar bleibt (z. B. der Rucksack unten rechts).
+#   * 02.01.2027 (Besitzer, Nr. moveeye-17, Bild 1 «Umschalten»): das Titelbild ist ein schmaler Streifen oben (.kopf, 639zzzh) mit
+#     «MoveEye» und der Titelzeile; darunter die Auswahl «Gamen» / «MoveEye testen» und die Kacheln der gewählten Welt. Kapitelname
+#     und Satz des Titelbilds stehen unter der ersten Ansicht (.cap1), danach wie bisher Bildgeschichte (A) oder Panorama / Leiste (B).
 #   * Texte: jede Zeile pro Platz änderbar (Kapitelname, Satz auf dem Bild, Titelzeile, Bildbeschreibung). Leer = Standard in
 #     5 Sprachen (SB_TX, nach der Sprache des Browsers); ein eigener Text gilt für alle Sprachen.
 #   * Variante: hp_start_variant «A» / «B» (ab Werk B, leichter), nur der Admin; Umschalter auf /startbilder und in der Karte
-#     «Homepage». Die zwei Knöpfe (📡 Funkgerät, 🎮 Simulator) stehen in beiden Varianten direkt unter dem Titelbild.
+#     «Homepage». Auswahl und Kacheln stehen in beiden Varianten direkt unter dem Streifen.
 #   * Webspace (639zzzh): hp_fixed_items() bekommt mit «Startseite» und mindestens einem eigenen Bild der gewählten Variante
 #     die Seite aus sb_page_html() und die Bilder als Startbilder/<platz>-<sha10>.webp (Name ändert mit dem Inhalt: kein altes
 #     Bild aus dem Zwischenspeicher; das alte wird als eigene Datei gelöscht). Ohne eigene Bilder bleibt die schlichte Seite
@@ -37,7 +40,7 @@ SB_LEISTE = ("leiste1", "leiste2", "leiste3", "leiste4", "leiste5", "leiste6")
 SB_SLOTS = ("titel", "grat", "grat_hoch", "lager", "abend", "nacht", "pano") + SB_LEISTE
 # place: (big, small, bytes of the big one, axis of the limit "w" / "h", at least px on that axis)
 
-# Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab Zeile 77 steht der Teil in EINEM
+# Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab «SB_PY» steht der Teil in EINEM
 # Literal SB_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie
 # in dieser Datei). Keine Start-, Schutz-, Alarm-, Update- oder Reparatur-Funktion: ohne ZIP fehlt der Teil einfach. Was ohne
 # ZIP gelten muss (Einstellungen, Sperrlisten, Rückfall-Funktionen für andere Teile), steht oben ausserhalb des Literals.
@@ -289,26 +292,16 @@ def sb_read(slot, small=False):
 SB_CSS = r""":root{--bg:#111418;--card:#1d2229;--line:#2c333c;--fg:#e8eaed;--mut:#9aa3ad;--kick:#f3c37a}
 *{box-sizing:border-box}html{background:var(--bg)}
 body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
-.first{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
-.hero{position:relative;flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#0b0d10;
- min-height:calc(34*var(--vh,1vh))}
-.hero>img,.hero>svg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.hero::before,.hero::after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1}
-.hero::before{top:0;height:min(70%,calc(34*var(--vh,1vh)) + 60px);background:linear-gradient(to bottom,rgba(8,10,13,.75) 0%,rgba(8,10,13,.4) 55%,rgba(8,10,13,0) 100%)}
-.hero::after{bottom:0;height:min(75%,calc(30*var(--vh,1vh)) + 60px);background:linear-gradient(to top,rgba(8,10,13,.88) 0%,rgba(8,10,13,.5) 50%,rgba(8,10,13,0) 100%)}
-.top,.cap1{position:relative;z-index:2;padding-left:clamp(16px,4vw,32px);padding-right:clamp(16px,4vw,32px)}
-.top{padding-top:calc(clamp(10px,calc(3*var(--vh,1vh)),28px) + env(safe-area-inset-top));margin-bottom:clamp(12px,calc(5*var(--vh,1vh)),80px)}
-.top h1{margin:0;font-size:clamp(30px,min(8vw,calc(8.5*var(--vh,1vh))),64px);line-height:1.08;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-.top p{margin:clamp(2px,calc(.8*var(--vh,1vh)),6px) 0 0;font-size:clamp(15px,min(3.8vw,calc(3*var(--vh,1vh))),22px);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);max-width:36ch}
-.cap1{padding-bottom:clamp(8px,calc(2.4*var(--vh,1vh)),26px)}
-.kick{display:block;margin:0 0 clamp(2px,calc(.8*var(--vh,1vh)),6px);font-size:clamp(12px,calc(2*var(--vh,1vh)),15px);font-weight:600;letter-spacing:.08em;
+.kopf p{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.cap1{padding:26px 20px 4px}
+.kick{display:block;margin:0 0 6px;font-size:clamp(12px,calc(2*var(--vh,1vh)),15px);font-weight:600;letter-spacing:.08em;
  text-transform:uppercase;color:var(--kick);text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .line{display:block;font-size:clamp(20px,min(6vw,calc(5.6*var(--vh,1vh))),46px);font-weight:700;line-height:1.15;letter-spacing:-.01em;color:#fff;
  text-shadow:0 2px 12px rgba(0,0,0,.6);text-wrap:balance}
-@media (max-width:599px){.hero{min-height:calc(29*var(--vh,1vh))}}
+@media (max-width:599px){.kopf{flex-direction:column;align-items:flex-start;justify-content:center}.kopf h1{font-size:23px}.kopf p{max-width:100%;font-size:12.5px;line-height:1.2}}
 h2.lab{margin:0;padding:22px 20px 10px;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--kick)}
 @media (min-width:900px){
- .top,.cap1{padding-left:max(32px,calc((100vw - 1100px)/2));padding-right:max(32px,calc((100vw - 1100px)/2))}
+ .cap1{padding-left:max(32px,calc((100vw - 1100px)/2));padding-right:max(32px,calc((100vw - 1100px)/2))}
  h2.lab{padding:28px max(32px,calc((100vw - 1100px)/2)) 12px}
 }
 """
@@ -402,9 +395,10 @@ def _sb_tx(key, L):
     return v[i] if len(v) > i and v[i] else (v[0] if v else "")
 
 
-def sb_page_html(variant=None, url=None, meta=None, kap=None, rob=None):
+def sb_page_html(variant=None, url=None, meta=None, kap=None, rob=None, bild=None):
     """the start page with the own pictures: url(place, small) -> address of the picture; None without any own picture of the variant;
-    kap: the chapters of the game tile (default hp_gv_kapitel(), 639zzzh); rob: the tile «Roboter-Labor» (default hp_roboter())"""
+    kap: the chapters of the game tile (default hp_gv_kapitel(), 639zzzh); rob: the tile «Roboter-Labor» (default hp_roboter());
+    bild: the address of the pictures of the choice and the tiles (default hp_bild_pfad, 639zzzh)"""
     import html as _h
     m = meta if meta is not None else sb_meta()
     v = variant if variant in SB_VARIANTS else sb_variant()
@@ -434,16 +428,17 @@ def sb_page_html(variant=None, url=None, meta=None, kap=None, rob=None):
 
     def img(slot, vh, lazy=True, alt_of=None, key="alt.photo"):
         s = S[slot]
-        sizes = "(orientation:portrait) %dvh, 100vw" % max(30, round(vh * s["w"] / max(1, s["h"])))
+        sizes = "(orientation:portrait) %dvh, 100vw" % max(30, round(vh * s["w"] / max(1, s["h"]))) if vh else "100vw"   # 0: the strip at the top
         srcset = (' srcset="%s %dw, %s %dw" sizes="%s"' % (e(url(slot, True)), s["kw"], e(url(slot, False)), s["w"], sizes)) if s.get("kw") else ""
         return '<img src="%s"%s width="%d" height="%d" %s decoding="async" style="%s" %s>' % (
             e(url(slot, False)), srcset, s["w"], s["h"], 'loading="lazy"' if lazy else 'fetchpriority="high"', pos(slot), alt(alt_of or slot, key))
 
     css = HP_TILES_CSS + SB_CSS + (SB_CSS_A if v == "A" else SB_CSS_B) + HP_EYE_CSS          # 4.19.1: the animated eye at the title
-    hero = '<div class="first"><header class="hero">' + (img("titel", 72, lazy=False) if "titel" in S else SB_DRAWN.replace("{alt}", e(_sb_tx("alt.drawn", "de"))))
-    hero += ('<div class="top"><h1>' + HP_EYE_SVG + 'MoveEye</h1><p data-t="titel.line">%s</p></div><div class="cap1"><span class="kick" data-t="titel.kick">%s</span>'
-             '<span class="line" data-t="titel.say">%s</span></div></header>' % (e(tx("titel", "line")), e(tx("titel", "kick")), e(tx("titel", "say"))))
-    btn = hp_links_html("de", kap, rob) + '</div>'                    # 4.19.1: all links of HP_LINKS (22.11.2026: + chapters, Info/; one screen with the title)
+    top = img("titel", 0, lazy=False) if "titel" in S else SB_DRAWN.replace("{alt}", e(_sb_tx("alt.drawn", "de")))
+    hero = '<div class="first"><header class="kopf">%s<h1>%sMoveEye</h1><p data-t="titel.line">%s</p></header>' % (top, HP_EYE_SVG, e(tx("titel", "line")))
+    btn = hp_links_html("de", kap, rob, bild=bild) + '</div>'         # the choice and the tiles of HP_LINKS: one screen with the strip (02.01.2027)
+    btn += ('<div class="cap1"><span class="kick" data-t="titel.kick">%s</span><span class="line" data-t="titel.say">%s</span></div>'
+            % (e(tx("titel", "kick")), e(tx("titel", "say"))))
     body, pre, post = "", "", ""
     if v == "A":
         ch = [k for k in SB_CHAPTERS if k in S or (k == "grat" and "grat_hoch" in S)]
@@ -588,7 +583,7 @@ def sb_state(lang=None):
     m = sb_meta()
     names = {"titel": "Title picture (A and B)", "grat": "A · chapter 2: ridge (computer, landscape)", "grat_hoch": "A · chapter 2: ridge (phone, portrait)",
              "lager": "A · chapter 3: camp", "abend": "A · chapter 4: evening", "nacht": "A · chapter 5: night", "pano": "B · panorama to look around"}
-    notes = {"titel": "Large at the top with «MoveEye», the two buttons below. In A also chapter 1.",
+    notes = {"titel": "Narrow strip at the top with «MoveEye», the choice and the tiles below. Chapter name and line stand under them.",
              "grat": "Landscape or panorama.", "grat_hoch": "Optional: a portrait picture just for phones.",
              "pano": "A wide panorama (at least 1200 pixels wide).", "leiste": "Small, swipe sideways."}
     fl = {"line": "Title line", "kick": "Chapter name", "say": "Line on the picture", "alt": "Picture description (for screen readers)"}
@@ -629,8 +624,9 @@ def _639zzzzf_routes(app, reply, body):                      # + 639zzzzf: page,
             return no_(norm_lang(request.args.get("lang")))
         v = str(request.args.get("v") or sb_variant()).upper()
         m = sb_meta()
-        h = sb_page_html(v if v in SB_VARIANTS else sb_variant(), lambda s, k: "/api/startbilder/bild/%s?k=%d&v=%s" % (s, 1 if k else 0, m["slots"][s].get("v")), m)
-        return Response(h or hp_index_html(), mimetype="text/html", headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+        bild = lambda k: "/api/startbilder/bild/hp-%s?v=%s" % (k, APP_VERSION)      # the pictures that come with MoveEye (639zzzh_bilder)
+        h = sb_page_html(v if v in SB_VARIANTS else sb_variant(), lambda s, k: "/api/startbilder/bild/%s?k=%d&v=%s" % (s, 1 if k else 0, m["slots"][s].get("v")), m, bild=bild)
+        return Response(h or hp_index_html(bild=bild), mimetype="text/html", headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
 
     @app.route("/api/startbilder", methods=["GET", "POST"])
     def api_sb():
@@ -674,6 +670,8 @@ def _639zzzzf_routes(app, reply, body):                      # + 639zzzzf: page,
     def api_sb_img(slot):
         if not pbild_admin(g):
             return no_(norm_lang(request.args.get("lang")))
+        if slot.startswith("hp-") and hp_bild(slot[3:]):
+            return Response(hp_bild(slot[3:])[2], mimetype="image/webp", headers={"Cache-Control": "no-store"})
         if slot not in SB_SLOTS or slot not in sb_meta()["slots"]:
             return Response("not found", 404)
         return Response(sb_read(slot, request.args.get("k") == "1"), mimetype="image/webp", headers={"Cache-Control": "no-store"})
@@ -743,11 +741,11 @@ _HX_SB = {
     "A · chapter 5: night": ("A · Kapitel 5: Nacht", "A · chapitre 5 : nuit", "A · capitolo 5: notte", "A · chapitel 5: notg"),
     "B · panorama to look around": ("B · Panorama zum Umsehen", "B · panorama à regarder", "B · panorama da esplorare", "B · panorama per guardar enturn"),
     "B · strip, picture {n}": ("B · Bildleiste, Bild {n}", "B · bande, image {n}", "B · striscia, immagine {n}", "B · strivla, maletg {n}"),
-    "Large at the top with «MoveEye», the two buttons below. In A also chapter 1.": (
-        "Gross oben mit «MoveEye», darunter die zwei Knöpfe. In A auch Kapitel 1.",
-        "En grand en haut avec «MoveEye», les deux boutons en dessous. Dans A aussi le chapitre 1.",
-        "Grande in alto con «MoveEye», sotto i due pulsanti. In A anche capitolo 1.",
-        "Grond sisum cun «MoveEye», sutvart ils dus buttuns. En A er chapitel 1."),
+    "Narrow strip at the top with «MoveEye», the choice and the tiles below. Chapter name and line stand under them.": (
+        "Schmaler Streifen oben mit «MoveEye», darunter die Auswahl und die Kacheln. Kapitelname und Satz stehen darunter.",
+        "Bande étroite en haut avec «MoveEye», en dessous le choix et les tuiles. Le nom du chapitre et la phrase sont plus bas.",
+        "Striscia stretta in alto con «MoveEye», sotto la scelta e i riquadri. Nome del capitolo e frase stanno più in basso.",
+        "Strivla stretga sisum cun «MoveEye», sutvart la tscherna e las plattinas. Num dal chapitel e frasa stattan pli giuvart."),
     "Landscape or panorama.": ("Querformat oder Panorama.", "Paysage ou panorama.", "Orizzontale o panorama.", "Per traviers u panorama."),
     "Optional: a portrait picture just for phones.": ("Freiwillig: ein Hochformat nur für Handys.", "Facultatif : une image portrait seulement pour les téléphones.",
                                                       "Facoltativo: un’immagine verticale solo per i telefoni.", "Facultativ: in maletg per lung mo per telefonins."),
@@ -941,11 +939,11 @@ SB_UI_PAGE = r"""<!doctype html>
 
 # ---- the manual: one point after «🌐 Homepage» in the section «Morse-Modus» -----------------------------------------------------------
 SB_HELP_HTML = r"""
-de|<li><b>🏞 Startseite: Bilder</b> (Karte «Homepage», nur der Administrator): eigene Fotos für die Startseite deiner Homepage – Variante A «Bildgeschichte» (Titelbild, dann Grat, Lagerplatz, Abend, Nacht, sanft überblendet) oder B «Panorama zum Umsehen» mit einer kleinen Bildleiste; ab Werk B. Die zwei Knöpfe (Funkgerät, Simulator) stehen immer direkt unter dem Titelbild. Tippe aufs Bild für den Fokuspunkt (bleibt auf dem Handy sichtbar); jede Zeile ist änderbar, leer = Standardtext in 5 Sprachen. Standortdaten (EXIF, GPS) werden entfernt, die Bilder verkleinert (Panorama höchstens 400 KB) und nur auf MoveEye gespeichert; hochgeladen werden sie als <code>Startbilder/</code>, wenn «Startseite» an ist. Ohne eigene Bilder bleibt die schlichte Startseite.</li>
-en|<li><b>🏞 Start page: pictures</b> (card «Homepage», administrator only): your own photos for the start page of your homepage – variant A «picture story» (title picture, then ridge, camp, evening, night, gently cross-faded) or B «panorama to look around» with a small strip of pictures; B by default. The two buttons (radio, simulator) are always right under the title picture. Tap the picture for the focus point (stays visible on phones); every line can be changed, empty = standard text in 5 languages. Location data (EXIF, GPS) is removed, the pictures are made smaller (panorama at most 400 KB) and stored on MoveEye only; they are uploaded as <code>Startbilder/</code> when «Start page» is on. Without own pictures the simple start page stays.</li>
-fr|<li><b>🏞 Page d’accueil : images</b> (carte «Page d’accueil», administrateur seulement) : tes propres photos pour la page d’accueil de ton site – variante A «histoire en images» (image de titre, puis arête, campement, soir, nuit, en fondu doux) ou B «panorama à regarder» avec une petite bande d’images ; B par défaut. Les deux boutons (radio, simulateur) sont toujours juste sous l’image de titre. Touche l’image pour le point de mire (reste visible sur le téléphone) ; chaque ligne est modifiable, vide = texte standard en 5 langues. Les données de position (EXIF, GPS) sont supprimées, les images réduites (panorama 400 Ko au plus) et enregistrées seulement sur MoveEye ; elles sont envoyées dans <code>Startbilder/</code> quand «Page d’accueil» est activée. Sans images personnelles, la page d’accueil simple reste.</li>
-it|<li><b>🏞 Pagina iniziale: immagini</b> (scheda «Homepage», solo l’amministratore): le tue foto per la pagina iniziale del tuo sito – variante A «storia per immagini» (immagine del titolo, poi cresta, accampamento, sera, notte, in dissolvenza) o B «panorama da esplorare» con una piccola striscia di immagini; B di fabbrica. I due pulsanti (radio, simulatore) sono sempre subito sotto l’immagine del titolo. Tocca l’immagine per il punto focale (resta visibile sul telefono); ogni riga si può cambiare, vuoto = testo standard in 5 lingue. I dati di posizione (EXIF, GPS) vengono rimossi, le immagini ridotte (panorama al massimo 400 KB) e salvate solo su MoveEye; vengono caricate in <code>Startbilder/</code> quando «Pagina iniziale» è attiva. Senza immagini proprie resta la pagina iniziale semplice.</li>
-rm|<li><b>🏞 Pagina d’entrada: maletgs</b> (carta «Pagina d’entrada», mo l’administratur): tias atgnas fotografias per la pagina d’entrada da tia pagina d’internet – varianta A «istorgia en maletgs» (maletg da titel, lura cresta, champ, saira, notg, surglischads plaun) u B «panorama per guardar enturn» cun ina pitschna strivla da maletgs; da fabrica B. Ils dus buttuns (radio, simulatur) èn adina directamain sut il maletg da titel. Tutga il maletg per il punct da focus (resta visibel sin il telefonin); mintga lingia è midabla, vid = text da standard en 5 linguas. Las datas da lieu (EXIF, GPS) vegnan allontanadas, ils maletgs fatgs pli pitschens (panorama maximalmain 400 KB) e memorisads mo sin MoveEye; els vegnan chargiads en <code>Startbilder/</code>, sche «Pagina d’entrada» è activada. Senza agens maletgs resta la pagina d’entrada simpla.</li>
+de|<li><b>🏞 Startseite: Bilder</b> (Karte «Homepage», nur der Administrator): eigene Fotos für die Startseite deiner Homepage – Variante A «Bildgeschichte» (Titelbild, dann Grat, Lagerplatz, Abend, Nacht, sanft überblendet) oder B «Panorama zum Umsehen» mit einer kleinen Bildleiste; ab Werk B. Das Titelbild ist ein schmaler Streifen oben; darunter stehen immer die Auswahl «Gamen» / «MoveEye testen» und ihre Kacheln. Tippe aufs Bild für den Fokuspunkt (bleibt auf dem Handy sichtbar); jede Zeile ist änderbar, leer = Standardtext in 5 Sprachen. Standortdaten (EXIF, GPS) werden entfernt, die Bilder verkleinert (Panorama höchstens 400 KB) und nur auf MoveEye gespeichert; hochgeladen werden sie als <code>Startbilder/</code>, wenn «Startseite» an ist. Ohne eigene Bilder bleibt die schlichte Startseite.</li>
+en|<li><b>🏞 Start page: pictures</b> (card «Homepage», administrator only): your own photos for the start page of your homepage – variant A «picture story» (title picture, then ridge, camp, evening, night, gently cross-faded) or B «panorama to look around» with a small strip of pictures; B by default. The title picture is a narrow strip at the top; the choice «Play» / «Test MoveEye» and its tiles are always right under it. Tap the picture for the focus point (stays visible on phones); every line can be changed, empty = standard text in 5 languages. Location data (EXIF, GPS) is removed, the pictures are made smaller (panorama at most 400 KB) and stored on MoveEye only; they are uploaded as <code>Startbilder/</code> when «Start page» is on. Without own pictures the simple start page stays.</li>
+fr|<li><b>🏞 Page d’accueil : images</b> (carte «Page d’accueil», administrateur seulement) : tes propres photos pour la page d’accueil de ton site – variante A «histoire en images» (image de titre, puis arête, campement, soir, nuit, en fondu doux) ou B «panorama à regarder» avec une petite bande d’images ; B par défaut. L’image de titre est une bande étroite en haut ; le choix «Jouer» / «Tester MoveEye» et ses tuiles sont toujours juste en dessous. Touche l’image pour le point de mire (reste visible sur le téléphone) ; chaque ligne est modifiable, vide = texte standard en 5 langues. Les données de position (EXIF, GPS) sont supprimées, les images réduites (panorama 400 Ko au plus) et enregistrées seulement sur MoveEye ; elles sont envoyées dans <code>Startbilder/</code> quand «Page d’accueil» est activée. Sans images personnelles, la page d’accueil simple reste.</li>
+it|<li><b>🏞 Pagina iniziale: immagini</b> (scheda «Homepage», solo l’amministratore): le tue foto per la pagina iniziale del tuo sito – variante A «storia per immagini» (immagine del titolo, poi cresta, accampamento, sera, notte, in dissolvenza) o B «panorama da esplorare» con una piccola striscia di immagini; B di fabbrica. L’immagine del titolo è una striscia stretta in alto; la scelta «Gioca» / «Prova MoveEye» e i suoi riquadri stanno sempre subito sotto. Tocca l’immagine per il punto focale (resta visibile sul telefono); ogni riga si può cambiare, vuoto = testo standard in 5 lingue. I dati di posizione (EXIF, GPS) vengono rimossi, le immagini ridotte (panorama al massimo 400 KB) e salvate solo su MoveEye; vengono caricate in <code>Startbilder/</code> quando «Pagina iniziale» è attiva. Senza immagini proprie resta la pagina iniziale semplice.</li>
+rm|<li><b>🏞 Pagina d’entrada: maletgs</b> (carta «Pagina d’entrada», mo l’administratur): tias atgnas fotografias per la pagina d’entrada da tia pagina d’internet – varianta A «istorgia en maletgs» (maletg da titel, lura cresta, champ, saira, notg, surglischads plaun) u B «panorama per guardar enturn» cun ina pitschna strivla da maletgs; da fabrica B. Il maletg da titel è ina strivla stretga sisum; la tscherna «Giugar» / «Testar MoveEye» e sias plattinas èn adina directamain sutvart. Tutga il maletg per il punct da focus (resta visibel sin il telefonin); mintga lingia è midabla, vid = text da standard en 5 linguas. Las datas da lieu (EXIF, GPS) vegnan allontanadas, ils maletgs fatgs pli pitschens (panorama maximalmain 400 KB) e memorisads mo sin MoveEye; els vegnan chargiads en <code>Startbilder/</code>, sche «Pagina d’entrada» è activada. Senza agens maletgs resta la pagina d’entrada simpla.</li>
 """
 
 
@@ -980,8 +978,9 @@ def startbilder_selftest():
         b = io.BytesIO(); ex = Image.Exif(); ex[0x010F] = "TestCam"; ex[0x8825] = {1: "N", 2: (47.0, 3.0, 0.0)}
         Image.new("RGB", (2400, 1800), (40, 120, 60)).save(b, "JPEG", exif=ex.tobytes()); raw = b.getvalue()
         assert b"TestCam" in raw
-        assert [(it["path"], it["sha"]) for it in hp_fixed_items()] == [(it["path"], it["sha"]) for it in _hp_fixed_items_639zzzzf()] == [
-            ("index.html", hashlib.sha256(hp_index_html().encode("utf-8")).hexdigest())], "without pictures: simple page"
+        mit = [(it["path"], it["sha"]) for it in hp_bild_items()]   # 02.01.2027: the pictures that come with MoveEye
+        assert len(mit) == 7 and [(it["path"], it["sha"]) for it in hp_fixed_items()] == [(it["path"], it["sha"]) for it in _hp_fixed_items_639zzzzf()] == [
+            ("index.html", hashlib.sha256(hp_index_html().encode("utf-8")).hexdigest())] + mit, "without pictures: simple page"
         sb_set("titel", raw, 82, 70)
         data = open(os.path.join(sb_dir(), "titel.webp"), "rb").read(); im = Image.open(io.BytesIO(data))
         assert im.size == (1600, 1200) and b"TestCam" not in data and b"EXIF" not in data and b"Exif" not in data and not im.getexif(), "1600 px, no EXIF"
@@ -1010,12 +1009,13 @@ def startbilder_selftest():
         assert paths[0] == "index.html" and any(p.startswith("Startbilder/titel-") for p in paths) and any(p.startswith("Startbilder/pano-k-") for p in paths)
         assert all(_HP_NAME_RE.match(p.rsplit("/", 1)[-1]) for p in paths) and all(hp_part(p) == "start" and _hp_ours(p) for p in paths)
         h = items[0]["get"]().read().decode("utf-8")
-        assert 'href="Funk/"' in h and 'href="Sim/"' in h and "📡 Handy-Funkgerät" in h and "Mein bLager/b" in h and 'class="strip"' in h
-        assert [h.index('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/")] == sorted(h.index('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/")), "4.19.1: MoveEye · Karte · Spielecke · Funk · Sim"
+        assert 'href="Funk/"' not in h and 'href="Sim/"' in h and "Handy-Funkgerät" not in h and "Mein bLager/b" in h and 'class="strip"' in h
+        pos = [h.index('href="%s"' % x) for x in ("Sim/?grossvater=1", "Spiele/", "demo/testen", "demo/", "Sim/", "Info/")]
+        assert pos == sorted(pos), "02.01.2027: Gamen (Karte · Spielecke), MoveEye testen (Testen · MoveEye · Sim), Besucherseite"
         assert "📷 MoveEye" in h and "🗺️ Die Karte des Grossvaters" in h and '"btn.g": "🗺️ La carte du grand-père"' in h, "4.19.1: the links of HP_LINKS in 5 languages"
         assert 'class="mweye"' in h and "mws-b" in h and 'class="mws-p"' in h and "prefers-reduced-motion" in h, "4.19.1 / 22.11.2026: animated symbol at the title"
         assert not re.search(r'(?:src|href|srcset)="(?:https?:)?//', h) and "@import" not in h and "fonts.g" not in h, "no external resources"
-        assert h.index('href="Funk/"') < h.index('id="sc"'), "the buttons right under the title picture"
+        assert h.index('class="kopf"') < h.index('class="wahl"') < h.index('href="Info/"') < h.index('class="cap1"') < h.index('id="sc"'), "strip, choice, tiles, then the pictures"
         assert '"titel.line"' not in h.split("var T=", 1)[1].split(",l=", 1)[0], "own text: in every language"
         CFG["hp_start_variant"] = "A"
         pa = [it["path"] for it in hp_fixed_items()]
@@ -1044,4 +1044,4 @@ def startbilder_selftest():
 
 SELFTEST_EXTRA.append(("Start page: own pictures (A / B, focus, without EXIF, Startbilder/ on the web space) (639zzzzf)", startbilder_selftest))
 '''
-zd_exec(SB_PY and "\n" * 62 + SB_PY, "639zzzzf_startbilder.py")   # line 63 of SB_PY = line 63: the line numbers are those of this file
+zd_exec(SB_PY and "\n" * 65 + SB_PY, "639zzzzf_startbilder.py")   # line 66 of SB_PY = line 66: the line numbers are those of this file

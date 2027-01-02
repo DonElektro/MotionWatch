@@ -489,8 +489,10 @@ def lauf(datei, tmp):
     ok(ns["hp_auto_tick"]() is True, "Schalter an: automatisch ein Lauf")
     warte(HP)
     j = api("admin")[1]
-    ok([x[2] for x in W.uploads()[n0:]] == ["index.html"] and b"Funk/" in W.files["index.html"] and "index.html" in ns["hp_state"]()["up"],
-       f"Startseite an: index.html hochgeladen ({[x[2] for x in W.uploads()[n0:]]})")
+    neu = [x[2] for x in W.uploads()[n0:]]                  # 02.01.2027: dazu die sieben Bilder der Auswahl und der Kacheln, die Seite zuletzt
+    ok(neu[-1] == "index.html" and len(neu) == 8 and all(re.fullmatch(r"Startbilder/hp-[a-z-]+-[0-9a-f]{10}\.webp", p) and (p.encode() in W.files["index.html"]) == ("labor" not in p and "spiele" not in p) for p in neu[:-1])
+       and b'href="Funk/"' not in W.files["index.html"] and W.files.get("Funk/index.html") == funk["index.html"] and "index.html" in ns["hp_state"]()["up"],
+       f"Startseite an: index.html und ihre Bilder hochgeladen ({[x[2] for x in W.uploads()[n0:]]})")
     ok(any(r["line"].startswith("/: 200") for r in fmt(ns, j)["rows"]), "Startseite an: Prüfung mit /")
     ix = W.files["index.html"].decode("utf-8")              # 4.17.0 (Besitzer): MoveEye beim Host und das Spiel direkt
     ok('href="demo/"' in ix and 'href="Sim/?grossvater=1"' in ix and "📷 MoveEye" in ix and "Die Karte des Grossvaters" in ix,
@@ -498,8 +500,8 @@ def lauf(datei, tmp):
     tj = re.search(r"var T=(\{.*?\}),l=", ix, re.S)
     nt = len(ns["hp_tiles_tx"]())
     ok(tj and sorted(json.loads(tj.group(1))) == ["en", "fr", "it", "rm"] and all(len(v) == nt for v in json.loads(tj.group(1)).values())
-       and ix.count('class="tile t-') == 5 and "t-p" not in ix.split("</style>")[1] and "demo/party" not in ix and 'href="Info/"' in ix and "ℹ️ Besucherseite" in ix,
-       "Startseite: 5 Kacheln (ohne 🎲 Spielecke, solange die Spiele nicht hochgeladen sind; ℹ️ Besucherseite → Info/), je %d Texte in en / fr / it / rm (Deutsch im HTML)" % nt)
+       and ix.count('class="tile t-') == 4 and "tile t-p" not in ix.split("</style>")[1] and "demo/party" not in ix and 'href="Info/"' in ix and "ℹ️ Besucherseite" in ix,
+       "Startseite: 4 Kacheln (ohne 📡 Funkgerät, ohne 🎲 Spielecke, solange die Spiele nicht hochgeladen sind; ℹ️ Besucherseite → Info/), je %d Texte in en / fr / it / rm (Deutsch im HTML)" % nt)
     ok('href="Sim/?grossvater=1" data-t="gv.all"' in ix and "kapitel=" not in ix and "roboter=1" not in ix and "🤖" not in ix.split("<script>")[0],
        "Simulator für den Browser noch nicht veröffentlicht: nur «▶ Ganzes Spiel», keine Kapitel, keine Kachel «🤖 Roboter-Labor»")
     code, j = api("admin", {"action": "start_on", "on": False})
@@ -591,10 +593,10 @@ def lauf(datei, tmp):
     ok(want == [1, 2, 3, 4, 5, 6] and ns["hp_gv_kapitel"]("3.127.0") == want + [7] and ns["hp_gv_kapitel"]("3.153.0") == [n for n, _v in ns["HP_GV_KAPITEL"]] == want + [7, 8] and all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in want)
        and "kapitel=%d" % (len(want) + 1) not in ix, f"Sim 3.95.0: Kapitel-Knöpfe {want} (Parameter «kapitel»)")
     ok(ns["hp_gv_kapitel"]("3.76.0") == [] and ns["hp_gv_kapitel"]("") == [], "Sim 3.76.0 (ohne «kapitel»): keine Kapitel-Knöpfe")
-    ok('<a class="tile t-r" href="Sim/?roboter=1">' in ix and ix.count('class="tile t-') == 6 and "🤖 Roboter-Labor" in ix
-       and "Segment-Roboter mit Physik ausprobieren (am PC)" in ix and '"btn.rs": "Try out the segment robot with physics (on a PC)"' in ix
+    ok('<a class="tile t-r" href="Sim/?roboter=1">' in ix and ix.count('class="tile t-') == 5 and "🤖 Roboter-Labor" in ix
+       and "Roboter mit Physik ausprobieren (am PC)" in ix and '"btn.rs": "Try out robots with physics (on a PC)"' in ix
        and ix.index('href="Sim/"') < ix.index('href="Sim/?roboter=1"') < ix.index('href="Info/"'),
-       "Sim 3.95.0: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 (6 Kacheln, nach dem Simulator, 5 Sprachen)")
+       "Sim 3.95.0: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 (5 Kacheln, nach dem Simulator, 5 Sprachen)")
     rs = ns["HP_ROBOTER_SIM"]
     ok(not ns["hp_roboter"]("3.79.0") and ns["hp_roboter"](rs) and not ns["hp_roboter"]("") and "roboter=1" not in ns["hp_index_html"]([], ns["hp_roboter"]("3.79.0")),
        f"Kachel «Roboter-Labor» erst ab Sim {rs} (3.79.0 kennt ?roboter=1 nicht)")

@@ -4,11 +4,12 @@
 #@    hp_index_html(), HpErr
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/homepage_test.py, werkzeuge/spiele_web_test.py, werkzeuge/hp_nur_text_test.py, werkzeuge/mikrofon_info_test.py, werkzeuge/roboter_web_browser_test.py,
+#@ Tests: werkzeuge/homepage_test.py, werkzeuge/hp_auswahl_test.py, werkzeuge/spiele_web_test.py, werkzeuge/hp_nur_text_test.py, werkzeuge/mikrofon_info_test.py, werkzeuge/roboter_web_browser_test.py,
 #@    homepage_selftest, mic_info_selftest
 #@ Entscheide: MoveEye lädt die öffentlichen Seiten selbst auf den Webspace (Besitzer 14.11.2026); Startseite noch nicht,
 #@    Simulator und Funk ja (15.11.2026); Roboter-Labor als eigene Seite (Besitzer 28.11.2026);
-#@    Spiele auf der Homepage selbst, kein Link zum Raspberry Pi (Besitzer 22.12.2026)
+#@    Spiele auf der Homepage selbst, kein Link zum Raspberry Pi (Besitzer 22.12.2026);
+#@    Startseite mit der Auswahl «Gamen» / «MoveEye testen», Funkgerät ohne Kachel (Besitzer 02.01.2027, Nr. moveeye-17)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (14.11.2026): MoveEye lädt seine öffentlichen Seiten selbst auf seinen Webspace, damit er es nicht
 # von Hand machen muss. Schnittstelle des Webspace (Bildschirmfoto des Besitzers), Grundadresse ab Werk https://kevlaschef.com:
@@ -123,7 +124,7 @@ _HP_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,60}\.[a-z0-9]{1,12}$")
 
 _HP_TYPES = {"html": ("text/html",), "js": ("text/javascript", "application/javascript", "application/x-javascript"),
              "css": ("text/css",), "svg": ("image/svg+xml",),
-             "wasm": ("application/wasm",), "png": ("image/png",), "webmanifest": ("application/manifest+json", "application/json")}
+             "wasm": ("application/wasm",), "png": ("image/png",), "webp": ("image/webp",), "webmanifest": ("application/manifest+json", "application/json")}
 
 
 class HpErr(Exception):
@@ -305,6 +306,9 @@ def _hp_item(path, data):
 HP_START = "index.html"                                    # the start page: only with the switch hp_start_on
 HP_PARTS = ("start", "funk", "sim", "info", "spiele")       # the parts, each with its switch hp_<part>_on (22.11.2026: + info, 22.12.2026: + spiele)
 _HP_PART_DIR = {"start": "", "funk": "Funk/", "sim": "Sim/", "info": "Info/", "spiele": "Spiele/"}   # the address of each part (below /moveeye/)
+HP_BILD_DIR = "Startbilder/"                                # the pictures of the start page (02.01.2027; 639zzzzf: + the owner's own photos)
+HP_BILD_NAMEN = ("welt-gamen", "welt-testen", "kachel-grossvater", "kachel-spiele", "kachel-moveeye", "kachel-sim", "kachel-labor")   # 639zzzh_bilder
+HP_KACHEL_BILD = {"g": "kachel-grossvater", "p": "kachel-spiele", "m": "kachel-moveeye", "s": "kachel-sim", "r": "kachel-labor"}
 HP_INFO = "Info/index.html"                                 # the visitor page (product page of /info/, 620)
 _HP_INFO_CACHE = {}
 
@@ -366,7 +370,7 @@ def hp_start_on():
 
 def hp_part(p):
     """the part a path on the web space belongs to: "start", "funk", "sim", "info" or None"""
-    return "start" if p == HP_START else "funk" if p.startswith("Funk/") else "sim" if p.startswith(("Sim/", HP_ROBOTER_DIR, HP_GV_DIR)) \
+    return "start" if p == HP_START or p.startswith(HP_BILD_DIR) else "funk" if p.startswith("Funk/") else "sim" if p.startswith(("Sim/", HP_ROBOTER_DIR, HP_GV_DIR)) \
         else "info" if p.startswith("Info/") else "spiele" if p.startswith(HP_SPIELE_DIR) else None
 
 
@@ -375,7 +379,7 @@ def hp_any_on():
 
 
 def hp_fixed_items():
-    out = [_hp_item(HP_START, hp_index_html().encode("utf-8"))] if hp_part_on("start") else []
+    out = [_hp_item(HP_START, hp_index_html().encode("utf-8"))] + hp_bild_items() if hp_part_on("start") else []
     if hp_part_on("funk"):
         out += [_hp_item("Funk/" + n, b) for n, b in sorted(hp_funk_files().items())]
     out += [_hp_item("Sim/test.html", HP_TEST_HTML.encode("utf-8"))] if hp_part_on("sim") else []
@@ -683,7 +687,7 @@ def _hp_put(it):
 
 
 def _hp_ours(p):
-    return p == "index.html" or p.startswith(("Funk/", "Sim/", "Info/", HP_ROBOTER_DIR, HP_GV_DIR, HP_SPIELE_DIR))
+    return p == "index.html" or p.startswith((HP_BILD_DIR, "Funk/", "Sim/", "Info/", HP_ROBOTER_DIR, HP_GV_DIR, HP_SPIELE_DIR))
 
 
 def hp_publish(auto=False):
@@ -1356,17 +1360,26 @@ HP_LINKS = (
       "Morse et protocole propre, fonctionne aussi hors ligne", "Morse e protocollo proprio, funziona anche offline",
       "Morse ed agen protocol, funcziuna er offline")),
     ("Sim/", "s", ("🎮 Simulator (Demo)", "🎮 Simulator (demo)", "🎮 Simulateur (démo)", "🎮 Simulatore (demo)", "🎮 Simulatur (demo)"),
-     ("Im Browser, ohne Verbindung zu MoveEye · ca. 80 MB", "In the browser, without a connection to MoveEye · about 80 MB",
-      "Dans le navigateur, sans connexion à MoveEye · env. 80 Mo", "Nel browser, senza connessione a MoveEye · ca. 80 MB",
-      "En il browser, senza colliaziun cun MoveEye · ca. 80 MB")),
+     ("Im Browser, ca. 80 MB", "In the browser, about 80 MB", "Dans le navigateur, env. 80 Mo", "Nel browser, ca. 80 MB", "En il browser, ca. 80 MB")),
     ("Sim/?roboter=1", "r", ("🤖 Roboter-Labor", "🤖 Robot lab", "🤖 Labo du robot", "🤖 Laboratorio robot", "🤖 Labor dal robot"),
-     ("Segment-Roboter mit Physik ausprobieren (am PC)", "Try out the segment robot with physics (on a PC)",
-      "Essayer le robot à segments avec physique (sur PC)", "Provare il robot a segmenti con fisica (al PC)",
-      "Empruvar il robot da segments cun fisica (al PC)")),
+     ("Roboter mit Physik ausprobieren (am PC)", "Try out robots with physics (on a PC)", "Essayer des robots avec physique (sur PC)",
+      "Provare robot con fisica (al PC)", "Empruvar robots cun fisica (al PC)")),
     ("Info/", "i", ("ℹ️ Besucherseite", "ℹ️ Visitor page", "ℹ️ Page visiteurs", "ℹ️ Pagina visitatori", "ℹ️ Pagina per visitaders"),
-     ("Was MoveEye kann, Pakete und Anfrage", "What MoveEye can do, packages and enquiry", "Ce que MoveEye sait faire, offres et demande",
-      "Cosa sa fare MoveEye, pacchetti e richiesta", "Tge che MoveEye sa, pachets e dumonda")),
+     ("Was MoveEye kann", "What MoveEye can do", "Ce que MoveEye sait faire", "Cosa sa fare MoveEye", "Tge che MoveEye sa")),
 )
+# Nr. moveeye-17 (Besitzer 02.01.2027, Bild 1 «Umschalten»): at the top the choice between two worlds like in the simulator
+# (simulator3d/scripts/gamen_start.gd, same words), below only the tiles of the chosen world, the visitor page always last.
+# #gamen / #testen in the address choose directly, otherwise the last choice (localStorage), otherwise «Gamen». Without
+# JavaScript both groups are there. The phone radio has no tile any more - Funk/ and its switch hp_funk_on stay as they are, its
+# line in HP_LINKS and its symbol stay too (HP_NO_TILE).
+# «ca. 80 MB»: sim-web.zip of Sim 3.159.0 has 147 MB and holds index.pck twice (whole and in parts) - the page loads it once.
+HP_WELTEN = (("gamen", ("g", "p")), ("testen", ("m", "s", "r")))
+HP_NO_TILE = ("f",)
+HP_WAHL_TX = {                                               # (de, en, fr, it, rm)
+    "btn.wl": ("Was möchtest du machen?", "What would you like to do?", "Que veux-tu faire ?", "Cosa vuoi fare?", "Tge vuls ti far?"),
+    "btn.wgamen": ("🎮 Gamen", "🎮 Play", "🎮 Jouer", "🎮 Gioca", "🎮 Giugar"),
+    "btn.wtesten": ("📷 MoveEye testen", "📷 Test MoveEye", "📷 Tester MoveEye", "📷 Prova MoveEye", "📷 Testar MoveEye"),
+}
 # «Die Karte des Grossvaters»: the chapters with a button of their own (Sim/?grossvater=1&kapitel=N - the name of the parameter as
 # in the simulator, simulator3d/scripts/web.gd) and per chapter the first simulator number that has it in the browser WITH the
 # parameter «kapitel». A chip only appears when the released browser simulator (signed, SIM3D_WEB) is at least that number;
@@ -1426,6 +1439,17 @@ HP_VIEW_TX = {                                               # the switch «Ansi
     "btn.vst": ("Symbol + Text", "Symbol + text", "Symbole + texte", "Simbolo + testo", "Simbol + text"),
     "btn.vs": ("Nur Symbol", "Symbol only", "Symbole seul", "Solo simbolo", "Mo simbol"),
 }
+HP_WAHL_JS = r"""(function(){var K="mw.hp.welt",M=document.currentScript&&document.currentScript.closest("main");if(!M)return;
+var B=[].slice.call(M.querySelectorAll(".wahl button")),N=B.map(function(b){return b.getAttribute("data-w")});
+function hs(){var h=location.hash.slice(1).toLowerCase();return N.indexOf(h)<0?null:h}
+function rd(){try{return localStorage.getItem(K)}catch(e){return null}}
+function wr(v){try{localStorage.setItem(K,v)}catch(e){}}
+function set(w){if(N.indexOf(w)<0)w=N[0];M.classList.add("js");N.forEach(function(n,i){var on=n===w;M.classList.toggle("w-"+n,on);
+B[i].setAttribute("aria-selected",on?"true":"false");B[i].tabIndex=on?0:-1})}
+function pick(i){M.classList.add("an");set(N[i]);wr(N[i]);if(hs())try{history.replaceState(null,"","#"+N[i])}catch(e){}}
+B.forEach(function(b,i){b.addEventListener("click",function(){pick(i)});
+b.addEventListener("keydown",function(e){var k={ArrowLeft:0,ArrowRight:1,Home:0,End:1}[e.key];if(k===undefined)return;e.preventDefault();pick(k);B[k].focus()})});
+addEventListener("hashchange",function(){var h=hs();if(h)set(h)});set(hs()||rd())})();"""
 # the switch, last item of <main> (so every variant of 639zzzzf has it, also where a test swaps <main>): the script waits for
 # DOMContentLoaded - the language script of the page has translated the texts by then; without localStorage: «Text»
 # (30.11.2026: default «Text», new key; the switch is hidden except in the admin's preview /startbilder/vorschau)
@@ -1489,37 +1513,73 @@ def hp_tiles_tx():
     """every text of the tiles: data-t key -> (de, en, fr, it, rm)"""
     d = {}
     for _h, k, t, s in HP_LINKS:
-        d["btn." + k], d["btn.%ss" % k] = t, s
+        if k not in HP_NO_TILE:
+            d["btn." + k], d["btn.%ss" % k] = t, s
+    d.update(HP_WAHL_TX)
     d.update(HP_GV_TX)
     d.update(HP_VIEW_TX)                                     # 28.11.2026: the switch «Ansicht»
     d.update(HP_TEST_TX)
     return d
 
 
-def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None, gv_eigen=None, spiele=None):
-    """the tiles of the start page (HP_LINKS) in one language, texts with data-t (the script of the page translates them);
+def hp_bild(k):
+    """a picture of the start page that comes with MoveEye (639zzzh_bilder): (width, height, WebP bytes) or None"""
+    import base64
+    try:
+        w, h, b = HP_BILDER[k]
+        b = base64.b64decode(b)
+        return (w, h, b) if b[:4] == b"RIFF" else None
+    except (KeyError, NameError, TypeError, ValueError):
+        return None
+
+
+def hp_bild_pfad(k):
+    """its address on the web space: Startbilder/hp-<name>-<checksum>.webp (part «start»); "" without the picture"""
+    import hashlib
+    b = hp_bild(k)
+    return "%shp-%s-%s.webp" % (HP_BILD_DIR, k, hashlib.sha256(b[2]).hexdigest()[:10]) if b else ""
+
+
+def hp_bild_items():
+    return [_hp_item(hp_bild_pfad(k), hp_bild(k)[2]) for k in HP_BILD_NAMEN if hp_bild(k)]
+
+
+def _hp_img(k, url, attr='loading="lazy"'):
+    """<img> of a picture (decorative: the text stands next to it), "" without it - then the colours of the box stay"""
+    import html as _h
+    b, u = hp_bild(k), url(k)
+    return '<img src="%s" width="%d" height="%d" alt="" %s decoding="async" draggable="false">' % (_h.escape(u, quote=True), b[0], b[1], attr) if b and u else ""
+
+
+def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None, gv_eigen=None, spiele=None, bild=None):
+    """the choice «Gamen» / «MoveEye testen» and the tiles of the start page (HP_LINKS, HP_WELTEN) in one language, texts with
+    data-t (the script of the page translates them);
     the game «g»: no link of its own but «▶ Ganzes Spiel» and one chip per chapter (kap, default hp_gv_kapitel());
     the robot lab «r» only with rob (default hp_roboter()); rob_eigen (default hp_roboter_web()): the tile opens the lab of
     its own in Roboter/ (28.11.2026) - straight into the lab, without loading the whole simulator first; gv_eigen (default
     hp_grossvater_web()): «▶ Ganzes Spiel» and the chapters open the game of its own in Grossvater/ (29.11.2026);
-    spiele (default hp_spiele_tile()): the tile of the games (Spiele/, 22.12.2026)"""
+    spiele (default hp_spiele_tile()): the tile of the games (Spiele/, 22.12.2026);
+    bild(name): the address of a picture (default hp_bild_pfad; the preview of MoveEye has its own)"""
     import html as _h
     i = _HP_LANGS.index(L) if L in _HP_LANGS else 0
     kap = hp_gv_kapitel() if kap is None else kap
     rob_eigen = hp_roboter_web() if rob_eigen is None else rob_eigen
     rob = (hp_roboter() or rob_eigen) if rob is None else rob
     gv_eigen = hp_grossvater_web() if gv_eigen is None else gv_eigen
+    bild = bild or hp_bild_pfad
     e = lambda x: _h.escape(x, quote=True)
-    out = []
+    out = {}
     for href, k, t, s in HP_LINKS:
-        if k == "r" and not rob or k == "p" and not (hp_spiele_tile() if spiele is None else spiele):
+        if k in HP_NO_TILE or k == "r" and not rob or k == "p" and not (hp_spiele_tile() if spiele is None else spiele):
             continue
         if k == "r" and rob_eigen:
             href = HP_ROBOTER_DIR
         head = '<span class="tt" id="t-%s" data-t="btn.%s">%s</span><small data-t="btn.%ss">%s</small>' % (k, k, e(t[i]), k, e(s[i]))
-        head = HP_SYM_SVG % HP_SYM.get(k, "") + head            # 28.11.2026: the symbol (a motion sketch) before the texts
+        # 28.11.2026: the symbol (a motion sketch) before the texts; 02.01.2027: the picture (view «Text»)
+        head = HP_SYM_SVG % HP_SYM.get(k, "") + ('<span class="bild b-%s">%s</span>' % (k, _hp_img(HP_KACHEL_BILD[k], bild)) if k in HP_KACHEL_BILD else "") \
+            + '<span class="txt">%s</span>' % head
         if k != "g":
-            out.append('<a class="tile t-%s" href="%s">%s</a>' % (k, e(href), head))
+            out[k] = '<a class="tile t-%s" href="%s">%s</a>' % (k, e(href), head)
             continue
         kap_href = (HP_GV_DIR + "?kapitel=%d") if gv_eigen else (href + "&kapitel=%d")
         if gv_eigen:
@@ -1527,68 +1587,84 @@ def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None, gv_eigen=None, spi
         chips = '<a class="chip go" href="%s" data-t="gv.all">%s</a>' % (e(href), e(HP_GV_TX["gv.all"][i]))
         if kap:
             kw = e(HP_GV_TX["gv.kap"][i])
-            chips += '<span class="kl" data-t="gv.kap">%s</span>' % kw + "".join(
-                '<a class="chip" href="%s"><span class="kw" data-t="gv.kap">%s</span><b>%d</b></a>' % (e(kap_href % n), kw, n) for n in kap)
-        out.append('<div class="tile t-g">%s<div class="chips" role="group" aria-labelledby="t-g">%s</div></div>' % (head, chips))
-    cl = "".join(c for c, k in ((" mp", "t-p"), (" mr", "t-r")) if any('class="tile %s"' % k in x for x in out))
+            chips += "".join('<a class="chip" href="%s"><span class="kw" data-t="gv.kap">%s</span><b>%d</b></a>' % (e(kap_href % n), kw, n) for n in kap)
+        out[k] = '<div class="tile t-g">%s<div class="chips" role="group" aria-labelledby="t-g">%s</div></div>' % (head, chips)
     test = '<a class="testb" href="%s" data-t="btn.test">%s</a>' % (HP_TEST_LINK, e(HP_TEST_TX["btn.test"][i]))
-    return '<main class="tiles n%d%s v-t">' % (len(out), cl) + test + "".join(out) + hp_view_html(i) + '</main>'
+    wahl = "".join('<button type="button" role="tab" class="h h-%s" id="wt-%s" data-w="%s" aria-controls="wp-%s" aria-selected="%s"><span class="hb">%s</span>'
+                   '<span class="s" data-t="btn.w%s">%s</span></button>'
+                   % (w, w, w, w, "false" if n else "true", _hp_img("welt-" + w, bild, 'fetchpriority="high"'), w, e(HP_WAHL_TX["btn.w" + w][i]))
+                   for n, (w, _ks) in enumerate(HP_WELTEN))
+    grp = ""
+    for w, ks in HP_WELTEN:
+        x = [out[k] for k in ks if k in out]
+        grp += '<div class="grp g-%s k%d" role="tabpanel" id="wp-%s" aria-labelledby="wt-%s">%s</div>' % (w, len(x), w, w, (test if w == "testen" else "") + "".join(x))
+    return ('<main class="tiles n%d v-t"><span class="vh" id="wahl-l" data-t="btn.wl">%s</span><div class="wahl" role="tablist" aria-labelledby="wahl-l">%s</div>'
+            % (len(out), e(HP_WAHL_TX["btn.wl"][i]), wahl)) + grp + out["i"] + "<script>" + HP_WAHL_JS + "</script>" + hp_view_html(i) + '</main>'
 
 
-# the tiles (simple page and every variant of 639zzzzf): one screen high together with the title (.first), clamp() by width AND
-# height (--vh: svh where the browser has it - the visible height on phones with the address bar)
-# 7 tiles (.n7, with «🤖 Roboter-Labor»; 22.12.2026 + «🎲 Spielecke»): on the phone game corner | phone radio and robot lab | visitor
-# page side by side (title only) - five rows as with 6 tiles before; from 1000 px two rows of four (the game tile over two).
-# 22.12.2026: classes .mp (with «🎲 Spielecke») and .mr (with the robot lab) make the pairs; 5 tiles (.n5): the visitor page wider.
-# 6 tiles (.n6, without the robot lab): on the phone only game corner | phone radio, from 1000 px two rows of three. The chips of the chapters: on narrow tiles always ONE line (the number chips
-# shrink, at most 40 px), below 320 px without the word «Kapitel» - the fonts differ (CI runner: the row wrapped at 390 px)
-# 24.12.2026 («Testen» on top): on phones tighter gaps and a lower title picture (639zzzzf .hero), so that all tiles stay in the
-# first view at 390 x 844 in every language and with wider fonts; «Testen» at least 44 px high
+# the choice and the tiles (simple page and every variant of 639zzzzf): one screen high together with the strip at the top
+# (.first, --vh: svh where the browser has it - the visible height on phones with the address bar). The choice (.wahl) takes what
+# is left, at most 37.5 % of the height: nothing to scroll on an iPhone with the bars of Safari (390 x 664, 375 x 553) and on a PC
+# from 650 px height. Phone: tiles as rows with a small picture; from 700 x 560 px: cards side by side with a large picture.
+# The number chips of the chapters: always ONE line on narrow tiles (they shrink), below 300 px «Ganzes Spiel» above them.
+# Views «Symbol + Text» / «Nur Symbol» (only in the admin's preview): the sketch instead of the picture.
 HP_TILES_CSS = r""":root{--vh:1vh}@supports (height:1svh){:root{--vh:1svh}}
-.tiles{display:grid;grid-template-columns:1fr;gap:clamp(7px,calc(1.3*var(--vh)),14px);width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box;
- padding:clamp(10px,calc(2*var(--vh)),22px) 16px clamp(12px,calc(2.4*var(--vh)),26px)}
-.tile{display:block;min-width:0;padding:clamp(9px,calc(1.7*var(--vh)),18px) clamp(12px,1.6vw,18px);border-radius:14px;background:var(--card,#1d2229);
- color:var(--fg,#e8eaed);text-decoration:none;border:1px solid var(--line,#2c333c);overflow-wrap:anywhere;box-sizing:border-box;
- font-size:clamp(15px,calc(2.3*var(--vh)),17px);line-height:1.3}
+.first{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;box-sizing:border-box}
+.kopf{position:relative;flex:none;overflow:hidden;height:calc(56px + env(safe-area-inset-top));box-sizing:border-box;background:#0b0d10;color:#fff;
+ padding:env(safe-area-inset-top) max(16px,calc((100vw - 1100px)/2 + 2px)) 0;display:flex;align-items:center;gap:2px 18px}
+.kopf>img,.kopf>svg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.kopf::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,13,.78),rgba(8,10,13,.25))}
+.kopf h1,.kopf p{position:relative;z-index:2;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.6)}.kopf h1{font-size:26px;line-height:1.15;font-weight:700;white-space:nowrap}
+.tiles{display:flex;flex-direction:column;flex:1 1 auto;gap:8px;width:100%;max-width:1128px;margin:0 auto;box-sizing:border-box;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wahl{position:relative;flex:1 1 104px;min-height:104px;max-height:calc(37.5*var(--vh));border-radius:16px;overflow:hidden;background:#fff}
+.wahl .h{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;width:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.h-gamen{left:0}.wahl .h-testen{left:50%}
+.hb{position:absolute;top:-1px;bottom:-1px}.hb img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
+.h-gamen .hb{left:0;width:108%;clip-path:polygon(0 0,100% 0,85% 100%,0 100%);background:linear-gradient(#8a5a3a,#3a2a26)}.h-gamen img{object-position:18% 50%}
+.h-testen .hb{right:0;width:107%;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);background:linear-gradient(#26395c,#12242a)}.h-testen img{object-position:27% 50%}
+.js.w-gamen .h-testen .hb,.js.w-testen .h-gamen .hb{filter:brightness(.55) saturate(.8)}
+.h .s{position:absolute;z-index:3;bottom:12px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;padding:4px 14px;border-radius:14px;
+ font-weight:700;font-size:16px;line-height:1.2;color:#fff;border:2px solid;white-space:nowrap}
+.h-gamen .s{left:10%;background:rgba(240,122,31,.95);border-color:#fff}.h-testen .s{right:10%;background:rgba(11,32,54,.9);border-color:#63c7ff}
+.js.w-gamen .h-testen .s,.js.w-testen .h-gamen .s{opacity:.82}.wahl .h:hover .s{opacity:1}
+.wahl .h:focus-visible .s{box-shadow:0 0 0 3px #111418,0 0 0 6px #e8a54b;opacity:1}.tiles:not(.js) .h{pointer-events:none}
+.grp{display:flex;flex-direction:column;gap:8px;flex:none}.js.w-gamen .g-testen,.js.w-testen .g-gamen{display:none}
+.testb{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;box-sizing:border-box;border-radius:14px;background:#e8a54b;color:#15181c;
+ font-weight:600;font-size:15px;line-height:1.2;text-align:center;text-decoration:none}.testb:hover{background:#f0b765}
+.tile{position:relative;display:flex;align-items:center;gap:8px 11px;min-width:0;padding:8px;border-radius:14px;background:var(--card,#1d2229);color:var(--fg,#e8eaed);
+ text-decoration:none;border:1px solid var(--line,#2c333c);overflow-wrap:anywhere;box-sizing:border-box;font-size:16px;line-height:1.25}
 a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:focus-visible{box-shadow:0 0 0 3px #e8a54b;outline:none}
-.tiles>.testb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(6*var(--vh)),52px);padding:4px 14px;box-sizing:border-box;
- border-radius:14px;background:#e8a54b;color:#15181c;font-weight:600;font-size:clamp(14px,calc(2.3*var(--vh)),17px);line-height:1.2;text-align:center;text-decoration:none}
-.testb:hover{background:#f0b765}
-.tile .tt{display:block}.tile small{display:block;color:var(--mut,#9aa3ad);margin-top:3px;font-size:clamp(12.5px,calc(1.9*var(--vh)),14.5px)}
-.t-g{container:gv/inline-size}
-.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:clamp(6px,calc(1.1*var(--vh)),10px)}
-.chip{display:inline-flex;align-items:center;gap:.3em;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #3a434e;background:#262c35;
+.bild{flex:none;width:84px;height:60px;border-radius:9px;overflow:hidden;background:linear-gradient(150deg,#46607f,#1c2733)}.b-g,.b-p{background:linear-gradient(150deg,#c98b5a,#3a2a26)}
+.bild img{display:block;width:100%;height:100%;object-fit:cover}
+.txt{flex:1;min-width:0}.tile .tt{display:block;font-weight:600}.tile small{display:block;color:var(--mut,#9aa3ad);margin-top:2px;font-size:13px}
+.t-g{flex-wrap:wrap;container:gv/inline-size}.t-g .txt{flex:1 1 0}
+.chips{display:flex;align-items:center;gap:6px;width:100%}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:.3em;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #3a434e;background:#262c35;
  color:var(--fg,#e8eaed);text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box}
-.chip b{font-weight:600}.chip:hover{border-color:#5a6573}
-.chip.go{background:#e8a54b;border-color:#e8a54b;color:#15181c;font-weight:600}.chip.go:hover{background:#f0b765}
-.kl{display:none;font-size:13px;color:var(--mut,#9aa3ad);margin-left:4px}
-@container gv (max-width:430px){.kl{display:inline;margin-left:2px;flex:none}.chip .kw{display:none}.chips{gap:4px;flex-wrap:nowrap}.chip.go{flex:none}
- .chip:not(.go){flex:1 1 0;min-width:0;max-width:40px;justify-content:center;padding:0 4px}}
-@container gv (max-width:319px){.kl{display:none}}
-@media (max-width:599px){.tiles{grid-template-columns:repeat(24,1fr);column-gap:0}.tiles>.tile{grid-column:1/-1}.mp>.t-p{grid-column:1/12;margin-right:3px}.mp>.t-f{grid-column:12/-1;margin-left:4px}
- .mr>.t-r{grid-column:1/13;margin-right:4px}.mr>.t-i{grid-column:13/-1;margin-left:4px}.mp>.t-p,.mp>.t-f,.mr>.t-r,.mr>.t-i{padding-left:10px;padding-right:8px}.tiles.v-st{row-gap:5px}
- .mp>.t-p small,.mp>.t-f small,.mr>.t-r small,.mr>.t-i small{display:none}}
-@media (min-width:600px){.tiles{grid-template-columns:1fr 1fr}.n5>.t-i,.n7>.t-i{grid-column:1/-1}}
-@media (min-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}.tiles.n7{grid-template-columns:repeat(4,1fr)}.n7>.t-g{grid-column:span 2}.n7>.t-i{grid-column:auto}.n5>.t-i{grid-column:span 2}}
-@media (max-height:520px) and (orientation:landscape){.tile small{display:none}}
-.sym{float:left;width:2.35em;height:2.35em;margin:.05em .65em 0 0;fill:none;stroke:var(--sym,#f3c37a);stroke-width:2.6;stroke-linecap:round;
- stroke-linejoin:round;overflow:visible}.sym .f{fill:var(--sym,#f3c37a);stroke:none}.sym .d{stroke-width:1.8;opacity:.6}
-.tile small{overflow:hidden}.t-g .chips{clear:both}
-@media (max-width:599px){.mp>.t-p .sym,.mp>.t-f .sym,.mr>.t-r .sym,.mr>.t-i .sym{float:none;display:block;margin:0 0 5px}
- .mr>.t-r .tt,.mr>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-@media (max-height:520px) and (orientation:landscape){.sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
-.tiles.v-t .sym{display:none}
-@media (max-width:599px){.tiles{row-gap:clamp(6px,calc(.95*var(--vh)),10px);padding-top:clamp(8px,calc(1.4*var(--vh)),14px);padding-bottom:clamp(10px,calc(1.5*var(--vh)),16px)}
- .tiles>.tile{padding-top:clamp(9px,calc(1.4*var(--vh)),14px);padding-bottom:clamp(9px,calc(1.4*var(--vh)),14px)}
- .v-st>.testb{padding:2px 12px}.tiles.v-st>.tile{padding-top:8px;padding-bottom:8px}}
-.v-s .tile .tt,.v-s .tile small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.v-s .tile{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;text-align:center}
-.v-s .sym,.v-s>.tile .sym,.v-s.n7>.t-r .sym,.v-s.n7>.t-i .sym{float:none;margin:0;width:clamp(36px,calc(6.5*var(--vh)),56px);height:clamp(36px,calc(6.5*var(--vh)),56px)}
-.v-s .t-g .chips{margin-top:0;clear:none}
-.tiles.v-s{grid-template-columns:repeat(4,1fr);column-gap:7px}.tiles.v-s.n7{grid-template-columns:repeat(5,1fr)}.v-s.n7>.tile{padding-left:4px;padding-right:4px}
-.tiles.v-s>.tile,.v-s.n7>.t-r,.v-s.n7>.t-i{grid-column:auto;margin:0}.tiles.v-s>.t-g{grid-column:span 3}.tiles.v-s.n7>.t-g{grid-column:span 4}
-@media (min-width:1000px){.tiles.v-s{grid-template-columns:repeat(7,1fr)}.tiles.v-s.n7{grid-template-columns:repeat(8,1fr)}.tiles.v-s>.t-g,.tiles.v-s.n7>.t-g{grid-column:span 2}}
-.vsw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--mut,#9aa3ad)}
+.chip b{font-weight:600}.chip:hover{border-color:#5a6573}.chip.go{flex:none;background:#e8a54b;border-color:#e8a54b;color:#15181c;font-weight:600}.chip.go:hover{background:#f0b765}
+.v-t .chip.go::after{content:"";position:absolute;inset:0 0 50px}
+.chip .kw{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.chip:not(.go){flex:1 1 0;min-width:0;max-width:40px;padding:0 2px}
+@container gv (max-width:430px){.chips{gap:4px}}
+@container gv (max-width:300px){.chips{flex-wrap:wrap}.chip.go{flex:1 1 100%}.chip:not(.go){max-width:none}.v-t .chip.go::after{bottom:88px}}
+.t-i{justify-content:center;flex:none;min-height:44px;padding:4px 10px;background:transparent;font-size:15px;text-align:center}
+.t-i .txt{flex:0 1 auto}.t-i .tt,.t-i small{display:inline;font-size:inherit;font-weight:400;color:#c9ced4}.t-i small::before{content:" · "}
+.sym{flex:none;width:2.35em;height:2.35em;fill:none;stroke:var(--sym,#f3c37a);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.sym .f{fill:var(--sym,#f3c37a);stroke:none}.sym .d{stroke-width:1.8;opacity:.6}.v-t .sym,.v-st .bild,.v-s .bild{display:none}
+.v-s .tt,.v-s small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v-s .txt{position:absolute}.v-s .tile{justify-content:center}.v-s .t-g{flex-wrap:nowrap}.v-s .t-g .chips{width:auto;flex:0 1 420px}
+@media (max-width:379px){.h .s{font-size:clamp(13.5px,4.1vw,16px);padding:4px 10px}.h-gamen .s{left:6%}.h-testen .s{right:6%}}
+@media (max-height:600px) and (max-width:699px){.kopf{height:calc(48px + env(safe-area-inset-top))}.tiles{gap:6px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ .grp{gap:6px}.tile{padding:6px}.t-i{padding:2px 10px}.bild{width:76px;height:52px}}
+@media (min-width:700px){.grp{display:grid;grid-template-columns:1fr;gap:12px}.grp.k2{grid-template-columns:1fr 1fr}.g-gamen.k2{grid-template-columns:3fr 2fr}
+ .grp.k3{grid-template-columns:repeat(3,1fr)}.grp>.testb{grid-column:1/-1}}
+@media (min-width:700px) and (min-height:560px){.kopf{height:calc(76px + env(safe-area-inset-top))}.wahl{min-height:150px}
+ .h .s{font-size:clamp(17px,2vw,24px);min-height:50px;bottom:16px;padding:4px 18px}.h-gamen img{object-position:40% 52%}.h-testen img{object-position:30% 55%}
+ .v-t .grp>.tile{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;font-size:18px}.v-t .grp .bild{width:100%;height:clamp(120px,calc(26*var(--vh)),300px);border-radius:0}
+ .v-t .grp .txt{flex:none;padding:10px 14px 12px}.v-t .tile small{font-size:14px}.v-t .t-i small{font-size:inherit}.v-t .t-g .chips{padding:0 14px 12px;box-sizing:border-box}}
+@keyframes wahl-an{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:no-preference){.hb{transition:filter .25s ease}.h .s{transition:opacity .25s ease}.an .grp{animation:wahl-an .25s ease}}
+.vsw{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--mut,#9aa3ad)}
 .vsw[hidden]{display:none}.vsw span{margin-right:4px}
 .vsw button{font:inherit;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line,#2c333c);background:transparent;color:var(--mut,#9aa3ad);cursor:pointer}
 .vsw button[aria-pressed=true]{border-color:#e8a54b;color:#e8a54b}.vsw button:focus-visible{outline:none;box-shadow:0 0 0 3px #e8a54b}
@@ -1597,15 +1673,16 @@ HP_JS_LANG = r"""(function(){var T=/*T*/,l=(navigator.language||"de").slice(0,2)
 document.querySelectorAll("[data-t]").forEach(function(e){var v=t[e.getAttribute("data-t")];if(v)e.textContent=v;});})();"""
 
 
-def hp_index_html(kap=None, rob=None, gv_eigen=None, spiele=None):
-    """the simple start page (without own pictures): title with the animated eye, the tiles of HP_LINKS, 5 languages"""
+def hp_index_html(kap=None, rob=None, gv_eigen=None, spiele=None, bild=None):
+    """the simple start page (without own pictures): the strip with the title and the animated eye, the choice and the tiles, 5 languages"""
     tx = hp_tiles_tx()
     T = {L: {k: v[i] for k, v in tx.items()} for i, L in enumerate(_HP_LANGS) if L != "de"}
-    return ('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>MoveEye</title><style>body{margin:0;font:17px system-ui,sans-serif;background:#111418;color:#e8eaed}\n'
-            '.first{display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:16px 0}'
-            'h1{margin:0 auto;padding:0 16px;width:100%;max-width:1100px;box-sizing:border-box;font-size:clamp(30px,calc(6*var(--vh)),44px)}\n'
-            + HP_TILES_CSS + HP_EYE_CSS + '</style></head><body><div class="first"><h1>' + HP_EYE_SVG + 'MoveEye</h1>\n' + hp_links_html("de", kap, rob, None, gv_eigen, spiele)
+    drawn = globals().get("SB_DRAWN", "").replace(' role="img" aria-label="{alt}" data-a="alt.drawn"', ' aria-hidden="true"')   # the drawing of 639zzzzf
+    return ('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            '<title>MoveEye</title><meta name="color-scheme" content="dark"><meta name="theme-color" content="#111418">'
+            '<style>body{margin:0;font:17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#111418;color:#e8eaed}\n'
+            + HP_TILES_CSS + HP_EYE_CSS + '</style></head><body><div class="first"><header class="kopf">' + drawn + '<h1>' + HP_EYE_SVG + 'MoveEye</h1></header>\n'
+            + hp_links_html("de", kap, rob, None, gv_eigen, spiele, bild)
             + '\n</div><script>' + HP_JS_LANG.replace("/*T*/", json.dumps(T, ensure_ascii=False, sort_keys=True).replace("</", "<\\/"), 1)
             + '</script></body></html>\n')
 
@@ -1853,11 +1930,11 @@ HP_PAGE = r"""<!doctype html>
 
 # ---- the manual: one point in the section «Morse-Modus» (the phone radio lives there) --------------------------------------------
 HP_HELP_HTML = r"""
-de|<li><b>🌐 Homepage</b> (Einstellungen › System &amp; Updates › Entwickler – nur mit eingeschaltetem Entwicklerbereich –, nur der Administrator): lädt deine öffentlichen Seiten auf deinen Webspace – Startseite, Handy-Funkgerät (<code>Funk/</code>), Simulator im Browser (<code>Sim/</code>, nur das signierte Paket «sim-web.zip») und <code>Sim/test.html</code>, das Roboter-Labor als eigene Seite (<code>Roboter/</code>, nur das signierte Paket «roboter-web.zip»; die Kachel öffnet es direkt), das Spiel «Die Karte des Grossvaters» als eigene Seite (<code>Grossvater/</code>, nur das signierte Paket «grossvater-web.zip»; «▶ Ganzes Spiel» und die Kapitel öffnen es direkt, der Spielstand bleibt im Browser), Besucherseite (<code>Info/</code>, die Produktseite ohne Senden: «Text kopieren»), Spiele (<code>Spiele/</code>: die Spiele, die ganz im Browser laufen; ab Werk an, wenn die Startseite an ist; die Kachel «Spielecke» erscheint, sobald sie hochgeladen sind). Adresse ab Werk <code>https://kevlaschef.com</code> (nur https), dazu der Upload-Schlüssel: setzen, ersetzen oder löschen, er wird nie mehr angezeigt und steht nie im Protokoll; eine neue Adresse löscht ihn. Freiwillig eine eigene «Öffentliche Adresse» (z. B. <code>https://moveeye.kevlaschef.com/</code>, nur https) für «Homepage öffnen» und die Prüfung – hochgeladen wird weiter über die Adresse des Webspace, der Schlüssel bleibt. Schützt der Host die Seiten mit einem Passwort, zeigt die Prüfung «🔒 geschützt (Passwort)»; das Passwort setzt du beim Host, MoveEye kennt und speichert es nie. Hochgeladen wird nur, was sich geändert hat, im Hintergrund, nie während eines Alarms; «nach jedem Update automatisch» ist ab Werk an. Drei Schalter wählen, was öffentlich ist: «Startseite» (ab Werk aus), «📻 Funkgerät» (<code>Funk/</code>) und «🎮 Simulator» (<code>Sim/</code> + Test-Seite), beide ab Werk an. Ein ausgeschalteter Teil wird nicht hochgeladen, was davon schon auf dem Webspace liegt, bleibt unberührt (nie gelöscht); sind alle drei aus, gibt es nichts zu veröffentlichen. Danach prüft MoveEye jede öffentliche Adresse (Status, Grösse, Typ, Umleitungen, Content-Security-Policy) – z. B. «connect-src sperrt fetch()» erklärt «Load failed» am iPhone. <b>▶ Testen</b> auf der Startseite öffnet Simulator und MoveEye in einem Fenster (Geteilt, Handy im Bild oder Klein); testet schon jemand, kannst du warten.</li>
-en|<li><b>🌐 Homepage</b> (Settings › System &amp; updates › Developer – only with the developer area on –, administrator only): puts your public pages on your web space – start page, phone radio (<code>Funk/</code>), simulator in the browser (<code>Sim/</code>, only the signed package «sim-web.zip») and <code>Sim/test.html</code>, the robot lab as a page of its own (<code>Roboter/</code>, only the signed package «roboter-web.zip»; the tile opens it directly), the game «Grandfather’s map» as a page of its own (<code>Grossvater/</code>, only the signed package «grossvater-web.zip»; «▶ Whole game» and the chapters open it directly, the game state stays in the browser), visitor page (<code>Info/</code>, the product page without sending: «Copy the text»), games (<code>Spiele/</code>: the games that run entirely in the browser; on by default when the start page is on; the tile «Game corner» appears as soon as they are uploaded). Address by default <code>https://kevlaschef.com</code> (https only), plus the upload key: set, replace or delete it; it is never shown again and never in the log; a new address deletes it. Optionally an own «Public address» (e.g. <code>https://moveeye.kevlaschef.com/</code>, https only) for «Open the homepage» and the check – uploading still goes to the web space address, the key stays. If the host protects the pages with a password, the check shows «🔒 protected (password)»; you set the password at the host, MoveEye never knows or stores it. Only changed files are uploaded, in the background, never during an alarm; «automatically after every update» is on by default. Three switches choose what is public: «Start page» (off by default), «📻 Phone radio» (<code>Funk/</code>) and «🎮 Simulator» (<code>Sim/</code> + test page), both on by default. A part that is off is not uploaded; what of it is already on the web space stays untouched (never deleted); with all three off there is nothing to publish. Then MoveEye checks every public address (status, size, type, redirects, Content-Security-Policy) – e.g. «connect-src blocks fetch()» explains «Load failed» on the iPhone. <b>▶ Test</b> on the start page opens the simulator and MoveEye in one window (split, phone in picture or small); if somebody is already testing you can wait.</li>
-fr|<li><b>🌐 Page d’accueil</b> (Réglages › Système et mises à jour › Développeur – seulement avec l’espace développeur activé –, administrateur seulement) : met tes pages publiques sur ton espace web – page d’accueil, radio du téléphone (<code>Funk/</code>), simulateur dans le navigateur (<code>Sim/</code>, seulement le paquet signé «sim-web.zip») et <code>Sim/test.html</code>, le labo du robot comme page à part (<code>Roboter/</code>, seulement le paquet signé «roboter-web.zip» ; la tuile l’ouvre directement), le jeu «La carte du grand-père» comme page à part (<code>Grossvater/</code>, seulement le paquet signé «grossvater-web.zip» ; «▶ Jeu complet» et les chapitres l’ouvrent directement, la partie reste dans le navigateur), page visiteurs (<code>Info/</code>, la page produit sans envoi : «Copier le texte»), jeux (<code>Spiele/</code> : les jeux qui tournent entièrement dans le navigateur ; activés par défaut avec la page d’accueil ; la tuile «Coin jeux» apparaît dès qu’ils sont envoyés). Adresse par défaut <code>https://kevlaschef.com</code> (https seulement) et la clé d’envoi : jamais réaffichée, jamais dans le journal ; une nouvelle adresse la supprime. En option une «Adresse publique» propre (p. ex. <code>https://moveeye.kevlaschef.com/</code>, https seulement) pour «Ouvrir la page d’accueil» et la vérification – l’envoi passe toujours par l’adresse de l’espace web, la clé reste. Si l’hébergeur protège les pages par un mot de passe, la vérification affiche «🔒 protégé (mot de passe)» ; tu le définis chez l’hébergeur, MoveEye ne le connaît ni ne l’enregistre jamais. Seuls les fichiers modifiés sont envoyés, jamais pendant une alarme. Trois interrupteurs choisissent ce qui est public : «Page d’accueil» (désactivée par défaut), «📻 Radio du téléphone» (<code>Funk/</code>) et «🎮 Simulateur» (<code>Sim/</code> + page de test), activés par défaut. Une partie désactivée n’est pas envoyée ; ce qui est déjà sur l’espace web reste intact (jamais supprimé) ; tout désactivé = rien à publier. Ensuite MoveEye vérifie chaque adresse publique (statut, taille, type, redirections, Content-Security-Policy). <b>▶ Tester</b> sur la page d’accueil ouvre le simulateur et MoveEye dans une seule fenêtre (partagé, téléphone ou petit) ; si quelqu’un teste déjà, tu peux attendre.</li>
-it|<li><b>🌐 Homepage</b> (Impostazioni › Sistema e aggiornamenti › Sviluppatore – solo con l’area sviluppatore attiva –, solo l’amministratore): carica le tue pagine pubbliche sul tuo spazio web – pagina iniziale, radio del telefono (<code>Funk/</code>), simulatore nel browser (<code>Sim/</code>, solo il pacchetto firmato «sim-web.zip») e <code>Sim/test.html</code>, il laboratorio robot come pagina propria (<code>Roboter/</code>, solo il pacchetto firmato «roboter-web.zip»; il riquadro lo apre direttamente), il gioco «La mappa del nonno» come pagina propria (<code>Grossvater/</code>, solo il pacchetto firmato «grossvater-web.zip»; «▶ Gioco completo» e i capitoli lo aprono direttamente, la partita resta nel browser), pagina visitatori (<code>Info/</code>, la pagina del prodotto senza invio: «Copia il testo»), giochi (<code>Spiele/</code>: i giochi che girano interamente nel browser; attivi di fabbrica con la pagina iniziale; il riquadro «Angolo giochi» appare appena sono caricati). Indirizzo di fabbrica <code>https://kevlaschef.com</code> (solo https) e la chiave di caricamento: mai più mostrata, mai nel registro; un nuovo indirizzo la cancella. Facoltativo un proprio «Indirizzo pubblico» (p. es. <code>https://moveeye.kevlaschef.com/</code>, solo https) per «Aprire la homepage» e la verifica – il caricamento passa sempre dall’indirizzo dello spazio web, la chiave resta. Se l’host protegge le pagine con una password, la verifica mostra «🔒 protetto (password)»; la imposti presso l’host, MoveEye non la conosce né la salva mai. Vengono caricati solo i file modificati, mai durante un allarme. Tre interruttori scelgono cosa è pubblico: «Pagina iniziale» (spenta di fabbrica), «📻 Radio del telefono» (<code>Funk/</code>) e «🎮 Simulatore» (<code>Sim/</code> + pagina di test), accesi di fabbrica. Una parte spenta non viene caricata; ciò che è già sullo spazio web resta intatto (mai cancellato); tutti spenti = niente da pubblicare. Poi MoveEye verifica ogni indirizzo pubblico (stato, dimensione, tipo, reindirizzamenti, Content-Security-Policy). <b>▶ Prova</b> nella pagina iniziale apre simulatore e MoveEye in una sola finestra (diviso, telefono o piccolo); se qualcuno sta già provando, puoi aspettare.</li>
-rm|<li><b>🌐 Pagina d’entrada</b> (Parameters › Sistem ed actualisaziuns › Sviluppader – mo cun il sectur da sviluppader activà –, mo l’administratur): chargia tias paginas publicas sin tes spazi web – pagina d’entrada, radio dal telefonin (<code>Funk/</code>), simulatur en il browser (<code>Sim/</code>, mo il pachet signà «sim-web.zip») e <code>Sim/test.html</code>, il labor dal robot sco atgna pagina (<code>Roboter/</code>, mo il pachet signà «roboter-web.zip»; la plattina al avra directamain), il gieu «La charta dal tat» sco atgna pagina (<code>Grossvater/</code>, mo il pachet signà «grossvater-web.zip»; «▶ Gieu cumplet» ed ils chapitels al avran directamain, il stadi dal gieu resta en il browser), pagina per visitaders (<code>Info/</code>, la pagina dal product senza trametter: «Copiar il text»), gieus (<code>Spiele/</code>: ils gieus che curran cumplettamain en il browser; activà da fabrica cun la pagina d’entrada; la plattina «Chantun da gieus» cumpara uschespert ch’els èn chargiads). Adressa da fabrica <code>https://kevlaschef.com</code> (mo https) e la clav da chargiar: mai pli mussada, mai en il protocol; ina nova adressa la stizza. Facultativ in’atgna «Adressa publica» (p. ex. <code>https://moveeye.kevlaschef.com/</code>, mo https) per «Avrir la pagina d’entrada» e la controlla – chargià vegn vinavant sur l’adressa dal spazi web, la clav resta. Sch’il host protegia las paginas cun in pled-clav, mussa la controlla «🔒 protegì (pled-clav)»; il pled-clav defineschas tar il host, MoveEye n’al enconuscha e memorisescha mai. Chargià vegn mo quai ch’è midà, mai durant in alarm. Trais interruptuders tschernan tge ch’è public: «Pagina d’entrada» (deactivada da fabrica), «📻 Radio dal telefonin» (<code>Funk/</code>) e «🎮 Simulatur» (<code>Sim/</code> + pagina da test), activads da fabrica. Ina part deactivada na vegn betg chargiada; quai ch’è gia sin il spazi web resta intact (mai stizzà); tut deactivà = nagut da publitgar. Suenter controllescha MoveEye mintga adressa publica (status, grondezza, tip, deviaziuns, Content-Security-Policy). <b>▶ Empruvar</b> sin la pagina d’entrada avra simulatur e MoveEye en ina fanestra (dividì, telefonin u pitschen); sch’insatgi emprova gia, pos ti spetgar.</li>
+de|<li><b>🌐 Homepage</b> (Einstellungen › System &amp; Updates › Entwickler – nur mit eingeschaltetem Entwicklerbereich –, nur der Administrator): lädt deine öffentlichen Seiten auf deinen Webspace – Startseite, Handy-Funkgerät (<code>Funk/</code>), Simulator im Browser (<code>Sim/</code>, nur das signierte Paket «sim-web.zip») und <code>Sim/test.html</code>, das Roboter-Labor als eigene Seite (<code>Roboter/</code>, nur das signierte Paket «roboter-web.zip»; die Kachel öffnet es direkt), das Spiel «Die Karte des Grossvaters» als eigene Seite (<code>Grossvater/</code>, nur das signierte Paket «grossvater-web.zip»; «▶ Ganzes Spiel» und die Kapitel öffnen es direkt, der Spielstand bleibt im Browser), Besucherseite (<code>Info/</code>, die Produktseite ohne Senden: «Text kopieren»), Spiele (<code>Spiele/</code>: die Spiele, die ganz im Browser laufen; ab Werk an, wenn die Startseite an ist; die Kachel «Spielecke» erscheint, sobald sie hochgeladen sind). Adresse ab Werk <code>https://kevlaschef.com</code> (nur https), dazu der Upload-Schlüssel: setzen, ersetzen oder löschen, er wird nie mehr angezeigt und steht nie im Protokoll; eine neue Adresse löscht ihn. Freiwillig eine eigene «Öffentliche Adresse» (z. B. <code>https://moveeye.kevlaschef.com/</code>, nur https) für «Homepage öffnen» und die Prüfung – hochgeladen wird weiter über die Adresse des Webspace, der Schlüssel bleibt. Schützt der Host die Seiten mit einem Passwort, zeigt die Prüfung «🔒 geschützt (Passwort)»; das Passwort setzt du beim Host, MoveEye kennt und speichert es nie. Hochgeladen wird nur, was sich geändert hat, im Hintergrund, nie während eines Alarms; «nach jedem Update automatisch» ist ab Werk an. Drei Schalter wählen, was öffentlich ist: «Startseite» (ab Werk aus), «📻 Funkgerät» (<code>Funk/</code>) und «🎮 Simulator» (<code>Sim/</code> + Test-Seite), beide ab Werk an. Ein ausgeschalteter Teil wird nicht hochgeladen, was davon schon auf dem Webspace liegt, bleibt unberührt (nie gelöscht); sind alle drei aus, gibt es nichts zu veröffentlichen. Danach prüft MoveEye jede öffentliche Adresse (Status, Grösse, Typ, Umleitungen, Content-Security-Policy) – z. B. «connect-src sperrt fetch()» erklärt «Load failed» am iPhone. Die Startseite beginnt mit der Auswahl <b>🎮 Gamen</b> (Karte des Grossvaters, Spielecke) oder <b>📷 MoveEye testen</b> (MoveEye, Simulator, Roboter-Labor), zuunterst die Besucherseite; der Browser merkt sich die Wahl, <code>#gamen</code> und <code>#testen</code> hinter der Adresse wählen direkt. Das Funkgerät hat dort keine Kachel, seine Adresse <code>Funk/</code> gilt weiter. <b>▶ Testen</b> auf der Startseite öffnet Simulator und MoveEye in einem Fenster (Geteilt, Handy im Bild oder Klein); testet schon jemand, kannst du warten.</li>
+en|<li><b>🌐 Homepage</b> (Settings › System &amp; updates › Developer – only with the developer area on –, administrator only): puts your public pages on your web space – start page, phone radio (<code>Funk/</code>), simulator in the browser (<code>Sim/</code>, only the signed package «sim-web.zip») and <code>Sim/test.html</code>, the robot lab as a page of its own (<code>Roboter/</code>, only the signed package «roboter-web.zip»; the tile opens it directly), the game «Grandfather’s map» as a page of its own (<code>Grossvater/</code>, only the signed package «grossvater-web.zip»; «▶ Whole game» and the chapters open it directly, the game state stays in the browser), visitor page (<code>Info/</code>, the product page without sending: «Copy the text»), games (<code>Spiele/</code>: the games that run entirely in the browser; on by default when the start page is on; the tile «Game corner» appears as soon as they are uploaded). Address by default <code>https://kevlaschef.com</code> (https only), plus the upload key: set, replace or delete it; it is never shown again and never in the log; a new address deletes it. Optionally an own «Public address» (e.g. <code>https://moveeye.kevlaschef.com/</code>, https only) for «Open the homepage» and the check – uploading still goes to the web space address, the key stays. If the host protects the pages with a password, the check shows «🔒 protected (password)»; you set the password at the host, MoveEye never knows or stores it. Only changed files are uploaded, in the background, never during an alarm; «automatically after every update» is on by default. Three switches choose what is public: «Start page» (off by default), «📻 Phone radio» (<code>Funk/</code>) and «🎮 Simulator» (<code>Sim/</code> + test page), both on by default. A part that is off is not uploaded; what of it is already on the web space stays untouched (never deleted); with all three off there is nothing to publish. Then MoveEye checks every public address (status, size, type, redirects, Content-Security-Policy) – e.g. «connect-src blocks fetch()» explains «Load failed» on the iPhone. The start page begins with the choice <b>🎮 Play</b> (Grandfather’s map, game corner) or <b>📷 Test MoveEye</b> (MoveEye, simulator, robot lab), the visitor page is at the bottom; the browser remembers the choice, <code>#gamen</code> and <code>#testen</code> after the address choose directly. The phone radio has no tile there, its address <code>Funk/</code> still works. <b>▶ Test</b> on the start page opens the simulator and MoveEye in one window (split, phone in picture or small); if somebody is already testing you can wait.</li>
+fr|<li><b>🌐 Page d’accueil</b> (Réglages › Système et mises à jour › Développeur – seulement avec l’espace développeur activé –, administrateur seulement) : met tes pages publiques sur ton espace web – page d’accueil, radio du téléphone (<code>Funk/</code>), simulateur dans le navigateur (<code>Sim/</code>, seulement le paquet signé «sim-web.zip») et <code>Sim/test.html</code>, le labo du robot comme page à part (<code>Roboter/</code>, seulement le paquet signé «roboter-web.zip» ; la tuile l’ouvre directement), le jeu «La carte du grand-père» comme page à part (<code>Grossvater/</code>, seulement le paquet signé «grossvater-web.zip» ; «▶ Jeu complet» et les chapitres l’ouvrent directement, la partie reste dans le navigateur), page visiteurs (<code>Info/</code>, la page produit sans envoi : «Copier le texte»), jeux (<code>Spiele/</code> : les jeux qui tournent entièrement dans le navigateur ; activés par défaut avec la page d’accueil ; la tuile «Coin jeux» apparaît dès qu’ils sont envoyés). Adresse par défaut <code>https://kevlaschef.com</code> (https seulement) et la clé d’envoi : jamais réaffichée, jamais dans le journal ; une nouvelle adresse la supprime. En option une «Adresse publique» propre (p. ex. <code>https://moveeye.kevlaschef.com/</code>, https seulement) pour «Ouvrir la page d’accueil» et la vérification – l’envoi passe toujours par l’adresse de l’espace web, la clé reste. Si l’hébergeur protège les pages par un mot de passe, la vérification affiche «🔒 protégé (mot de passe)» ; tu le définis chez l’hébergeur, MoveEye ne le connaît ni ne l’enregistre jamais. Seuls les fichiers modifiés sont envoyés, jamais pendant une alarme. Trois interrupteurs choisissent ce qui est public : «Page d’accueil» (désactivée par défaut), «📻 Radio du téléphone» (<code>Funk/</code>) et «🎮 Simulateur» (<code>Sim/</code> + page de test), activés par défaut. Une partie désactivée n’est pas envoyée ; ce qui est déjà sur l’espace web reste intact (jamais supprimé) ; tout désactivé = rien à publier. Ensuite MoveEye vérifie chaque adresse publique (statut, taille, type, redirections, Content-Security-Policy). La page d’accueil commence par le choix <b>🎮 Jouer</b> (carte du grand-père, coin jeux) ou <b>📷 Tester MoveEye</b> (MoveEye, simulateur, labo du robot), la page visiteurs est tout en bas ; le navigateur retient le choix, <code>#gamen</code> et <code>#testen</code> après l’adresse choisissent directement. La radio du téléphone n’y a pas de tuile, son adresse <code>Funk/</code> reste valable. <b>▶ Tester</b> sur la page d’accueil ouvre le simulateur et MoveEye dans une seule fenêtre (partagé, téléphone ou petit) ; si quelqu’un teste déjà, tu peux attendre.</li>
+it|<li><b>🌐 Homepage</b> (Impostazioni › Sistema e aggiornamenti › Sviluppatore – solo con l’area sviluppatore attiva –, solo l’amministratore): carica le tue pagine pubbliche sul tuo spazio web – pagina iniziale, radio del telefono (<code>Funk/</code>), simulatore nel browser (<code>Sim/</code>, solo il pacchetto firmato «sim-web.zip») e <code>Sim/test.html</code>, il laboratorio robot come pagina propria (<code>Roboter/</code>, solo il pacchetto firmato «roboter-web.zip»; il riquadro lo apre direttamente), il gioco «La mappa del nonno» come pagina propria (<code>Grossvater/</code>, solo il pacchetto firmato «grossvater-web.zip»; «▶ Gioco completo» e i capitoli lo aprono direttamente, la partita resta nel browser), pagina visitatori (<code>Info/</code>, la pagina del prodotto senza invio: «Copia il testo»), giochi (<code>Spiele/</code>: i giochi che girano interamente nel browser; attivi di fabbrica con la pagina iniziale; il riquadro «Angolo giochi» appare appena sono caricati). Indirizzo di fabbrica <code>https://kevlaschef.com</code> (solo https) e la chiave di caricamento: mai più mostrata, mai nel registro; un nuovo indirizzo la cancella. Facoltativo un proprio «Indirizzo pubblico» (p. es. <code>https://moveeye.kevlaschef.com/</code>, solo https) per «Aprire la homepage» e la verifica – il caricamento passa sempre dall’indirizzo dello spazio web, la chiave resta. Se l’host protegge le pagine con una password, la verifica mostra «🔒 protetto (password)»; la imposti presso l’host, MoveEye non la conosce né la salva mai. Vengono caricati solo i file modificati, mai durante un allarme. Tre interruttori scelgono cosa è pubblico: «Pagina iniziale» (spenta di fabbrica), «📻 Radio del telefono» (<code>Funk/</code>) e «🎮 Simulatore» (<code>Sim/</code> + pagina di test), accesi di fabbrica. Una parte spenta non viene caricata; ciò che è già sullo spazio web resta intatto (mai cancellato); tutti spenti = niente da pubblicare. Poi MoveEye verifica ogni indirizzo pubblico (stato, dimensione, tipo, reindirizzamenti, Content-Security-Policy). La pagina iniziale comincia con la scelta <b>🎮 Gioca</b> (mappa del nonno, angolo giochi) o <b>📷 Prova MoveEye</b> (MoveEye, simulatore, laboratorio robot), in fondo c’è la pagina visitatori; il browser ricorda la scelta, <code>#gamen</code> e <code>#testen</code> dopo l’indirizzo scelgono direttamente. La radio del telefono non ha un riquadro lì, il suo indirizzo <code>Funk/</code> resta valido. <b>▶ Prova</b> nella pagina iniziale apre simulatore e MoveEye in una sola finestra (diviso, telefono o piccolo); se qualcuno sta già provando, puoi aspettare.</li>
+rm|<li><b>🌐 Pagina d’entrada</b> (Parameters › Sistem ed actualisaziuns › Sviluppader – mo cun il sectur da sviluppader activà –, mo l’administratur): chargia tias paginas publicas sin tes spazi web – pagina d’entrada, radio dal telefonin (<code>Funk/</code>), simulatur en il browser (<code>Sim/</code>, mo il pachet signà «sim-web.zip») e <code>Sim/test.html</code>, il labor dal robot sco atgna pagina (<code>Roboter/</code>, mo il pachet signà «roboter-web.zip»; la plattina al avra directamain), il gieu «La charta dal tat» sco atgna pagina (<code>Grossvater/</code>, mo il pachet signà «grossvater-web.zip»; «▶ Gieu cumplet» ed ils chapitels al avran directamain, il stadi dal gieu resta en il browser), pagina per visitaders (<code>Info/</code>, la pagina dal product senza trametter: «Copiar il text»), gieus (<code>Spiele/</code>: ils gieus che curran cumplettamain en il browser; activà da fabrica cun la pagina d’entrada; la plattina «Chantun da gieus» cumpara uschespert ch’els èn chargiads). Adressa da fabrica <code>https://kevlaschef.com</code> (mo https) e la clav da chargiar: mai pli mussada, mai en il protocol; ina nova adressa la stizza. Facultativ in’atgna «Adressa publica» (p. ex. <code>https://moveeye.kevlaschef.com/</code>, mo https) per «Avrir la pagina d’entrada» e la controlla – chargià vegn vinavant sur l’adressa dal spazi web, la clav resta. Sch’il host protegia las paginas cun in pled-clav, mussa la controlla «🔒 protegì (pled-clav)»; il pled-clav defineschas tar il host, MoveEye n’al enconuscha e memorisescha mai. Chargià vegn mo quai ch’è midà, mai durant in alarm. Trais interruptuders tschernan tge ch’è public: «Pagina d’entrada» (deactivada da fabrica), «📻 Radio dal telefonin» (<code>Funk/</code>) e «🎮 Simulatur» (<code>Sim/</code> + pagina da test), activads da fabrica. Ina part deactivada na vegn betg chargiada; quai ch’è gia sin il spazi web resta intact (mai stizzà); tut deactivà = nagut da publitgar. Suenter controllescha MoveEye mintga adressa publica (status, grondezza, tip, deviaziuns, Content-Security-Policy). La pagina d’entrada cumenza cun la tscherna <b>🎮 Giugar</b> (charta dal tat, chantun da gieus) u <b>📷 Testar MoveEye</b> (MoveEye, simulatur, labor dal robot), giudim è la pagina per visitaders; il browser sa regorda da la tscherna, <code>#gamen</code> e <code>#testen</code> suenter l’adressa tschernan directamain. Il radio dal telefonin n’ha là nagina plattina, sia adressa <code>Funk/</code> vala vinavant. <b>▶ Empruvar</b> sin la pagina d’entrada avra simulatur e MoveEye en ina fanestra (dividì, telefonin u pitschen); sch’insatgi emprova gia, pos ti spetgar.</li>
 """
 
 
@@ -1895,22 +1972,29 @@ def homepage_selftest():
     assert b'"stego.js"' in f["sw.js"] and b'<script src="stego.js"></script>' in f["index.html"] and b"MWStego" in f["stego.js"]
     assert all(_HP_NAME_RE.match(n) for n in f) and all(_HP_NAME_RE.match(n) for n in HP_SIM_NAMES)
     ix = hp_index_html([1, 2, 3], True, False, True)              # (29.11.2026: the game tile as before Grossvater/ is released)
-    assert "Funk/" in ix and "Sim/" in ix and "index_audio_worklet.js" in HP_TEST_HTML
+    assert 'href="Funk/"' not in ix and hp_part("Funk/index.html") == "funk" and "Sim/" in ix and "index_audio_worklet.js" in HP_TEST_HTML
     assert 'href="demo/"' in ix and 'href="Sim/?grossvater=1"' in ix, "4.17.0: links to MoveEye and the game"
-    hr = [HP_ROBOTER_DIR if x[1] == "r" and hp_roboter_web() else x[0] for x in HP_LINKS]   # (28.11.2026: Roboter/ once released)
-    assert [ix.index('href="%s"' % h) for h in hr] == sorted(ix.index('href="%s"' % h) for h in hr), "order of HP_LINKS"
-    assert ix.count('class="testb" href="demo/testen"') == 1 and ix.index('class="testb"') < ix.index('class="tile t-m"') and all(x in ix for x in HP_TEST_TX["btn.test"]), \
-        "24.12.2026: the button «Testen», 5 languages"
+    hr = [HP_ROBOTER_DIR if k == "r" and hp_roboter_web() else h for _w, ks in HP_WELTEN for k in ks for h, x, _t, _s in HP_LINKS if x == k] + ["Info/"]
+    assert [ix.index('href="%s"' % h) for h in hr] == sorted(ix.index('href="%s"' % h) for h in hr), "order of HP_WELTEN, the visitor page last"
+    assert {k for _w, ks in HP_WELTEN for k in ks} | set(HP_NO_TILE) | {"i"} == {x[1] for x in HP_LINKS}, "every link belongs to a world, or has no tile on purpose"
+    assert ix.index('id="wp-gamen"') < ix.index('class="tile t-g"') < ix.index('class="tile t-p"') < ix.index('id="wp-testen"') < ix.index('class="testb"') \
+        < ix.index('class="tile t-m"') and ix.count('role="tab"') == ix.count('role="tabpanel"') == 2, "02.01.2027: the choice and its groups"
+    assert all(len(v) == 5 and all(v) and all(x in ix for x in v) for v in HP_WAHL_TX.values()), "the choice: 5 languages"
+    bl = hp_bild_items()
+    assert len(bl) == 7 and all(x["path"] in ix and _HP_NAME_RE.match(x["path"][len(HP_BILD_DIR):]) and hp_part(x["path"]) == "start" and _hp_ours(x["path"])
+                                and x["get"]().read(4) == b"RIFF" for x in bl) and sum(x["size"] for x in bl) < 400000, "pictures of the start page"
+    assert hp_links_html("de", [], True, bild=lambda k: "").count("<img") == 0, "without pictures: the tiles still work"
+    assert ix.count('class="testb" href="demo/testen"') == 1 and all(x in ix for x in HP_TEST_TX["btn.test"]), "24.12.2026: the button «Testen», 5 languages"
     assert [x[0] for x in HP_LINKS] == ["demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Sim/?roboter=1", "Info/"] and all(len(x[2]) == len(x[3]) == 5 and all(x[2]) and all(x[3]) for x in HP_LINKS)
-    assert all(s in ix for x in HP_LINKS for s in x[2] + x[3]), "4.19.1: every text of HP_LINKS (5 languages) on the simple page"
+    assert all((s in ix) == (x[1] not in HP_NO_TILE) for x in HP_LINKS for s in x[2] + x[3]), "4.19.1: every text of a tile (5 languages) on the simple page"
     assert 'class="mweye"' in ix and "mws-b" in ix and "prefers-reduced-motion" in ix, "4.19.1: animated eye, still without motion"
     assert 'class="mws-p"' in ix and LOGO_RED in ix and "mws-w 7s" in ix and "mws-s .7s" in ix and "rotate(12deg)" in ix and ix.count('id="mwsg') == 1, \
         "22.11.2026: the shared symbol (144) with the walking red person"
     assert all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in (1, 2, 3)) and "kapitel=4" not in ix, "22.11.2026: chapter chips"
     assert "kapitel=" not in hp_index_html([]) and "gv.all" in hp_index_html([]), "without chapters: only «Ganzes Spiel»"
     ix5 = hp_index_html([], False, False, True)
-    assert ix.count('class="tile t-') == 7 and 'class="tiles n7 mp mr v-t"' in ix and ix5.count('class="tile t-') == 6 and "roboter=1" not in ix5 \
-        and 'class="tiles n6 mp v-t"' in ix5, "22.11.2026: «🤖 Roboter-Labor» only with a Sim that knows ?roboter=1"
+    assert ix.count('class="tile t-') == 6 and 'class="tiles n6 v-t"' in ix and ix5.count('class="tile t-') == 5 and "roboter=1" not in ix5 \
+        and 'class="tiles n5 v-t"' in ix5, "22.11.2026: «🤖 Roboter-Labor» only with a Sim that knows ?roboter=1"
     assert not hp_roboter("3.79.0") and hp_roboter(HP_ROBOTER_SIM) and hp_roboter("3.95.0") and not hp_roboter(""), "HP_ROBOTER_SIM"
     lr, ls = hp_links_html("de", [], True, True), hp_links_html("de", [], True, False)
     assert 'href="Roboter/"' in lr and "roboter=1" not in lr and 'href="Sim/?roboter=1"' in ls and 'href="Roboter/"' not in ls, \
@@ -1929,7 +2013,7 @@ def homepage_selftest():
         and hp_gv_kapitel("3.127.0") == hp_gv_kapitel("3.152.0") == [1, 2, 3, 4, 5, 6, 7] \
         and hp_gv_kapitel("3.153.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6, 7, 8] and hp_gv_kapitel("") == []
     assert all(len(v) == 5 and all(v) for v in HP_GV_TX.values()), "chips: 5 languages"
-    assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 7 and ix5.count('<svg class="sym"') == 6 \
+    assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 6 and ix5.count('<svg class="sym"') == 5 \
         and not any(ord(c) > 0x2000 for v in HP_SYM.values() for c in v), "28.11.2026: every tile has its symbol (SVG sketch, no emoji)"
     assert all(len(v) == 5 and all(v) for v in HP_VIEW_TX.values()) and all(k in hp_tiles_tx() for k in HP_VIEW_TX), "switch «Ansicht»: 5 languages"
     assert ix.count('class="vsw"') == 1 and ix.index('class="vsw"') < ix.index("</main>") and all('data-v="%s"' % v in ix for v in ("t", "st", "s")) \
@@ -1949,7 +2033,7 @@ def homepage_selftest():
     assert not hp_public_ok("https://user:pw@moveeye.kevlaschef.com/") and not hp_public_ok("https://a.ch/x?pw=1")
     assert [hp_part(x) for x in ("index.html", "Funk/sw.js", "Sim/test.html", "sim/x.js")] == ["start", "funk", "sim", None]
     ixo = hp_index_html([1, 2, 3], True, False, False)      # 22.12.2026 (owner): the games lie on the homepage, never a link to the Raspberry Pi
-    assert '<a class="tile t-p" href="Spiele/">' in ix and "demo/party" not in ix + ixo and "t-p\"" not in ixo and 'class="tiles n6 mr v-t"' in ixo
+    assert '<a class="tile t-p" href="Spiele/">' in ix and "demo/party" not in ix + ixo and "t-p\"" not in ixo and 'class="tiles n5 v-t"' in ixo
     k1 = {k: CFG.get(k) for k in ("hp_spiele_on", "hp_start_on")}
     try:
         for sw, st_on, want in ((-1, False, False), (-1, True, True), (0, True, False), (1, False, True)):

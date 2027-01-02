@@ -50,7 +50,7 @@ def laden(datei, home):
 
 ZUSTAND_JS = ("() => { const M = document.querySelector('main.tiles'), T = [...M.querySelectorAll('.tile')], "
               "vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).display !== 'none'; }; "
-              "const sw = M.querySelector('.vsw'); return {cls: M.className, n: T.length, sym: T.map(t => vis(t.querySelector('svg.sym'))), "
+              "const sw = M.querySelector('.vsw'); return {cls: M.className, n: T.length, da: T.map(vis), sym: T.map(t => vis(t.querySelector('svg.sym'))), "
               "symda: M.querySelectorAll('svg.sym').length, tt: T.map(t => t.querySelector('.tt').textContent), ttv: T.map(t => vis(t.querySelector('.tt'))), "
               "sw: !!sw, swv: vis(sw), pressed: [...M.querySelectorAll('.vsw button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v), "
               "scroll: document.documentElement.scrollWidth, w: innerWidth}; }")
@@ -69,7 +69,8 @@ def main():
         web = os.path.join(tmp, "web")
         for unter in ("", "startbilder/vorschau"):
             os.makedirs(os.path.join(web, unter), exist_ok=True)
-        seiten = {"6": ns["hp_index_html"]([1, 2, 3, 4], True, False, True), "5": ns["hp_index_html"]([], False, False, True)}
+        bild = lambda k: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="      # (die echten Bilder prüft hp_auswahl_test.py)
+        seiten = {"6": ns["hp_index_html"]([1, 2, 3, 4], True, False, True, bild), "5": ns["hp_index_html"]([], False, False, True, bild)}
         for k, h in seiten.items():
             ok('class="vsw" role="group" aria-labelledby="vsw-l" hidden>' in h and ' v-t">' in h and 'svg class="sym"' in h,
                "Seite %s: Schalter hidden, ab Werk v-t, Symbole noch im Code" % k)
@@ -94,7 +95,7 @@ def main():
                 es = []
                 pg.on("pageerror", lambda e: es.append(str(e)))
                 pg.on("console", lambda m: es.append(m.text) if m.type == "error" else None)
-                for k, n in (("6", 7), ("5", 6)):
+                for k, n in (("6", 6), ("5", 5)):
                     for alt in (None, "st", "s"):
                         pg.goto(base + "s%s.html" % k, wait_until="load")
                         if alt:
@@ -106,11 +107,15 @@ def main():
                         pg.wait_for_function("() => document.querySelector('main.tiles').classList.contains('v-t') || "
                                              "document.querySelector('main.tiles').classList.contains('v-st')", timeout=10000)
                         s = pg.evaluate(ZUSTAND_JS)
+                        pg.click("#wt-testen")                            # 02.01.2027: die zweite Welt der Auswahl, dann zurück
+                        s2 = pg.evaluate(ZUSTAND_JS)
+                        pg.click("#wt-gamen")
                         wie = "%s %d × %d, %d Kacheln, %s" % (nm, w, h, n, "ohne Speicher" if not alt else "alte Wahl «%s»" % alt)
                         ok(s["n"] == n and "v-t" in s["cls"].split() and "v-st" not in s["cls"] and "v-s" not in s["cls"].split(),
                            "%s: Ansicht «Text» (%s)" % (wie, s["cls"]))
                         ok(s["symda"] == n and not any(s["sym"]), "%s: kein Symbol sichtbar %s" % (wie, s["sym"]))
-                        ok(all(s["ttv"]) and s["tt"][0] == "📷 MoveEye", "%s: Titel sichtbar, mit Emoji %s" % (wie, s["tt"]))
+                        ok(s["ttv"] == s["da"] and s2["ttv"] == s2["da"] and not any(s2["sym"]) and all(x or y for x, y in zip(s["da"], s2["da"])) and sum(s["da"]) == 3
+                           and "📷 MoveEye" in s["tt"] and s["tt"] == s2["tt"], "%s: Titel sichtbar, mit Emoji %s" % (wie, s["tt"]))
                         ok(s["sw"] and not s["swv"] and s["pressed"] == ["t"], "%s: Schalter ausgeblendet (im Code: %s)" % (wie, s["sw"]))
                         ok(s["scroll"] <= s["w"], "%s: keine waagrechte Bildlaufleiste" % wie)
                         if a.bilder and alt in (None, "st"):
@@ -124,7 +129,7 @@ def main():
                 ok(s["swv"] and "v-t" in s["cls"].split() and s["pressed"] == ["t"], "%s Vorschau: Schalter sichtbar, ab Werk «Text»" % nm)
                 pg.click('.vsw button[data-v="st"]')
                 s = pg.evaluate(ZUSTAND_JS)
-                ok("v-st" in s["cls"] and all(s["sym"]), "%s Vorschau: «Symbol + Text» wirkt noch" % nm)
+                ok("v-st" in s["cls"] and s["sym"] == s["da"] and sum(s["da"]) == 3, "%s Vorschau: «Symbol + Text» wirkt noch" % nm)
                 ok(pg.evaluate("() => localStorage.getItem('mw.hp.ansicht.2')") == "st", "%s Vorschau: Wahl unter dem neuen Schlüssel" % nm)
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "nachher_%s_vorschau_admin_st.png" % nm))
