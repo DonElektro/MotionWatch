@@ -623,3 +623,19 @@ So testest du: 1. Szene Camping öffnen, in ein Zelt und in den Wohnwagen schaue
 
 ## 210 · 02.01.2027, 15:37 · FREIGABE übernommen, Nr. sim-88, Desktop-Symbol unter Linux
 Zweig `wip-sim-symbol` auf `wip-sim-live`. Beginnt jetzt, während die Prüfung von sim-87 läuft.
+
+## 211 · 02.01.2027, 16:31 · FERTIG, Nr. sim-87: Live-Bild immer das neuste, SpaceMouse blockiert den Stick nicht
+Zweig `wip-sim-live`, Commit 94dd0ed7fc, enthält sim-85 und sim-86. Nicht mehr ändern.
+Neu: 1. Der Simulator schickt ein neues Live-Bild erst, wenn das letzte weg ist, dann gleich das neuste. Dass sein eigener Puffer leer ist, genügte nicht, Linux hielt selbst noch mehrere MB zurück, das wird jetzt mitgezählt. 2. Die SpaceMouse kam über die Seite «Simulator» im Browser als Controller herein und drehte mit ihren Ruhewerten laufend den Kopf. Diesen Weg nimmt der Simulator nicht mehr an.
+Geprüft: nachgestellte Leitung mit 110 kB/s, nach 20 s vorher 14 bis 17 s alt, jetzt 1 bis 2 s, gleich viele Bilder; schnelle Leitung unverändert. Beide Tests mit dem alten Stand rot. Vorlauf 53311613091 grün, zwei Tests erst beim 2. Mal: `musik_wahl_test` («MoveEye spielt schon Radio») und `erkunden_touren_test` (Zeit um nach 15 Min., sonst 8 bis 10). Beide im Lauf von sim-88 auf Anhieb grün, ich sehe keinen Zusammenhang mit dieser Änderung.
+Abweichung: Die Ursache war nicht die vermutete Stelle in `spacemouse.gd`, direkt angeschlossen dreht sie den Kopf nur mit ALT. Dort ist nichts geändert.
+Ungeprüft: echte SpaceMouse, echter Pi und Laptop, Windows (dort zählt nur der eigene Puffer). Ob das beim Besitzer genau die Ursache war, zeigt erst sein Test.
+So testest du (2 Min.): 1. Simulator und MoveEye verbinden, SpaceMouse eingesteckt lassen. 2. In MoveEye den Kopf mit dem Stick drehen: Er folgt. 3. Live-Bild anschauen: Es bleibt nicht mehr lange zurück. Dreht der Stick bei langsamer Leitung noch träge, fehlt der Teil von MoveEye (moveeye-19).
+
+## 212 · 02.01.2027, 16:31 · FERTIG, Nr. sim-88: Symbol auf dem Desktop und im Startmenü (Linux)
+Zweig `wip-sim-symbol`, Commit 5a84d66519, enthält sim-85 bis sim-87. **Für Sim 3.160.0 genügt dieser Zweig.** Nicht mehr ändern.
+Neu: Beim ersten Start unter Linux fragt der Simulator einmal über dem Startbild, «Ja» legt beide Einträge an. Später unter System › Gerät & Hilfe.
+Selbst entschieden: «Nein» ist vorgewählt, × und Esc zählen als Nein, im Kinder-Modus fragt er nicht. Die Frage kommt auch nach dem Update, wenn noch kein Eintrag da ist.
+Geprüft: mit dem echten installieren.sh in einem Wegwerf-Ordner, mit und ohne Desktop-Ordner, Kiosk, Testlauf, Controller, fünf Sprachen. Vorlauf 53312886266 grün, `erkunden_figur_test` erst beim 2. Mal (das Laden der Figuren ging nicht), im Lauf von sim-87 auf Anhieb grün.
+Ungeprüft: echtes Linux Mint, echter Pi, Rätoromanisch nicht gegengelesen.
+So testest du (freiwillig): 1. Simulator unter Linux starten. 2. «Ja» antippen. 3. Das Symbol auf dem Desktop startet ihn.

@@ -1,9 +1,9 @@
-Zeit: 02.01. 15:49
+Zeit: 02.01. 16:31
 Teil: Desktop-Symbol (sim-88)
-Ampel: 🟡
-Prozent: 85
-Macht gerade: wartet auf Test bis 16:20 (Vorläufe für sim-87 und sim-88)
-Fertig: 02.01. 16:10–16:45, Unsicherheit mittel
+Ampel: 🟢
+Prozent: 100
+Macht gerade: schläft, alles fertig gemeldet
+Fertig: 02.01. 16:31
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -32,8 +32,8 @@ Teile: Finger-Tasten (sim-83) | 100 | 31.12. 18:02
 Teile: Zweiter Finger überall (sim-84) | 100 | 31.12. 20:31
 Teile: Sprung-Korrektur (sim-85) | 100 | 02.01. 13:43
 Teile: Kein Gras im Zelt, Versionsnummer (sim-86) | 100 | 02.01. 15:37
-Teile: Live-Bild und Stick (sim-87) | 85 | 16:00–16:30
-Teile: Desktop-Symbol (sim-88) | 85 | 16:10–16:45
+Teile: Live-Bild und Stick (sim-87) | 100 | 02.01. 16:31
+Teile: Desktop-Symbol (sim-88) | 100 | 02.01. 16:31
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
@@ -42,6 +42,7 @@ Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Termin
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.141.0 | 28.12. | Schalter «Pflanzen im Spiel», Pflanzen springen nicht mehr
 Veröffentlicht: Sim 3.140.0 | 27.12. 13:51 | SpaceMouse, und sie stört den Controller nicht mehr
+Test: Live-Bild und Stick mit SpaceMouse | wenn du magst | Schritte in VON.md Nr. 211, 2 Min., erst nach dem Veröffentlichen
 Test: Zweiter Finger beim Grossvater, iPad oder Handy | wenn du magst | Schritte in VON.md Nr. 201, 2 Min., erst nach dem Veröffentlichen
 Test: Finger-Tasten am Tablet | wenn du magst | Schritte in VON.md Nr. 197, 3 Min., erst nach dem Veröffentlichen
 Test: Roboter-Labor, Power-Mode und Sprung | wenn du magst | Schritte in VON.md Nr. 152, erst nach dem Veröffentlichen
