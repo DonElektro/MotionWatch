@@ -24,6 +24,7 @@ var _tiles := {}                      # key -> Button
 var _list: VBoxContainer
 var _msg: Label
 var _kopf: Array = []                 # [title, ×, the box of the window] (stil_neu)
+const MIT_BODEN := ["car_static", "bus", "truck", "train", "boat", "paddling_pool"]   # kein Gras darunter (Nr. sim-86)
 var placed := {}                      # scene -> [{k, x, z, r}]
 var _nodes: Array = []                # the objects of this scene in the world
 var obj_thumbs := {}                  # kind -> Texture2D
@@ -579,9 +580,11 @@ func add_object(kind: String, p: Vector3, rot_deg: float, save := true) -> void:
 	var o = Obj.def(kind).get("o")
 	if o != null:
 		main.add_obstacle_box(n.position, float(o[0]), float(o[1]), n.rotation.y)
+		main.set_obstacle_boden(kind in MIT_BODEN)
 	if main.objplus != null:
 		main.objplus.on_placed(n, kind)                # 3D-4.x: wind, light, smoke, lures, valuables (objekte_plus.gd)
 	if save:
+		main.gras_frei()
 		var arr: Array = placed.get(main.scene, [])
 		arr.append({"k": kind, "x": snappedf(p.x, 0.01), "z": snappedf(p.z, 0.01), "r": snappedf(rot_deg, 0.1)})
 		placed[main.scene] = arr

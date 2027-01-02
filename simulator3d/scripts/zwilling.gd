@@ -258,6 +258,7 @@ func add_item(k: String, x: float, z: float, r: float) -> void:
 	data[key()] = e
 	save()
 	_build_item(it)
+	main.gras_frei()
 	if main.inventar != null:
 		main.inventar._paint()
 		main.inventar._paint_list()

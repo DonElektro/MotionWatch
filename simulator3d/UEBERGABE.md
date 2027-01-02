@@ -9,6 +9,12 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Rechenzeit (Software-Grafik): meist -8 bis +4 %, mitten im Wald des Ferienparks normal +27 % (Besitzer: so lassen). **Offen:** echte Geräte.
 - `faden_sperre.gd`: Häuser im Hintergrund baut nur noch ein Faden auf einmal (Vorsorge gegen einen möglichen Absturz, Nachweis mit `faden_absturz.gd`).
 
+## Kein Gras unter Dingen mit Boden, Versionsnummer auf dem Startbild (Nr. sim-86)
+- `boden_frei.gd` (`main.boden_frei`): Gras und Blumen werden gestreut wie immer, danach verschwinden die, die im Boden eines Zelts, Wohnwagens, Hauses oder Autos stehen. Flächen = Hindernis-Kästen ab 1,65 m; `main.set_obstacle_boden(true / false)` sagt es fürs letzte Hindernis ausdrücklich (Hochsitz: nein).
+- **Wer neue Dinge oder neues Gras baut:** vor `gras_frei()` am Ende von `main._build_scene()`, Gras in die Gruppe «meadow». Gras, das beim Herumgehen entsteht: `main.boden_frei.neu(vis)`. Später hingestellt: danach `main.gras_frei()`.
+- Camp beim Erkunden (`erkunden_camp.gd _gras`): eingepackt wächst es wieder. Startbild: `gamen_start.gd`, Knoten «version».
+- Test: `gras_frei_test` (ohne Bildschirm nur die Flächen, mit xvfb die Halme selbst).
+
 ## NEU 3.158.0 (real-sim-31580, 31.12.2026; Nr. sim-83, sim-84, haeuser-9): Finger-Tasten mit dem Schalter «Tablet», zweiter Finger, Schnee
 - **Eine Frage für alle:** `UI.finger()` (`ui_style.gd`) = Touchscreen, den Godot kennt, oder Schalter «Tablet» und zuletzt kein Controller / keine SpaceMouse (`UI.pad_vorn`, gesetzt in `tablet.gd _wer_lenkt`, ein Tipp nimmt es zurück). Nie mehr direkt `DisplayServer.is_touchscreen_available()` fragen (nur `fenster.gd` und `web_demo.gd` tun es noch, mit Absicht).
 - `finger_tasten.gd`: Stick und runde Knöpfe für Spiele, die keine hatten: Maggie (`maggie_story.gd`), Schleicher / Wächter (`localplay.gd`), Roboter-Labor (`roboter_labor.gd _finger_tick`). `Zug` nimmt Finger oder linke Maus, je nachdem, was zuerst kommt.

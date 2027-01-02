@@ -154,6 +154,16 @@ func _malen() -> void:
 		_halb[1].focus_next = _halb[1].get_path_to(pc) if pc.is_inside_tree() else NodePath("")
 	add_child(unten)
 	unten.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 10)
+	var nr := UI.small("Sim " + str(main.VERSION), Color(1, 1, 1, 0.7))      # Nr. sim-86: klein und ruhig in der Ecke
+	nr.name = "version"
+	nr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nr.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nr.add_theme_font_size_override("font_size", 11 if knapp or _hoch else 12)
+	add_child(nr)
+	nr.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
+	if (_gr.x - unten.get_combined_minimum_size().x) / 2.0 < nr.get_combined_minimum_size().x + 16.0:      # schmal: die Zeile rückt darüber
+		unten.offset_top -= 18.0
+		unten.offset_bottom -= 18.0
 	_legen()
 	(_halb[1] if war == "testen" or (war == "" and main.start_wahl == "testen") else _halb[0]).grab_focus.call_deferred()   # Enter genügt: die letzte Wahl
 

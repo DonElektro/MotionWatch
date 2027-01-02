@@ -565,6 +565,8 @@ func _extras(d: Dictionary, xf: Transform3D, rot: float) -> void:
 		else:
 			m.add_obstacle(c, float(o[3]) * sc, o.size() > 5 and bool(o[5]))
 			m.set_obstacle_height(float(o[4]) * sc)
+		if d.get("t") in ["tent", "tree"]:                               # Nr. sim-86: Zelte und Jurten haben einen Boden (kein Gras), Hochsitz, Tische nicht
+			m.set_obstacle_boden(bool(d.get("boden", d["t"] == "tent")))
 	for l in d.get("lights", []):
 		lamps.append([xf * Vector3(float(l[0]), float(l[1]), float(l[2])), cc(l[3]) if l.size() > 3 else Color(1.0, 0.82, 0.55)])
 	for f in d.get("fx", []):

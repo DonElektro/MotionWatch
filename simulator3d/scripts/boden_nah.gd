@@ -463,3 +463,5 @@ func _add(key: Vector2i, mm: MultiMesh, mat: Material, r: float) -> void:
 	vis.visibility_range_end = r + CELL * 0.71 + 2.0
 	add_child(vis)
 	(cells[key] as Array).append(vis)
+	if mat != _mat_s and m.boden_frei != null:               # not through the floor of a tent (Nr. sim-86)
+		m.boden_frei.neu(vis)

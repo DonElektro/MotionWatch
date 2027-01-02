@@ -1204,6 +1204,7 @@ func _wild() -> void:
 	for i in range(8):
 		put(hs, m.box(0.6, 0.05, 0.06), Vector3(0, 0.3 + i * 0.4, 1.3), Color(0.4, 0.28, 0.16), "tree")
 	m.add_obstacle_node(hs, Vector3(0, 0, 0.2), 2.0, 2.4)
+	m.set_obstacle_boden(false)                              # on legs: the grass below stays
 	# hunting hut at the side (door sensor) with the bike
 	hut(m.pos_of(-70.0, 14.0), deg_to_rad(70.0), Color(0.4, 0.3, 0.2))
 	bike(m.pos_of(-60.0, 12.0), 0.2)

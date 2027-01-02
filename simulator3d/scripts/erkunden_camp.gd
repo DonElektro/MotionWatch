@@ -385,10 +385,21 @@ func aufstellen() -> bool:
 	var n := _ding_bauen(id, p, yaw)
 	n.scale = Vector3.ONE * 0.05
 	bau = {"id": id, "p": p, "yaw": yaw, "t0": main.now(), "dauer": float(BAU_S.get(id, BAU_KLEIN_S)), "node": n}
+	_gras()
 	person.set_haltung("geduckt")                                    # kneeling down to build
 	person.actor.frozen = true
 	sag(T.t("Aufbauen …") + ("  ⚠ " + str(hw[0]) if not hw.is_empty() else ""), float(bau["dauer"]) + 1.0)
 	return true
+
+
+func _gras() -> void:
+	"""no grass in the tent and through the mat; packed up, it is back (boden_frei.gd, Nr. sim-86)"""
+	if main.boden_frei == null:
+		return
+	var l := stehen.duplicate()
+	if not bau.is_empty():
+		l.append({"id": bau["id"], "x": (bau["p"] as Vector3).x, "z": (bau["p"] as Vector3).z, "yaw": bau["yaw"]})
+	main.boden_frei.camp(l)
 
 
 func _bau_tick() -> void:
@@ -417,6 +428,7 @@ func bau_fertig() -> void:
 		feuer = D.feuer_neu()
 	sag(T.t("%s steht") % T.t(str(D.ding(str(bau["id"]))["name"])), 2.0)
 	bau = {}
+	_gras()
 	if person.ok():
 		person.actor.frozen = not bool(person.active)
 		person.set_haltung("stehen")
@@ -873,6 +885,7 @@ func einpacken(id: String) -> bool:
 		else:
 			rest.append(e)
 	stehen = rest
+	_gras()
 	if n == 0:
 		return false
 	if stehen.is_empty():
@@ -957,6 +970,7 @@ func laden() -> bool:
 		stehen.append(_eintrag(str(e["id"]), p, float(e["yaw"]), n))
 		if str(e["id"]) == "moveeye":
 			_moveeye_hin(p, float(e["yaw"]))
+	_gras()
 	feuer = c["feuer"]
 	var weg_s := maxf(0.0, Time.get_unix_time_from_system() - float(c.get("zeit", 0.0)))
 	if weg_s > 0.0 and float(c.get("zeit", 0.0)) > 0.0:
@@ -979,6 +993,7 @@ func ende() -> void:
 		speichern()
 	_alles_weg()
 	stehen = []
+	_gras()
 	feuer = D.feuer_neu()
 	glut = {}
 	_geladen_fuer = ""

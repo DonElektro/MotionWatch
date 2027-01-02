@@ -756,7 +756,7 @@ func _b_bed_tarp(q: Dictionary) -> Dictionary:
 		var pp: Array = part.duplicate()
 		pp[6] = float(pp[6]) - 0.2
 		p.append(pp)
-	return {"p": p, "t": "tent", "lod": "mid", "ob": [["box", 0, 0, 2.4, 2.8, 1.3, true]]}
+	return {"p": p, "t": "tent", "boden": false, "lod": "mid", "ob": [["box", 0, 0, 2.4, 2.8, 1.3, true]]}
 
 
 func _b_bed_bivy(q: Dictionary) -> Dictionary:

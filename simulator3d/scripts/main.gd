@@ -1323,6 +1323,7 @@ func _build_scene() -> void:
 	foliage_mats.clear()
 	cloth_mats.clear()
 	clear_obstacles()
+	boden_frei = preload("res://scripts/boden_frei.gd").new(self, boden_frei)   # Nr. sim-86: a new scene, no floors yet
 	lamps.clear()
 	lamp_mats.clear()
 	anims.clear()
@@ -1379,6 +1380,7 @@ func _build_scene() -> void:
 		inhalte.on_scene()                       # F2: photo textures / HDRI sky for this scene (or back to the code materials)
 		Laden.puls()
 	preload("res://scripts/flora.gd").ground(self)   # «Flora und Fauna»: meadow from the owner's photos (if F2 did not)
+	gras_frei()                                  # Nr. sim-86: no grass through the floor of tents, caravans, houses
 	if Quality.lite():
 		_lite_scene.call_deferred(true)          # 3D-4.25: Lite - thin grass, far small things not drawn
 
@@ -5822,6 +5824,20 @@ func set_obstacle_height(ht: float) -> void:
 	"""the height of the object added last (for the line of sight of the game)"""
 	if not obstacles.is_empty() and not _ob_skip:
 		obstacles[-1]["ht"] = ht
+
+
+var boden_frei = null                   # Nr. sim-86: kein Gras unter Zelten, Wohnwagen, Häusern (boden_frei.gd)
+
+
+func set_obstacle_boden(hat: bool) -> void:
+	"""the object added last has a floor (no grass in it) or stands on legs (the grass stays); without it the size decides"""
+	if not obstacles.is_empty() and not _ob_skip:
+		obstacles[-1]["boden"] = hat
+
+
+func gras_frei() -> void:
+	"""the scene is built or a thing was placed: the grass in it goes"""
+	boden_frei.szene()
 
 
 func sitz_merken(p: Vector3, h: float, art: String) -> void:

@@ -196,6 +196,8 @@ func _viele(key: Vector2i, mesh: Mesh, xs: Array, cs: Array, mat: Material) -> i
 	vi.visibility_range_end = _weit + FELD * 0.71 + 2.0
 	add_child(vi)
 	(felder[key] as Array).append(vi)
+	if m.boden_frei != null:                                   # not through the floor of a tent (Nr. sim-86)
+		m.boden_frei.neu(vi)
 	return xs.size()
 
 
