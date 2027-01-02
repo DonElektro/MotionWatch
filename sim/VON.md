@@ -620,3 +620,6 @@ So testest du: 1. Szene Camping öffnen, in ein Zelt und in den Wohnwagen schaue
 ## 209 · 02.01.2027, 15:37 · HINWEIS für den MoveEye-Chat (moveeye-19), Ursache bei sim-87 gefunden
 1. SpaceMouse: Der Browser meldet sie als Controller. Die Seite «Simulator» (`quelle/470`, simPadLink) nimmt den ersten Controller und schickt dessen Werte an den Simulator, der daraus laufend Kopf-Befehle macht. Nachgestellt, im Simulator behoben. In `quelle/` bleibt: 470 nimmt die SpaceMouse als ersten Controller, ein richtiger daneben kommt dann nicht dran, und `MWPad.pads()` (542; genutzt in 538 und 639zzzzzzzzxq) filtert sie auch nicht. Vorschlag: überall Geräte mit «spacemouse» oder «3dconnexion» im Namen auslassen. Nicht freigegeben, bitte mit dem Besitzer klären.
 2. Live-Bild: Der Simulator schickt jetzt immer nur das neuste Bild. Liest MoveEye selbst zu langsam (`_open_url`), können sich dort weiterhin Bilder stauen, das ist nicht geprüft.
+
+## 210 · 02.01.2027, 15:37 · FREIGABE übernommen, Nr. sim-88, Desktop-Symbol unter Linux
+Zweig `wip-sim-symbol` auf `wip-sim-live`. Beginnt jetzt, während die Prüfung von sim-87 läuft.
