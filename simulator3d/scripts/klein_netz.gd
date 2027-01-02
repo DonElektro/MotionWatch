@@ -644,15 +644,15 @@ static func _farn(b: Bau, v: int) -> void:
 		var q := Vector3(-sin(a), 0, cos(a))
 		var lang := b.r.randf_range(0.42, 0.66)
 		var hoch := b.r.randf_range(0.27, 0.42)
-		var g := Color(0.3, 0.43, 0.1).lerp(Color(0.43, 0.52, 0.14), b.r.randf())
+		var g := Color(0.25, 0.37, 0.11).lerp(Color(0.36, 0.45, 0.15), b.r.randf())
 		var wo := func(f: float) -> Vector3: return d * lang * f + Vector3(0, hoch * sin(minf(f * 2.3, 2.75)), 0)
 		b.blatt(wo.call(0.02), wo.call(0.58), 0.014, g.darkened(0.15), 0.5, Vector3.UP, 0.7, 0.14)
 		b.blatt(wo.call(0.42), wo.call(1.0), 0.012, g, 0.5, Vector3.UP, 0.25, 0.15)
 		b.neben = true
-		for k in range(7):
-			var f := 0.1 + k * 0.125
+		for k in range(11):
+			var f := 0.08 + k * 0.082
 			var p: Vector3 = wo.call(f)
-			var p2: Vector3 = wo.call(f + 0.11)
+			var p2: Vector3 = wo.call(f + 0.06)
 			var br := 0.135 * sin(clampf(f * 1.05 + 0.14, 0.0, 1.0) * PI) * lang / 0.6
 			for s: float in [-1.0, 1.0]:
 				var sp := p2 + q * s * br + d * 0.04 - Vector3(0, br * 0.35, 0)
