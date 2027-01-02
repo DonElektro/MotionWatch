@@ -91,8 +91,9 @@ func _run() -> void:
 	ok("Wechsel in den Sommer: auch alter Schnee ist weg", await bis(func(): return liegt() == 0.0 and main.wetter.snow_cm == 0.0, 3.0))
 	main.ambient = -5.0
 	main.wetter.snow_cm = 20.0
-	await wait(1.2)
-	ok("danach selbst gemachter Schnee bleibt liegen", main.wetter.snow_cm > 19.0 and liegt() > 0.7)
+	var da: bool = await bis(func(): return liegt() > 0.7, 15.0)    # der Himmel rechnet alle 0,5 s, auf einem vollen Testrechner später
+	await wait(1.2)                                          # … und er bleibt auch
+	ok("danach selbst gemachter Schnee bleibt liegen (%.1f cm, Decke %.2f)" % [main.wetter.snow_cm, liegt()], da and main.wetter.snow_cm > 19.0 and liegt() > 0.7)
 	main.ambient = 14.0
 	main.season = "1"
 	ok("eine Geschichte setzt ihren Monat: der Tag am Schieber gilt nicht mehr", main.day_of_year() == 15 and not main.tag_gilt())
