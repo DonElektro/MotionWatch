@@ -5420,7 +5420,11 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `b3d_test.gd` – Test des Draco-Entpackers (scripts/draco.gd) und des glb-Lesers der 3D-Gebäude (scripts/b3d.gd), ohne Internet:
 - `baeume_bilder.gd` – Vorher/Nachher-Bilder der Bäume (Grafik «Bäume nah / fern», 21.12.2026) – wie flora_bilder.gd, dazu pro Ansicht
 - `baeume_gfx_test.gd` – Test Grafik «Bäume nah / fern» (21.12.2026, scripts/baeume.gd, flora.gd, bib_berg.gd): ohne Bild (headless) geprüft:
+- `bau_bilder.gd` – Bilder der Baustelle (Nr. haeuser-3, Punkt 6) im kleinen Studio, ohne den Simulator zu starten:
+- `bau_einbau_test.gd` – Baustelle (Nr. haeuser-3, Punkt 6): prüft bau_einbau.gd im echten Simulator, ohne Bild:
 - `bau_pruefen.py` – Bau-Infos prüfen (real-bauen, Regel des Besitzers 01.11.2026): passen die Infos zum Selberbauen (hardware/gehaeuse/bau.json →
+- `bau_test.gd` – Baustelle (Nr. haeuser-3, Punkt 6): prüft die Netze von bau_*.gd, ohne Bild und ohne Simulator:
+- `bau_welt_bilder.gd` – Baustelle (Nr. haeuser-3, Punkt 6): Bilder in der echten Welt, alt und neu, am Tag, am Abend, nachts und mit Schnee:
 - `bauen.py` – Setzt Motion Watch aus den Teilen in quelle/ zu der einen Datei webcam_bewegung_X_Y_Z.py zusammen.
 - `bauen_test.gd` – Test «Bauen» im Simulator (ohne Bild, real-bauen 01.11.2026): die Daten aus werkstatt_daten.gd (erzeugt aus
 - `baum_fototexturen.py` – Foto-Zweigbilder für die Bäume des MoveEye Sim (Grafik «Bäume nah», 21.12.2026).
@@ -6093,6 +6097,13 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `autostart.gd` – Start with the PC (from 3D-2.1).
 - `b3d.gd` – The buildings of swisstopo in 3D (swissBUILDINGS3D, 3D Tiles of geo.admin.ch) for a real place (from 3D-3.10).
 - `baeume.gd` – «Flora und Fauna» Paket 1 – Bäume und Sträucher mit echten Ästen (Freigabe des Besitzers):
+- `bau_bagger.gd` – Baustelle (Nr. haeuser-3, Punkt 6): Raupenbagger. Masse wie scenes.gd _baustelle: Raupen 3 × 4 m, 0,8 m hoch, Aufbau bis 2,4 m, Ausleger
+- `bau_container.gd` – Baustelle (Nr. haeuser-3, Punkt 6): Lagercontainer (6,0 × 2,6 × 2,45 m, scenes.gd prop «container») und Bürocontainer (6,0 × 2,6 × 2,4 m,
+- `bau_einbau.gd` – Baustelle (Nr. haeuser-3, Punkt 6): bringt Kran, Bagger, Container, Gerüst und Material in die Welten. Die alten Kisten werden weiter gebaut
+- `bau_geruest.gd` – Baustelle (Nr. haeuser-3, Punkt 6): Fassadengerüst mit Rohren, Belägen, Bordbrettern, Leitern und Netz. Neu, heute steht keines da.
+- `bau_kran.gd` – Baustelle (Nr. haeuser-3, Punkt 6): Turmdrehkran ohne Spitze. Masse wie scenes.gd _baustelle: Mast 1 × 1 m, 22 m hoch, Ausleger quer dazu von
+- `bau_material.gd` – Baustelle (Nr. haeuser-3, Punkt 6): Material und Geräte. bauen(art, stufe, q) -> Bauteil (q: n = Zahl der alten Paletten, l, col). Ursprung am Boden, vorn = +z.
+- `bau_netz.gd` – Baustelle (Nr. haeuser-3, Punkt 6): ein Bauteil aus höchstens fünf Flächen in EINEM Netz: haus (Wände, Holz, Stahlträger, haeuser_netz.gd),
 - `bedienleiste.gd` – Bedienleiste (Paket real-layout-leiste, Besitzer 31.10.2026): dieselbe Leiste wie oben auf jeder Seite von MoveEye
 - `bergkarte.gd` – «Bergtal-Karte» (Besitzer 21.11.2026): die Karte des Bergtals in MoveEye (/karte, Schalter «Schweiz / Bergtal», Teil
 - `bergtal.gd` – 3D-4.x «Bergtal» (Besitzer, 31.10.2026): ein einsames Schweizer Bergtal, rund 2 × 2 km - Haupttal von Norden (unten, Wald,
