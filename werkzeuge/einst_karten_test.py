@@ -136,7 +136,16 @@ def browser(datei, bilder):
             h = k["h"]
             ok(k["hlkc"] and h and h["rahmen"] and h["sym"] and h["fett"] and abs(h["h"] - g[0]["h"]) <= 3 and abs(h["rund"] - g[0]["rund"]) <= 2,
                "«Selbstdiagnose» gleiches Aussehen (Höhe %s / %s px)" % (h and round(h["h"]), round(g[0]["h"])))
-            ok(h and h["titel"] and "🩺" not in h["titel"] and not h["sub"].startswith("·"), "«Selbstdiagnose»: «%s» / «%s»" % (h and h["titel"], h and h["sub"]))
+            ok(h and h["titel"] and "🩺" not in h["titel"] and (not h["sub"] or h["sub"].isdigit()), "«Selbstdiagnose»: «%s», daneben höchstens eine Zahl («%s»)" % (h and h["titel"], h and h["sub"]))
+            # 02.01.2027 (Besitzer, moveeye-20): nur der Link, ohne Text darunter; eine rote Zahl erscheint nur bei Problemen
+            zahl = lambda bad: pg.evaluate("""bad => { __health = bad; return new Promise(r => setTimeout(() => { const e = document.getElementById('h-sum'), t = document.querySelector('#hcard .lkt > span'), c = getComputedStyle(e),
+              a = e.getBoundingClientRect(), b = t.getBoundingClientRect(); r({da: e.getClientRects().length > 0, tx: e.textContent, rot: c.backgroundColor, rechts: a.left >= b.right - 1 && a.top < b.bottom && a.bottom > b.top}); }, 3500)); }""", bad)
+            pg.evaluate("""() => { window.__health = 0; const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (typeof u !== 'string' || u.indexOf('/api/state') !== 0) return r;
+              const j = await r.json(); j.state.health = {bad: window.__health, warn: 2, ok: 9}; return new Response(JSON.stringify(j), {headers: {'Content-Type': 'application/json'}}); }; }""")
+            n0, n3 = zahl(0), zahl(3)
+            ok(not n0["da"] and not n0["tx"], "ohne Problem: keine Zahl, auch nicht bei Hinweisen")
+            ok(n3["da"] and n3["tx"] == "3" and n3["rechts"] and n3["rot"] == "rgb(217, 45, 32)", "3 Probleme: rote «3» rechts vom Titel, nichts darunter %s" % n3)
+            bild("settings_diagnose_3"); pg.reload(wait_until="domcontentloaded"); pg.wait_for_selector("#ms-list section.mg.lkc", timeout=40000); pg.wait_for_timeout(1200)
             bild("settings_zu")
             # 31.12.2026 (moveeye-9, part A): a tap opens the group as a page of its own (#g=…); nothing is remembered as «open» any more
             pg.click("#ms-list section.mg >> nth=0 >> summary"); pg.wait_for_timeout(400)

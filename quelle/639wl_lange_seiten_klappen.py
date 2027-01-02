@@ -51,10 +51,10 @@ LK_CSS = ("details.card.wk{margin:0 0 14px;border-top:1px solid var(--line)}deta
           ".ms-list .lkc details.lkm>summary{padding:5px 10px 5px 12px;min-height:0;gap:12px;align-items:center;margin:0}"
           ".ms-list .lkc details.lkm[open]>summary{margin:0;border-bottom:1px solid var(--line)}"
           ".lkc .gi,#hcard.lkc>summary>.gi{width:30px;font-size:21px;margin:0}.lkc .gi .is,#hcard.lkc>summary>.gi .is{width:22px;height:22px}"
-          ".lkc .lkt,#hcard.lkc .lkt{flex:1;min-width:0;display:block}"
+          ".lkc .lkt,#hcard.lkc .lkt{flex:1;min-width:0;display:block}#hcard.lkc .lkt{display:flex;align-items:center;min-height:33px}"
           ".ms-list .lkc .lkt>.mgh,#hcard.lkc .lkt>span:first-child{display:block;margin:0;font-size:15px;font-weight:700;line-height:1.2;color:var(--txt);"
           "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;text-transform:none}"
-          ".lkc .lks,#hcard.lkc #h-sum{display:block;margin:0;color:var(--mut);font-size:12px;font-weight:400;line-height:1.25;white-space:nowrap;"
+          ".lkc .lks{display:block;margin:0;color:var(--mut);font-size:12px;font-weight:400;line-height:1.25;white-space:nowrap;"
           "overflow:hidden;text-overflow:ellipsis;letter-spacing:0;text-transform:none}"
           ".ms-list .lkc .mgl{border:0;border-radius:0;background:transparent}"
           # «Selbstdiagnose» below the list: the same card
@@ -126,12 +126,11 @@ function msFold() {
   if (hs && hs.querySelector("#h-sum")) {
     if (!hc.classList.contains("lkc")) { const t1 = hs.querySelector(":scope > span[data-i18n]"), tt = document.createElement("span"); tt.className = "lkt";
       const hsum = hs.querySelector("#h-sum");
-      if (t1) { hs.textContent = ""; tt.append(t1, hsum); hs.append(ic("🩺") || "", tt); hc.classList.add("lkc");
-        // the symbol stands left: not twice, no «· » in front - at once on every change (a MutationObserver runs before the next paint)
-        const fix = () => { if (/^\s*🩺/u.test(t1.textContent)) t1.textContent = t1.textContent.replace(/^\s*🩺\uFE0F?\s*/u, "");
-          if (hsum && /^\s*·\s*/.test(hsum.textContent)) hsum.textContent = hsum.textContent.replace(/^\s*·\s*/, ""); };
+      if (t1) { hs.textContent = ""; tt.append(t1); hs.append(ic("🩺") || "", tt, hsum); hc.classList.add("lkc");      // moveeye-20: one line, the red number stands right
+        // the symbol stands left: not twice - at once on every change (a MutationObserver runs before the next paint)
+        const fix = () => { if (/^\s*🩺/u.test(t1.textContent)) t1.textContent = t1.textContent.replace(/^\s*🩺\uFE0F?\s*/u, ""); };
         fix(); const mo = new MutationObserver(fix);
-        [t1, hsum].forEach(x => x && mo.observe(x, {childList: true, characterData: true, subtree: true})); } }
+        mo.observe(t1, {childList: true, characterData: true, subtree: true}); } }
   }
   if (neu) msq();
 }

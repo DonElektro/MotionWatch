@@ -63,7 +63,8 @@ body:not(.icplain) .mon>summary>.gi .gdot{display:none}body.icplain .mon>summary
 .mst.on{color:var(--grn)}.mst.off{color:var(--mut)}.mst.warn{color:var(--yel)}.mst.bad{color:var(--red)}
 /* «Selbstdiagnose · 3 Probleme · …»: the title on one line, the counts beside it (cut with … when narrow), never wrapped */
 summary:has(>#h-sum)>span:first-child{flex:none;white-space:nowrap}
-#h-sum{flex:1 1 0;min-width:0;margin:0 6px 0 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#h-sum{flex:none;margin:0 2px 0 auto;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:#d92d20;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center;letter-spacing:0}
+#h-sum[hidden]{display:none}
 @media(min-width:1100px){body[data-tab="settings"] main{max-width:1400px!important}
   body[data-tab="settings"] #settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}}
 details.sub>summary>.gi{margin-right:8px;font-size:13px;letter-spacing:0}details.sub>summary>.sn{flex:1}
@@ -595,7 +596,7 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
     </details>
     <details class="card" data-view="tune" data-vgroup="Panels" data-vlabel="Improve detection"><summary data-i18n="Improve detection">Improve detection</summary><div id="tune-box"></div></details>
     <details class="card" id="hcard" data-mwb-skip data-view="health" data-vgroup="Panels" data-vlabel="Self-check">
-      <summary><span data-i18n="🩺 Self-check">🩺 Self-check</span> <span class="mut" id="h-sum" style="text-transform:none;letter-spacing:0;font-weight:500"></span></summary>
+      <summary><span data-i18n="🩺 Self-check">🩺 Self-check</span> <span id="h-sum" role="img" hidden></span></summary>
       <div id="h-list"></div>
       <div class="btns"><button type="button" class="sec" onclick="healthLoad()" data-i18n="Check again">Check again</button></div>
     </details>
@@ -4136,7 +4137,8 @@ function updateProtect(s) {
   if (pe) { const e = s.env; pe.textContent = e ? "🌡 " + t("Outside") + ": " + e.t.toFixed(1) + " °C" + (e.h != null ? " · " + e.h + " %" : "") + (e.p ? " · " + Math.round(e.p) + " hPa" : "") + " (" + e.src + ")" : "🌡 " + t("no temperature sensor"); }
   hb("#b-env", !!s.env, s.env ? "🌡 " + s.env.t.toFixed(1) + " °C" + (s.env.h != null ? " · " + s.env.h + " %" : "") : "", "");
   const hcn = s.health; if (hcn) { hb("#b-health", hcn.bad > 0, "🩺 " + hcn.bad, "red"); const hsum = $("#h-sum");
-    if (hsum) hsum.textContent = "· " + (hcn.bad ? hcn.bad + " " + t("problems") + " · " : "") + (hcn.warn ? hcn.warn + " " + t("notes") + " · " : "") + hcn.ok + " ok"; }
+    if (hsum) { const n = hcn.bad > 0 ? String(hcn.bad) : "", tx = n ? n + " " + t("problems") : "";      // moveeye-20 (owner 02.01.2027): only the link, a red number only with problems
+      if (hsum.textContent !== n) hsum.textContent = n; hsum.hidden = !n; hsum.title = tx; if (n) hsum.setAttribute("aria-label", tx); else hsum.removeAttribute("aria-label"); } }
   const pg = $("#pr-gps");
   if (pg) { const g = s.gps; pg.textContent = "";
     if (g) { const a = el("a", "", "📍 " + g.lat.toFixed(4) + ", " + g.lon.toFixed(4)); a.href = "https://www.openstreetmap.org/?mlat=" + g.lat + "&mlon=" + g.lon + "#map=15/" + g.lat + "/" + g.lon;

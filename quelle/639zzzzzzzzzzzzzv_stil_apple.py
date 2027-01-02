@@ -324,8 +324,9 @@ html.mw-apple #ms-page .auxbox{border:0!important;border-radius:10px;background:
 html.mw-apple #ms-page .row .val,html.mw-apple #ms-page .sl .val{color:var(--mut)}
 html.mw-apple body[data-tab=settings] #hcard.lkc>summary{padding:9px 12px;gap:12px}
 html.mw-apple body[data-tab=settings] #hcard.lkc .lkt>span:first-child{font-size:16px;font-weight:400;line-height:1.25;letter-spacing:-.015em}
-html.mw-apple body[data-tab=settings] #hcard.lkc #h-sum{font-size:13px;color:var(--mut);line-height:1.25}
-html.mw-apple body[data-tab=settings] #hcard.lkc>summary::after{content:"›"!important;color:var(--ap-chev)!important;font-size:22px;font-weight:600;line-height:1;margin-left:auto;margin-right:4px}
+html.mw-apple body[data-tab=settings] #hcard.lkc .lkt{min-height:36px}
+html.mw-apple body[data-tab=settings] #hcard.lkc>summary::after{margin-left:0}
+html.mw-apple body[data-tab=settings] #hcard.lkc>summary::after{content:"›"!important;color:var(--ap-chev)!important;font-size:22px;font-weight:600;line-height:1;margin-right:4px}
 html.mw-apple body[data-tab=settings] #hcard.lkc[open]>summary::after{transform:rotate(90deg)}
 html.mw-apple .ms-list .lkc details.lkm>summary{padding:9px 12px;gap:12px;min-height:0}
 html.mw-apple .ms-list .lkc .lkt>.mgh{font-size:16px;font-weight:400;line-height:1.25;letter-spacing:-.015em}
