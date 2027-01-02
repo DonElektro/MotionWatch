@@ -258,7 +258,7 @@ func _schalter() -> void:
 	ok("Schalter aus: Gras weg, Beete da", gras.all(func(g) -> bool: return not g.visible) and rest.all(func(g) -> bool: return g.visible))
 	k.neu()
 	k.jetzt()
-	var aus := k.find_children("*", "MultiMeshInstance3D", false, false).filter(func(g) -> bool: return not g.is_queued_for_deletion() and g.is_in_group("meadow"))
+	var aus: Array = k.find_children("*", "MultiMeshInstance3D", false, false).filter(func(g) -> bool: return not g.is_queued_for_deletion() and g.is_in_group("meadow"))
 	ok("auch neue Felder bleiben aus", aus.size() > 20 and aus.all(func(g) -> bool: return not g.visible))
 	main.set_meadow(true)
 	ok("Schalter an: wieder da", aus.all(func(g) -> bool: return g.visible))
