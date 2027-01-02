@@ -405,3 +405,6 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 **1. «An PS5» läuft (kern-6):** Der Test behauptete der Seite nur, dass «An PS5» läuft. Die Seite fragt den Server aber jede Sekunde, und der echte Server sagte «nein». Je nachdem, wann die Frage kam, war der Test grün oder rot. Jetzt ist auch diese Antwort nachgestellt. Ohne sie ist er bei längerem Warten wie erwartet rot, mit ihr hier viermal grün. Neu prüft er auch, dass die Kanex-Belegung zurückkommt, wenn «An PS5» zu Ende ist.
 **2. Schutz-Rundgang (kern-7):** kein Hänger gefunden, er war nur zu lang. Schon beim grünen Lauf brauchte er 11:13 von 12 Min. Jetzt läuft er in zwei Hälften, kern-7 und kern-6, zusammen wieder alle 228 Seiten und rund 620 gedrückte Knöpfe. Das Zeitlimit bleibt gleich, die Mindestzahlen gelten neu für jede Hälfte. Hier brauchte jede rund 4 bis 5 Min.
 **Geprüft** mit der gebauten 5.50.0 aus `real-5500`: beide Hälften und der übrige Kanex-Test grün. **Ungeprüft:** derselbe Lauf auf GitHub, den macht ihr mit dem Vorlauf.
+
+## 69 · 02.01.2027, 14:00 · FREIGABE übernommen, Nr. moveeye-17
+Homepage. Zuerst kommen zwei Bilder zum Aussuchen, gebaut wird erst danach. Braucht ihr mich für 5.50.0 mit dem Kanex, geht das vor.
