@@ -888,8 +888,8 @@ static func liege_knochen(sk_: Skeleton3D, meta_: Dictionary) -> Array:
 static func _schwanz_knochen(sk_: Skeleton3D) -> Array:
 	var aus: Array = []
 	for e: Array in LIEGEN["schwanz"]:
-		var b0 := sk_.find_bone("Tail%d" % int(e[0]))
-		var b1 := sk_.find_bone("Tail%d" % (int(e[0]) + 1))
+		var b0 := sk_.find_bone("Tail" + str(int(e[0])))
+		var b1 := sk_.find_bone("Tail" + str(int(e[0]) + 1))
 		if b0 >= 0 and b1 >= 0:
 			aus.append([b0, b1, (e[1] as Vector3).normalized()])
 	return aus

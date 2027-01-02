@@ -85,7 +85,7 @@ func _aufbauen(main, n: Node3D, kind: String, v: Dictionary, e: Dictionary, sc: 
 	for a in ap.get_animation_list():
 		ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	_spiele("Idle_2", 0.0)
+	_play("Idle_2", 0.0)
 	ap.seek(fposmod(n.position.x * 1.7 + n.position.z * 2.3, 3.0), true)            # (kein randf(): die Zufallsfolge bleibt gleich)
 	n.add_child(self)
 
@@ -114,7 +114,7 @@ func _augen(sk: Skeleton3D, meta: Dictionary, r: float) -> void:
 		ba.add_child(a)
 
 
-func _spiele(n: String, blend := 0.6) -> void:
+func _play(n: String, blend := 0.6) -> void:
 	if n != _cur and ap.has_animation(n):
 		ap.play(n, blend)
 		_cur = n
@@ -149,6 +149,9 @@ func _process(dt: float) -> void:
 	_acc += dt
 	_bild += 1
 	if _bild % _n == 0:
-		_spiele("Eating" if kopf != null and -kopf.rotation.z > amp * 0.45 else "Idle_2")
+		if kopf != null and -kopf.rotation.z > amp * 0.45:
+			_play("Eating")
+		else:
+			_play("Idle_2")
 		ap.advance(_acc)
 		_acc = 0.0
