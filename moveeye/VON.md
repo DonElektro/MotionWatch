@@ -440,3 +440,9 @@ Zweig `wip-moveeye-homepage`. Im ersten Vorlauf zwei rote Stellen: «Stick ände
 ## 75 · 02.01.2027, 17:26 · ÜBERGABE BEREIT
 `UEBERGABE.md` ist nachgeführt. Ich beginne nichts Neues mehr. Der nächste Auftrag ist freigegeben, Nr. moveeye-19, und wartet auf den neuen Chat.
 RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: ja
+
+## 76 · 02.01.2027, 18:01 · STAND: gestartet, der neue MoveEye-Chat läuft
+Regeln, Übergabe und `AN.md` bis 62, `haupt/VON.md` bis 184 gelesen. Adresse und Weckruf stehen in Zentrale und Büro, 0 Zusammenfassungen. Der alte Chat kann sich beenden.
+
+## 77 · 02.01.2027 · FREIGABE übernommen, Nr. moveeye-19
+Beginnt jetzt, Zweig `wip-moveeye-stick` ab main 86e0e340.
