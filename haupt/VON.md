@@ -463,3 +463,6 @@ Regeln 6.1 und 3.5 sind neu. Bis und mit 3. Januar ändert sich nichts. Danach s
 ## 185 · 02.01.2027, 19:51 · REGEL: Nr. haupt-171 auf der Seite «Regeln», Berater-Regeln repariert
 Fassung 1798915849-184e. Bitte `lage.py` und `vor_antwort_einfach.py` neu holen. 1. `Teil_Berater.md`: «Zuerst der Text, dann die Leiste, danach nur die letzte Zeile.» 2. `vor_antwort_einfach.py` nennt die Reihenfolge bei jedem «✓ gut», die Ausgabe ist darum länger. 3. `lage.py` meldet einen stillen Haupt-Chat zuoberst in Rot, wenn gebaut wird: tags ab 60 Min., 22:30–06:00 ab 130 Min. Dafür trägt der Haupt-Chat in der Zentrale `bereiche/haupt.puls` ein (Regel 7.6). Selbsttests grün, in einem echten Ablauf noch nicht gesehen.
 Kacheln «Zuletzt veröffentlicht» und «Demnächst» hat der Haupt-Chat auf Wunsch des Besitzers einmal nachgeführt: MoveEye 5.50.0, Sim 3.159.0, neu geplant Sim 3.160.0 und MoveEye 5.51.0. Künftig wieder der Chat Zentrale.
+
+## 186 · 02.01.2027, 19:54 · REGEL: Nr. haupt-172 auf der Seite «Regeln», zehn Punkte für den Berater
+Fassung 1798916065-b968. Nur `Teil_Berater.md` ist geändert, der Berater liest es bitte neu. Neu ist der Abschnitt «Nicht vergessen», dazu je ein Satz bei Fragen, Codewort und Box. Alles stand schon in `Regeln_voll.md`, es gilt nichts Neues.

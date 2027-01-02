@@ -1,19 +1,20 @@
-Zeit: 02.01. 19:51
+Zeit: 02.01. 19:54
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
 Macht gerade: überwacht die Bau-Chats, danach Sim 3.160.0
 Fertig: offen, wartet auf die Pakete der Häuser
 Assistenten: 0
-Wartet auf Besitzer: Codewort: zehn fehlende Punkte in die Berater-Regeln aufnehmen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Sim 3.160.0, sobald die Häuser fertig sind
 Zusammengefasst: 1
 Reihenfolge: gilt ab 04.01., legt der Haupt-Chat am 03.01. abends fest
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-171
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-172
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Zehn Punkte für den Berater (haupt-172) | 100 | 02.01. 19:54
 Teile: Berater-Regeln repariert (haupt-171) | 100 | 02.01. 19:51
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
 Teile: Höchstens zwei Bau-Chats | 100 | 02.01. 15:28
