@@ -5769,6 +5769,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `panorama_test.py` – Test «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) – ohne Kamera und ohne Servos: MW_PANO_TEST=1 gibt dem Kopf eine
 - `park_baeume_bilder.gd` – Bäume statt Kugeln (park_baeume.gd): Bilder, Bildzeit, Helligkeit und Umrisse, unter Xvfb aus simulator3d/:
 - `park_baeume_test.gd` – Test Bäume statt Kugeln (park_baeume.gd, Nr. haeuser-3 Punkt 3), ohne Bild:
+- `park_bilder.gd` – Bilder der Park-Dinge (Nr. haeuser-3, Punkt 7) im kleinen Studio, ohne den Simulator zu starten:
+- `park_einbau_test.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): prüft park_einbau.gd im echten Simulator, ohne Bild:
+- `park_test.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): prüft die Netze von park_*.gd, ohne Bild und ohne Simulator:
+- `park_welt_bilder.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): Bilder in der echten Welt, alt und neu, am Tag, am Abend und mit Schnee:
 - `pdf_einrichten_test.py` – Test «PDF lesen einrichten» (Teil 639zzzzzzzp): pdftotext / poppler-utils für Claude und «Vorlesen».
 - `person_tempo_test.gd` – Test «Als Person gehen» und «schneller Mover» (Besitzer 13.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `pflanzen_schalter_test.gd` – CI: --fixed-fps 60
@@ -6421,6 +6425,11 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `padview.gd` – «Controller-Ansicht» of MoveEye (MoveEye part 538, wish of the owner 29.10.2026): a phone / tablet shows the live picture
 - `parcours.gd` – 3D-4.18 (Entwurf; Plan des Besitzers 30.10.2026, docs/Verfolgungs_Parcours.md): «Verfolgungs-Parcours» - the following mode of
 - `park_baeume.gd` – Bäume statt Kugeln (Nr. haeuser-3 Punkt 3, haeuser-8): Ferienpark, Bergdorf, Hofladen, Pfadilager, Festival. Die Bibliothek
+- `park_boote.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): Boote mit gewölbtem Rumpf. Ruderboot, Pedalo, Segelboot, umgedrehtes Boot am Ufer, versunkenes Boot.
+- `park_einbau.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): bringt Boote, Spielplatz, Hecken, Brunnen, Bänke und Lampen in die Welten. Die alten Teile werden weiter
+- `park_netz.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): Baukasten für Boote, Spielplatz, Hecken, Brunnen, Bänke und Lampen. Wände, Kisten und Stäbe kommen aus
+- `park_spielplatz.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): Spielgeräte aus Rundholz, Brettern und lackiertem Stahl. Schaukel, Rutschbahn, Sandkasten, Klettergerüst,
+- `park_wege.gd` – Park-Dinge (Nr. haeuser-3, Punkt 7): Hecke, Dorfbrunnen aus Stein, Brunnen-Trog der Alp, Bank mit Gusseisen, Laternen.
 - `patrol.gd` – 3D-3.61: «Patrouille» - the mover drives MoveEye round a fixed route (points set with the mouse) or to random
 - `pflanzen_spiel.gd` – «Pflanzen im Spiel» (Nr. sim-37): Aus · Ruhig · Normal (main.pflanzen_spiel, gespeichert, ab Werk Normal). Umschaltbar im
 - `phone.gd` – Phone / tablet simulator inside the simulator: the real web page of MoveEye, as on a phone or a tablet, upright or

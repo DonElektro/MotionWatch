@@ -95,6 +95,7 @@ const Veg = preload("res://scripts/vegetation.gd")
 const Wege = preload("res://scripts/wege.gd")        # «Wege und Strassen»: Asphalt, Feldwege (Normal / Hoch)
 const Schoen = preload("res://scripts/camping_schoen.gd")   # Grafik «Campingplatz» (22.12.2026): neue Formen an denselben Orten
 const Haeuser = preload("res://scripts/haeuser_einbau.gd")   # schöne Gebäude (Nr. haeuser-1)
+const ParkEinbau = preload("res://scripts/park_einbau.gd")   # Boote, Spielplatz, Hecken, Brunnen, Bänke, Lampen (haeuser-3)
 const AutoEinbau = preload("res://scripts/auto_einbau.gd")   # schöne Fahrzeuge (haeuser-3)
 const BauEinbau = preload("res://scripts/bau_einbau.gd")   # schöne Baustelle (haeuser-3)
 var clip := 0.0
@@ -614,9 +615,12 @@ func bench(p: Vector3, rot_y: float) -> void:
 	put(b, m.box(1.8, 0.4, 0.05), Vector3(0, 0.75, -0.22), Color(0.5, 0.33, 0.18), "tree", Vector3(-0.15, 0, 0))
 	for x in [-0.8, 0.8]:
 		put(b, m.box(0.06, 0.45, 0.4), Vector3(x, 0.22, 0), Color(0.15, 0.15, 0.15), "stone")
+	if ParkEinbau.an(m):
+		ParkEinbau.knoten(self, "bench", b, {})
 
 
 func lamp_post(p: Vector3, h := 4.5) -> void:
+	var n0 := root.get_child_count()
 	put(root, cyl(0.06, 0.08, h, 8), p + Vector3(0, h / 2, 0), Color(0.25, 0.27, 0.3), "stone")
 	put(root, cyl(0.14, 0.16, 0.3, 10), p + Vector3(0, 0.15, 0), Color(0.22, 0.24, 0.27), "stone")
 	m.add_obstacle(p, 0.2)
@@ -628,6 +632,8 @@ func lamp_post(p: Vector3, h := 4.5) -> void:
 	l.light_energy = 0.0
 	root.add_child(l)
 	m.lamps.append(l)
+	if ParkEinbau.an(m):
+		ParkEinbau.lampe(self, p, h, root.get_children().slice(n0))
 
 
 func static_car(p: Vector3, rot_y: float, col: Color) -> void:
@@ -1387,6 +1393,8 @@ func prop(kind: String, p: Vector3, rot_y: float) -> void:
 			bench(p, rot_y)
 		_:
 			prop("bush", p, rot_y)
+	if kind in ["hedge", "boat"] and ParkEinbau.an(m):
+		ParkEinbau.versteck(self, kind, p, rot_y, root.get_children().slice(n0))
 	if BauEinbau.an(m):
 		BauEinbau.versteck(self, kind, p, rot_y, root.get_children().slice(n0))
 
@@ -1518,6 +1526,8 @@ func home_item(it: Dictionary) -> Node3D:
 				put(c, m.box(ln, 1.8 * sc, 1.0), Vector3(0, 0.9 * sc, 0), _hm(), "tree")
 				m.add_obstacle_box(c.position, ln, 1.1, ang, true)
 				m.set_obstacle_height(1.8 * sc)
+				if ParkEinbau.an(m):
+					ParkEinbau.knoten(self, "hedge", c, {"len": ln, "h": 1.8 * sc, "dick": 1.0})
 			"mauer":
 				put(c, m.box(ln, 1.2 * sc, 0.3), Vector3(0, 0.6 * sc, 0), Color(0.7, 0.68, 0.64), "stone")
 				m.add_obstacle_box(c.position, ln, 0.4, ang, true)
@@ -1606,6 +1616,8 @@ func home_item(it: Dictionary) -> Node3D:
 		"sandkasten":
 			put(n, m.box(2.0, 0.25, 2.0), Vector3(0, 0.12, 0), Color(0.55, 0.4, 0.25), "tree")
 			put(n, m.box(1.8, 0.27, 1.8), Vector3(0, 0.13, 0), Color(0.9, 0.82, 0.6), "stone")
+			if ParkEinbau.an(m):
+				ParkEinbau.knoten(self, "sandpit", n, {"w": 2.0})
 		"pool":
 			put(n, cyl(1.5, 1.5, 0.45, 24), Vector3(0, 0.22, 0), Color(0.2, 0.55, 0.85), "stone")
 			put(n, cyl(1.35, 1.35, 0.46, 24), Vector3(0, 0.24, 0), Color(0.45, 0.8, 0.95), 18.0)
