@@ -7,6 +7,7 @@ Kollisionen (Netze grob, Auflösung 0,5–0,7 mm -> Ergebnis ±0,5 mm):
   B mit Regenhaube: ±45° / ±20° gegen die Haube (kleinster Abstand)
   C fest: neue Teile im Unterteil gegen Innenleben (X1206, Pi, Lüfter, Luftkanal, Platinen), Innenhalter gegen RJ45,
     Haube gegen Unterteil / Deckel / Kammklemme
+  G Beta-4: 28 mm Platz über dem Pi, Ladebuchse, Lade-LED, Folientastatur, Haube 43, Halter 18 / 37
   F Spiel der Deckelfuge und Blickrichtung der Weitwinkel-Kamera
 
 Beta-3 (Punkt 10): gemeldet wird alles, klar getrennt nach «NEU» (nur in der Beta) und «SCHON IN V6» (geerbt, bisher verschwiegen), dazu
@@ -27,8 +28,10 @@ import beta7_haube as bh                                   # noqa: E402
 
 BETT = (256.0, 256.0, 260.0)                               # Bambu Lab X2D (eine Düse); beide Düsen 235,5 × 256
 BETT2 = (235.5, 256.0, 256.0)
-INNEN = ["cells", "x1206", "usba", "pwrin", "xh", "x12parts", "pi", "pi_ports", "gpio", "cooler", "fanplug", "fanholder", "duct",
+# Beta-4: ohne cooler, fanholder, duct (Lüfter 30 × 30, Halter 20, Luftkanal 21 entfallen)
+INNEN = ["cells", "x1206", "usba", "pwrin", "xh", "x12parts", "pi", "pi_ports", "gpio", "fanplug",
          "csi", "speaker", "hub", "pam", "pca", "wcam", "irled", "pir", "mic", "probe", "servo1"]
+PI_Z_V6 = 49.0                                             # Unterseite des Pi im v6-Modell
 
 
 def rot(m, r):
@@ -125,6 +128,8 @@ def innen(k):
     if k == "wcam":                                        # Masse wie der v6-Platzhalter: Platine 1 mm, Objektiv Ø 8 × 5
         return bt.wc_lage(bt.U(bt.B(0, 1.0, -12.5, 12.5, -14.5, 9.5), bt.CX(0, 0, -5.0, 0.01, 8.0)))
     m = bt.v6_manifold("i_" + k)
+    if k in ("pi", "pi_ports", "gpio", "csi", "fanplug"):  # Beta-4: Pi tiefer
+        return m.translate([0, 0, bt.PI_Z - PI_Z_V6])
     return m.translate([bt.K2_NACH_HINTEN, 0, 0]) if k == "hub" else m
 
 
@@ -140,6 +145,52 @@ def blick_weitwinkel():
     v = np.array(bt.wc_lage(bt.B(-100.0, -99.0, -0.5, 0.5, -0.5, 0.5)).bounding_box())
     m = (v[:3] + v[3:]) / 2 - np.array(bt.WC_LAGE)
     return math.degrees(math.atan2(m[2], -m[0]))
+
+
+def halter_v6(nr):
+    """Halter 18 (seitlich) / 37 (hinten) aus dem v6-ZIP an ihrem Platz: Lage wie im 3D-Modell v6"""
+    import zipfile
+    import re
+    with zipfile.ZipFile(os.path.join(bt.REPO, "hardware", "gehaeuse_v6_beta", "MoveEye_Gehaeuse_v6_Beta.zip")) as z:
+        b = z.read(next(n for n in z.namelist() if re.search(r"_%s_[^/]*\.stl$" % nr, n)))
+    d = np.frombuffer(b, np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("c", "<u2")]), offset=84)
+    v, f = np.unique(d["v"].reshape(-1, 3), axis=0, return_inverse=True)
+    v = v.astype(float)
+    if nr == "37":
+        v = np.c_[-v[:, 1], v[:, 0], v[:, 2]]                 # gedruckt 90° gedreht
+    mj = json.load(open(os.path.join(bt.REPO, "simulator3d", "inhalte", "gehaeuse", "gehaeuse_v6_beta_modell.json"), encoding="utf-8"))
+    t = next(t for t in mj["teile"] if t["nr"] == nr and t["id"].startswith("halter"))
+    m = np.array(t["mitte"]) * 1000.0                         # Godot (y, z, x) ab Kippachse -> Unterteil
+    ziel = np.array([m[2] + bt.AX, m[0] + bt.AY, m[1] + 151.3])
+    return bt.aus_netz(v - (v.max(0) + v.min(0)) / 2 + ziel, f.reshape(-1, 3))
+
+
+def beta4_pruefen(erg, txt, tub, lid, inn, h43):
+    """Beta-4: Platz für die SSD-Karte, Ladebuchse, Lade-LED, Folientastatur, Haube 43, Halter 18 / 37 gegen die tiefere Einlass-Haube"""
+    import beta7_komp_a as ka
+    txt += ["", "G – Beta-4: Platz über dem Pi und neue Öffnungen der Rückwand"]
+    raum, servo = ka.ssd_raum(), bt.v6_manifold("i_servo1")
+    for nm, o in (("Unterteil", tub), ("Deckel", lid), ("Innenhalter", inn), ("Dreh-Servo", servo)):
+        melden(erg, txt, f"Platz der SSD-Karte (85 × 56 × {bt.SSD_HOCH:g}) ∩ {nm}", schnitt(raum, o))
+    frei = servo.bounding_box()[2] - (bt.PI_Z + 1.6)
+    erg["platz_ueber_pi_mm"] = round(frei, 1)
+    txt.append(f"  Platz über dem Pi bis zum Dreh-Servo {frei:.1f} mm (mindestens {bt.SSD_HOCH:g})  " + ("OK" if frei >= bt.SSD_HOCH else "FEHLER"))
+    if frei < bt.SSD_HOCH:
+        erg["befunde"].append(dict(wo="Platz über dem Pi", neu=f"nur {frei:.1f} mm"))
+    k = ka.teile()
+    for id_ in ("ladebuchse", "lade_led", "folientastatur", "ssd_karte"):
+        m = bt.U(*[a for a, _ in k[id_]["stuecke"]])
+        for nm, o in (("Unterteil", tub), ("Deckel", lid), ("Innenhalter", inn), ("Dreh-Servo", servo)):
+            melden(erg, txt, f"{k[id_]['name']} ∩ {nm}", schnitt(m, o))
+    am = h43.rotate([0, 0, 180]).translate([bt.LX + bt.WALL_REAR, bt.BUCHSE_YZ[0], bt.H43_Z0])
+    melden(erg, txt, "Haube 43 ∩ Unterteil", schnitt(am, tub))
+    for nr in ("18", "37"):
+        h = halter_v6(nr)
+        v, g = schnitt(tub, h), tub.min_gap(h, 10.0)
+        erg["kollision"]["halter_" + nr] = dict(mm3=round(v, 1), abstand=round(g, 2))
+        txt.append(f"  Halter {nr} ∩ Unterteil: {v:.1f} mm³, kleinster Abstand {g:.1f} mm; Haube 43: {am.min_gap(h, 30.0):.1f} mm")
+        melden(erg, txt, f"Halter {nr} ∩ Unterteil", v)
+        melden(erg, txt, f"Halter {nr} ∩ Haube 43", schnitt(am, h))
 
 
 def main(schnell=False):
@@ -169,14 +220,8 @@ def main(schnell=False):
     tub, lid, inn, haube = teiled = teile["01"], teile["02"], teile["16"], teile["42"]
     tub_v6 = bt.v6_manifold("01_tub")
     inn_v6 = bt.v6_manifold("16_innen")
-    lk = bt.v6_manifold("21_lk")
-    for k in INNEN + ["luftkanal", "innenhalter"]:
-        if k == "luftkanal":
-            if lk is None:
-                txt.append("  Unterteil ∩ luftkanal: NICHT GEPRÜFT (21_lk.npz fehlt im Cache)")
-                continue
-            o = o6 = lk
-        elif k == "innenhalter":
+    for k in INNEN + ["innenhalter"]:
+        if k == "innenhalter":
             o, o6 = inn, inn_v6
         else:
             o, o6 = innen(k), bt.v6_manifold("i_" + k)
@@ -184,8 +229,8 @@ def main(schnell=False):
         erg["kollision"]["unterteil_" + k] = dict(beta_mm3=round(vb, 1), v6_mm3=round(v6, 1))
         melden(erg, txt, f"Unterteil ∩ {k}", vb, v6)
     for k in ("pi_ports", "x1206", "cells", "pi", "usba", "xh"):
-        o = bt.v6_manifold("i_" + k)
-        vb, v6 = schnitt(inn, o), schnitt(inn_v6, o)
+        o = innen(k)
+        vb, v6 = schnitt(inn, o), schnitt(inn_v6, bt.v6_manifold("i_" + k))
         erg["kollision"]["innenhalter_" + k] = dict(beta_mm3=round(vb, 1), v6_mm3=round(v6, 1))
         if einordnen(vb, v6):
             melden(erg, txt, f"Innenhalter ∩ {k}", vb, v6)
@@ -216,6 +261,7 @@ def main(schnell=False):
         v = schnitt(teile["34"], o)
         txt.append(f"  Transporthaube 34 ∩ {nm}: {v:.1f} mm³")
         melden(erg, txt, f"Transporthaube 34 ∩ {nm}", v)
+    beta4_pruefen(erg, txt, tub, lid, inn, teile["43"])
     # --- F Deckelfuge, Blickrichtung ---
     txt += ["", f"F – Deckelfuge (Deckel in jede Richtung {FUGE_SOLL} mm schieben) und Blickrichtung der Weitwinkel-Kamera"]
     f7, f6 = fuge_pruefen(tub, lid), fuge_pruefen(tub_v6, bt.v6_manifold("02_lid"))

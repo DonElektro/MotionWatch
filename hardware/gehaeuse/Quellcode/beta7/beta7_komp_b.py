@@ -305,6 +305,25 @@ def _versatz(p, d):
     return [tuple(np.add(q, d)) for q in p]
 
 
+def _kamera_weg():
+    """Kamerakabel (flach, 16 breit), Beta-4: vom Stecker am Pi unter der SSD-Karte nach hinten, hinter dem Pi schräg hoch, zur Klemme"""
+    zk = PI_O + 4.4
+    kx = (_pi_box("cam_disp0")[0] + _pi_box("cam_disp0")[1]) / 2
+    q = lambda x, y, z, dy=0.0, dz=0.0: ((x, y - 8 + dy, z - dz), (x, y + 8 - dy, z + dz))
+    # am Pi 12 breit (22-poliger Stecker), dann 16; vor dem Abstandhalter der Karte bei (123,5 / 118,5) 6 mm nach links
+    return [q(kx, 113.5, zk, 2), q(kx, 113.5, 49.2, 2), q(kx + 0.8, 113.5, 50.6, 2), q(kx + 2.5, 113.2, 51.2, 2), q(112.0, 107.3, 51.2, 0.3), q(128.5, 107.3, 51.2), q(131.0, 107.3, 51.8),
+            q(132.4, 107.0, 54.0), q(132.6, 102.0, 61.0, 2.2, 5.4), q(133.2, 84.0, 84.0, 2.2, 5.4), q(134.5, 78.0, 91.0), q(136, 78.0, 94.0), q(136, 78.0, 106)]
+
+
+KAMERA_WEG = _kamera_weg()
+
+
+def kamera_laenge():
+    """Mittellinie des Kamerakabels im Gehäuse in mm (für die Bilanz in beta7_kabel.py)"""
+    m = [(np.asarray(a, float) + np.asarray(b, float)) / 2 for a, b in KAMERA_WEG]
+    return float(sum(np.linalg.norm(q - p) for p, q in zip(m, m[1:])))
+
+
 def kabel():
     K = {}
     x5 = lambda n: (bt.X12_X0 + (XH[n][0] + XH[n][1]) / 2, bt.X12_Y0 + (XH[n][2] + XH[n][3]) / 2, bt.X12_TOP + 7.0)
@@ -318,7 +337,7 @@ def kabel():
     K["kabel_kopf"] = ("Kabel vom Kopf durch die Kammklemme zur Servo-Platine", "base", "angenommen",
         "Montage 15 / 16: durch die Kerben der Kammklemme. Weg darunter zur PCA9685 angenommen (hinter dem X1206 herum).",
         [(schlauch(_versatz(unten, (0, -8, 0)) + [(108, 38, 76), (98, 37, 75)], 3.6), GRAU),
-         (schlauch(_versatz(unten, (0, 5, 0)) + [(118, 58, 75), (106, 66, 72), (100, 69.5, 63)], 3.6), LILA)])
+         (schlauch(_versatz(unten, (0, 5, 0)) + [(120, 54, 73), (110, 58, 66), (102, 62, 59.5), (100, 66, 57.3), (100, 69.5, 52)], 3.6), LILA)])
     K["kabel_kopf_innen"] = ("Kabel Kopf bis Haken am Drehteller", "pan", "angenommen",
         "Montage 9 / 15: hinten unten aus dem Schlitz des Kopfs direkt zum Haken. Biegt sich beim Neigen, hier Grundstellung.",
         [(schlauch([(44.5, 49, 133), (51, 50, 133), (57, 54.5, 125), (69, 61.5, 115.5), (79, 65.5, 110), HAKEN], 5.8, 8), SW)])
@@ -326,31 +345,26 @@ def kabel():
         "Montage 10: Rille hinten am Schacht, durchs Rohr (Kippachse) in den Kopf. Litzen Ø 1,6 angenommen.",
         [(schlauch([(57.0, 98.5, z), (57.2, 95.4, (z + 156.3) / 2), (55.5, 92.8, 156.3 + d), (47, 92.3, 156.3 + d), (41, 88, 156.3 + d), (40, 80, 156.3 + d), (40, 67, 156.6 + d),
                     (44.5, 60, 156), (45.8, 52, 147), (44.5, 49, 136)], 1.6), f) for z, d, f in ((160.8, 1.2, ROT), (151.8, -1.2, SW))])
-    # Kamerakabel (flach, 16 breit): oben am Pi-Stecker, rechts neben dem Pi hoch, unter dem Deckel nach hinten zur Klemme
     zk = PI_O + 4.4
-    kx = (_pi_box("cam_disp0")[0] + _pi_box("cam_disp0")[1]) / 2
-    K["kabel_kamera"] = ("Flachkabel Camera Module 3 (Pi bis Kammklemme)", "base", "projekt",
-        "Montage 7, kürzester Weg (gehaeuse-5): gerade hoch, vor dem Luftkanal durch (rund 1 mm Luft) und unter dem Deckel schräg nach hinten, rund "
-        "120 mm statt 162 (früher um den Dom der Deckelschraube bei 80 / 128,5): sonst reicht das 500-mm-Kabel nicht für die lange Schlaufe. Breite 16.",
-        [(flachkabel([((kx, 105.6, zk), (kx, 121.4, zk)), ((kx, 105.6, 58.5), (kx, 121.4, 58.5)), ((74.6, 105.6, 63), (74.6, 121.4, 63)),
-                      ((74.6, 105.6, 85.7), (74.6, 121.4, 85.7)), ((75.5, 105.6, 87.6), (75.5, 121.4, 87.6)), ((77.4, 105.6, 88.2), (77.4, 121.4, 88.2)),
-                      ((82.6, 101.5, 88.2), (87.6, 116.5, 88.2)), ((120, 80, 89.0), (126, 94.6, 89.0)), ((134.5, 70.2, 89.6), (134.5, 85.8, 89.6)),
-                      ((136, 70.2, 91.5), (136, 85.8, 91.5)), ((136, 70.2, 106), (136, 85.8, 106))]), WEISS)])
+    K["kabel_kamera"] = ("Flachkabel Camera Module 3 (Pi bis Kammklemme)", "base", "angenommen",
+        "Beta-4: zwischen Pi und SSD-Karte nach hinten, hinter dem Pi schräg hoch zur Kammklemme, rund 125 mm (Beta-3: 120 mm gerade "
+        "hoch, dort sitzt jetzt die Karte). Breite 16. Setzt voraus, dass die Karte dort frei ist: an der Karte prüfen.",
+        [(flachkabel(KAMERA_WEG), WEISS)])
     kx1 = (_pi_box("cam_disp1")[0] + _pi_box("cam_disp1")[1]) / 2
     K["kabel_weitwinkel"] = ("Flachkabel Weitwinkel-Kamera (CAM1)", "base", "angenommen",
-        "bau.json cam1: 200 mm an CAM1. Weg in v7 nirgends beschrieben: hier über Soundkarte und Pi-Buchsen. Kreuzt beim Stecker das Kabel der Camera Module 3.",
-        [(flachkabel([((9.7, 55.5, 50), (9.7, 71.5, 50)), ((13.2, 55.5, 49.2), (13.2, 71.5, 49.2)), ((13.8, 55.5, 60), (13.8, 71.5, 60)), ((16, 60, 69.5), (16, 76, 69.5)),
-                      ((34, 78, 69.5), (34, 94, 69.5)), ((62, 100, 69.0), (62, 116, 69.0)), ((kx1, 105.5, 66), (kx1, 121.5, 66)),
-                      ((kx1, 105.5, zk), (kx1, 121.5, zk))]), WEISS)])
+        "bau.json cam1: 200 mm an CAM1. Beta-4: flach zwischen Netzwerkbuchse und SSD-Karte nach vorne, dann über Soundkarte und USB-Stecker zur Kamera.",
+        [(flachkabel([((9.7, 55.5, 50), (9.7, 71.5, 50)), ((13.2, 55.5, 49.2), (13.2, 71.5, 49.2)), ((13.8, 55.5, 58), (13.8, 71.5, 58)), ((16, 60, 62.5), (16, 76, 62.5)),
+                      ((22, 78, 63.0), (25, 93.5, 63.0)), ((31, 99, 61.5), (32, 115, 61.5)), ((38, 101.5, 59.4), (38, 117.5, 59.4)), ((60, 102.5, 59.4), (60, 115.0, 59.4)), ((69.5, 103.3, 59.0), (69.5, 115.3, 59.0)),
+                      ((kx1 - 0.5, 104.0, 57.0), (kx1 - 0.5, 116.0, 57.0)), ((kx1, 107.0, 50), (kx1, 119.0, 50)), ((kx1, 107.5, zk), (kx1, 119.5, zk))]), WEISS)])
     gx = lambda pin: bt.PI_X0 + 85 - (7.08 + 0.95 + 0.32 + 2.54 * ((pin - 1) // 2))           # Pin 1 am Rand mit der microSD (hinten)
     gy = lambda pin: bt.PI_Y0 + 56 - (49.96 + (0.9 + 0.32 if pin % 2 else 3.44 + 0.32))
-    g = lambda pin: [(gx(pin), gy(pin), PI_O + 6.5), (gx(pin), gy(pin), PI_O + 16.0)]
+    g = lambda pin: [(gx(pin), gy(pin), PI_O + 6.5), (gx(pin), gy(pin), PI_O + 12.0), (gx(pin), 63.0, PI_O + 15.2)]   # unter der SSD-Karte links hinaus
     K["kabel_i2c"] = ("I2C und 3,3 V vom Pi zur Servo-Platine", "base", "projekt", "bau.json pca_i2c: Pin 1, 3, 5, 6. Weg angenommen.",
-        [(schlauch(g(p) + [(gx(p) - 8, 58, 74 + i), (70 - i, 46, 80 + i), (46, 24 + 2.5 * i, 78), (39.8, 22.5 + 2.54 * i, 69)], 1.4, 5), f)
+        [(schlauch(g(p) + [(gx(p) - 8, 56, 72 + i), (70 - i, 46, 80 + i), (46, 24 + 2.5 * i, 78), (39.8, 22.5 + 2.54 * i, 69)], 1.4, 5), f)
          for i, (p, f) in enumerate(((1, ROT), (3, GELB), (5, GRUEN), (6, SW)))])
     K["kabel_sensoren"] = ("Kabel zu PIR und Temperaturfühler", "base", "projekt",
         "bau.json pir (Pin 29) und ds18 (Pin 7), je mit Versorgung als ein Bündel. Weg angenommen.",
-        [(schlauch(g(29) + [(60, 80, 70), (44, 92, 72), (30, 100, 70.5), (24, 100, 70)], 2.4), GRAU),
+        [(schlauch(g(29) + [(70, 59, 62), (52, 57, 67), (38, 62, 69), (31, 84, 69.0), (31, 96, 70.5), (28, 100, 70.5), (24, 100, 70)], 2.4), GRAU),
          (schlauch(g(7) + [(104, 58, 60), (70, 54, 45), (40, 48, 42), (36, 30, 24), (33.8, 22, 14)], 2.4), SW)])
     K["kabel_strom5v"] = ("5,1 V vom X1206 zu Servo-Platine und Verstärker", "base", "projekt",
         "bau.json akku_buck / akku_buck2 / pam_strom_x12: XH-Ausgang, Flachsicherung 5 A (fliegend), V+ der PCA9685, PAM8403. Weg angenommen.",
@@ -362,19 +376,28 @@ def kabel():
         [(schlauch(_versatz([(141, 18, 49), (137, 22, 54), (129, 29, 59), (108, 44, 59), (98, 46, 52), (70, 35, 48.5), (54, 31, 45), (40, 32, 42), (38.5, 38, 38), (39.5, 41.5, 37), (42.5, 41.5, 37)], (0, 0, d)), 2.0, 6), f)
          for d, f in ((-1.1, ROT), (1.1, SW))])
     K["kabel_taster"] = ("Kabel Taster PSW", "base", "angenommen",
-        "bau.json psw: XH-Buchse PSW zum Taster 12 mm in der Bohrfläche hinten. In v7 zusätzlich Zahnstocher-Loch zum Taster auf der Platine.",
-        [(schlauch(_versatz([x5("PSW (Taster) unten"), (128, 45, 48), (136, 44, 56), (143, 44, 58)], (0, d, 0)), 1.5, 6), f) for d, f in ((-0.9, GELB), (0.9, SW))])
+        "bau.json psw: XH-Buchse PSW zum Taster 12 mm in der Rückwand (Loch bohrt der Besitzer). In v7 zusätzlich Zahnstocher-Loch zum Taster auf der Platine.",
+        [(schlauch(_versatz([x5("PSW (Taster) unten"), (128, 52, 48), (135, 57, 58), (143, 57, 71)], (0, d, 0)), 1.5, 6), f) for d, f in ((-0.9, GELB), (0.9, SW))])
+    # Beta-4: Verlängerung mit 5 Adern von der Folientastatur zu Pin 22 / 38 / 40 / 35 (GPIO 25 / 20 / 21 / 19) und Pin 39 (GND)
+    ym = (bt.FOLIE_SCHLITZ[0] + bt.FOLIE_SCHLITZ[1]) / 2
+    bogen = [(141, ym, 61.5), (140.5, ym + 1, 66), (135, ym + 4, 68), (122, 49, 64), (108, 51, 65), (92, 53, 66)]
+    K["kabel_tastatur"] = ("Verlängerung Folientastatur (5 Adern)", "base", "angenommen",
+        "Taste 1–4 = GPIO 25 / 20 / 21 / 19 (Pin 22 / 38 / 40 / 35), gemeinsame Leitung an GND (Pin 39) laut LIESMICH. Länge rund 15 cm, Weg angenommen.",
+        [(schlauch([(x, y + 2.54 * i - 5.08, z) for x, y, z in bogen[:2]] + [(x, y + 1.1 * i - 2.2, z) for x, y, z in bogen[2:]]
+                   + [(gx(p) + (3 if p != 22 else -1), 60.5, 62.0), (gx(p), 65.0, 57.8), (gx(p), gy(p), 55.5), (gx(p), gy(p), PI_O + 6.5)], 1.2, 5), f)
+         for i, (p, f) in enumerate(((22, GELB), (38, GRUEN), (40, ORANGE), (35, LILA), (39, SW)))])
     K["kabel_audio"] = ("Ton: Soundkarte, Verstärker, Lautsprecher", "base", "projekt",
         "bau.json pam_in / spk: Klinke zum Eingang, Ausgang L zum Lautsprecher. Weg angenommen.",
         [(schlauch([(21, 116.8, 54.1), (21, 122.5, 53.0), (27, 124, 47.5), (32.5, 117, 42), (33, 100, 41), (33, 78, 41), (28, 60, 40.5), (21, 47.5, 38)], 2.6), SW)]
         + [(schlauch(_versatz([(12, 46, 38), (10, 56, 40), (14, 72, 34), (18, 86, 31.5), (20, 92, 30.5)], (d, 0, 0)), 1.3, 5), f) for d, f in ((-0.8, ROT), (0.8, SW))])
     K["kabel_usb"] = ("USB vom Pi zur Soundkarte und zum Mikrofon", "base", "angenommen",
         "bau.json hub / sound / mic (dort über Hub, der Hub ist nur geplant). Weg angenommen.",
-        [(schlauch([(38.6, 93, 63.4), (33.5, 88, 63.2), (30.5, 77, 61), (26, 69.5, 57), (22.5, 69.0, 54.6), (21, 71.6, 54.1)], 3.6), SW),
-         (schlauch([(38.6, 75, 63.4), (32, 72, 64), (30.5, 56, 67), (29, 46, 76), (22, 38, 83), (13, 28, 84.5), (6, 21, 83), (6, 20, 78.2)], 3.6), SW)])
+        [(schlauch([(38.6, 93, 56.4), (33.5, 88, 56.0), (31.5, 77, 55.4), (28.5, 69.8, 55.0), (23.5, 68.4, 54.6), (21, 71.6, 54.1)], 3.6), SW),
+         (schlauch([(38.6, 75, 56.4), (34, 70, 57.5), (31, 56, 64), (29, 46, 76), (22, 38, 83), (13, 28, 84.5), (6, 21, 83), (6, 20, 78.2)], 3.6), SW)])
     fx = _pi_box("fan_hdr")
-    K["kabel_luefter"] = ("Lüfterkabel zum FAN-Stecker des Pi", "base", "projekt", "Montage 8: Stecker an FAN. Weg angenommen, Litzen als Bündel.",
-        [(schlauch([((fx[0] + fx[1]) / 2, (fx[2] + fx[3]) / 2, PI_O + 5), (62, 80, 61), (72, 80, 59.5), (82.5, 86.5, 59)], 2.2), GRAU)])
+    K["kabel_luefter"] = ("Lüfterkabel der SSD-Karte zum FAN-Stecker des Pi", "base", "angenommen",
+        "Beta-4: CPU-Lüfter der SSD-Karte an FAN. Ob die Karte so angeschlossen wird, ist offen (Lüfter nach Temperatur: erst mit der Karte in der Hand).",
+        [(schlauch([((fx[0] + fx[1]) / 2, (fx[2] + fx[3]) / 2, PI_O + 5), (63, 78.5, 50.5), (76, 79.5, 51.0), (84, 80.0, 54.0), (86, 81.4, 57.5)], 2.2), GRAU)])
     K["kabel_ir"] = ("Kabel IR-Modul vorne", "base", "angenommen", "bau.json ir_breit: PCA9685 Kanal 4 über MOSFET. Weg angenommen, MOSFET hier nicht berücksichtigt.",
         [(schlauch(_versatz([(14, 40, 64), (22, 40, 66), (30, 38, 74), (42, 37, 78), (48, 37, 75)], (0, d, 0)), 1.3, 5), f) for d, f in ((-0.8, ROT), (0.8, SW))])
     return K
@@ -388,7 +411,7 @@ def teile():
         T[id_] = dict(name=name, stuecke=stuecke, bezug=bezug, art=art, masse=masse, lage=lage, notiz=notiz)
     pi_q = "Hülle aus v6_entwurf PI5_OBEN (Zeichnung RP-008347-DS-1 und STEP). Innenform vereinfacht."
     neu("pi", "Raspberry Pi 5", [(pi_platine(), PLATINE_PI)], "base", "verbaut", "projekt", "projekt",
-        "1,6 mm wie im Projekt (echt 1,34–1,41 laut v6_entwurf). Höhe z 49 enthält 8 mm Reserve über dem X1206: am Gerät nachmessen.")
+        "1,6 mm wie im Projekt (echt 1,34–1,41 laut v6_entwurf). Beta-4: 7 mm tiefer als v6 (z 42), 11 mm über dem X1206: am Gerät nachmessen.")
     neu("pca", "Servo-Platine PCA9685", [(pca_platine(), PLATINE_PCA)], "base", "verbaut", "projekt", "projekt",
         "62,5 × 25,4 × 1,6, Lochbild 55,9 × 19 (klebehalter6), auf den Zapfen von K3.")
     neu("pca_stecker", "Stiftleisten und Klemme der Servo-Platine", pca_stecker(), "base", "anschluss", "angenommen", "angenommen",
@@ -434,7 +457,7 @@ def teile():
     neu("abstand_pi", "Abstandsbolzen X1206 bis Pi", [(_menge([
         CZ(bt.PI_X0 + 85 - xp, bt.PI_Y0 + 56 - yp, bt.X12_TOP, bt.PI_Z, 5.0, 6) for xp in (3.5, 61.5) for yp in (3.5, 52.5)]), MESSING)],
         "base", "kleinteil", "angenommen", "angenommen",
-        "Fehlen in Einkauf und Montage. Im Modell 18 mm hoch (10 angenommen + 8 Reserve); die Pogo-Pins des X1206 verlangen am Gerät ein festes, kleineres Mass.")
+        "Im Modell 11 mm hoch (Beta-4; Beta-3 18 mm), ANGENOMMEN: die Pogo-Pins des X1206 verlangen am Gerät ein festes Mass, beiliegende Abstandhalter nehmen.")
     neu("moosgummi", "Moosgummi 8 mm auf dem X1206", [(_menge(moosgummi()), "#2e3136")], "base", "kleinteil", "projekt", "projekt",
         "Einkauf 8 mm, zwischen Platine und Lippe des Innenhalters 16. Vorne rechts fehlt die Lippe (Ausschnitt RJ45). Beta-3: hinten links 18 mm² Auflage, hinten rechts 10 mm², vorne links nur 1,0 mm breit (USB-A-Buchse).")
     for k, (name, bezug, lage, notiz, st) in kabel().items():

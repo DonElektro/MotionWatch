@@ -9,7 +9,7 @@ Schnittstelle (gleich wie beta7_komp_b.py):  teile() -> {id: dict(name, stuecke=
          «angenommen» = üblich, aber nirgends belegt
   lage   «projekt» = der Sitz ist im Druckteil vorhanden · «angenommen» = kein Sitz im Gehäuse, Vorschlag
 
-Der Lüfter 30 × 30 × 7,5 ist schon im Modell (id «cooler»); hier kommen nur Flügelrad und Etikett dazu.
+Beta-4: SSD-Karte mit zwei Lüftern über dem Pi statt Lüfter 30 × 30 mit Halter 20 und Luftkanal 21; Folientastatur an der Rückwand.
 
     python3 beta7_komp_a.py            # Liste mit Massen und Dreiecken
 """
@@ -35,10 +35,9 @@ MIC = (1.0, 11.0, 12.5, 27.5, 66.0, 78.0)                       # Rahmen K1 (kle
 K2_OBEN = 50.6                                                  # Oberkante Tablar K2
 K4 = (8.0, 28.0, 30.0, 48.0, 34.0)                              # Platine auf dem Bock K4
 IR_YZ, PIR_YZ = (40.0, 64.0), (100.0, 70.0)                     # v6 R3_IRW, R3_PIR
-FAN = (96.0, 98.0, 55.6)                                        # Mitte x, y und Unterseite Lüfter (v6 l12_geo)
-# Bohrfläche hinten links y 4 … 64, z 38 … 78: Löcher bohrt der Besitzer selbst, Aufteilung hier = Vorschlag
-BUCHSE_YZ, LED_YZ = (18.0, 49.0), (37.0, 49.0)
-TASTER_YZ = ((17.0, 67.0), (36.0, 67.0), (55.0, 67.0))
+BUCHSE_YZ, LED_YZ = bt.BUCHSE_YZ, bt.LED_YZ                      # Beta-4: Öffnungen sind im Unterteil
+# Löcher für die Taster bohrt der Besitzer selbst, Aufteilung hier = Vorschlag (Beta-4: über der Lade-LED, neben der Haube 43)
+TASTER_YZ = ((40.0, 72.0), (57.0, 72.0), (74.0, 76.0))
 
 
 def _e(name, stuecke, art, masse, lage, notiz, bezug="base"):
@@ -126,9 +125,9 @@ def ladebuchse():
     stift = CX(y, z, AUSSEN - 9.0, AUSSEN - 0.5, 2.1, 20)
     fahnen = U(B(HINTEN - 18.0, HINTEN - 12.5, y - 2.0, y + 2.0, z + 3.0, z + 3.6), B(HINTEN - 18.0, HINTEN - 12.5, y - 2.0, y + 2.0, z - 3.6, z - 3.0))
     return _e("Ladebuchse Hohlstecker 5,5 / 2,1", [(U(kern, bund), SCHWARZ), (_mutter(y, z, 14.7, 3.0, 11.8), METALL), (stift, METALL),
-                                                    (fahnen, METALL)], "verbaut", "projekt", "angenommen",
-              "Bund Ø 15, Gewinde rund 12 mm, 18 mm tief innen aus dem Entwurf v6; Gummikappe nicht gezeichnet. Platz in der Bohrfläche hinten "
-              "links ist ein Vorschlag, das Loch wird von Hand gebohrt")
+                                                    (fahnen, METALL)], "verbaut", "angenommen", "projekt",
+              "Bund Ø 15, Gewinde rund 12 mm, 18 mm tief innen ANGENOMMEN (Entwurf v6): an der gekauften Buchse nachmessen. Loch Ø 12 ist ab "
+              "Beta-4 im Unterteil, darüber die kleine Regenhaube 43; Gummikappe nicht gezeichnet")
 
 
 def sicherung():
@@ -159,13 +158,13 @@ def taster_hinten():
 
 def lade_led():
     y, z = LED_YZ
-    led = U(CX(y, z, HINTEN - 1.0, AUSSEN + 1.0, 5.0, 32), mf.Manifold.sphere(2.5, 28).translate([AUSSEN + 1.0, y, z]))
-    bund = CX(y, z, HINTEN - 2.0, HINTEN - 1.0, 5.8, 32)
-    fassung = D(CX(y, z, HINTEN - 3.0, HINTEN, 8.0, 32), CX(y, z, HINTEN - 4, HINTEN + 1, 5.8, 32))
-    beine = U(*[B(HINTEN - 14.0, HINTEN - 1.9, y - 1.905 + i * 1.27 - 0.25, y - 1.905 + i * 1.27 + 0.25, z - 0.25, z + 0.25) for i in range(4)])
-    return _e("RGB-Lade-LED 5 mm", [(U(led, bund), "#e9f3ff"), (fassung, SCHWARZ), (beine, METALL)], "verbaut", "datenblatt", "angenommen",
-              "LED Ø 5 laut Einkauf, Bund Ø 5,8 laut LIESMICH; Fassung angenommen. In v7 keine Öffnung dafür, Platz in der Bohrfläche ist ein "
-              "Vorschlag. Vorwiderstände nicht gezeichnet")
+    x0 = bt.LED_BUND_X                                          # Auflage des Bundes im Halter
+    led = U(CX(y, z, x0 - 0.1, x0 + 5.1, 5.0, 32), mf.Manifold.sphere(2.5, 28).translate([x0 + 5.1, y, z]))
+    bund = CX(y, z, x0 - 1.0, x0, 5.8, 32)
+    beine = U(*[B(x0 - 13.0, x0 - 0.9, y - 1.905 + i * 1.27 - 0.25, y - 1.905 + i * 1.27 + 0.25, z - 0.25, z + 0.25) for i in range(4)])
+    return _e("RGB-Lade-LED 5 mm", [(U(led, bund), "#e9f3ff"), (beine, METALL)], "verbaut", "datenblatt", "projekt",
+              "LED Ø 5 laut Einkauf, Bund Ø 5,8 laut LIESMICH, Länge 7,6 mm ab Bund üblich (angenommen). Ab Beta-4 mit Halter im Unterteil: von "
+              "innen einstecken, bis der Bund aufliegt, aussen in der Fase mit klarem Silikon abdichten. Vorwiderstände nicht gezeichnet")
 
 
 def mosfet():
@@ -194,15 +193,22 @@ def ir_modul():
               "Ø 18,8 × 14 mm, im Projekt als «nachmessen» vermerkt; sitzt in der Hülse der Stirnwand (Ø 19,2, Madenschraube)")
 
 
-def luefterrad():
-    x, y, z0 = FAN
-    z1 = z0 + 7.5
-    nabe = CZ(x, y, z0 + 1.0, z1 + 0.05, 13.4, 36)
-    etikett = CZ(x, y, z1 + 0.05, z1 + 0.15, 11.0, 32)
-    blatt = B(6.0, 13.3, -0.6, 0.6, -2.6, 2.6).rotate([38, 0, 0])
-    fl = [blatt.rotate([0, 0, i * 360.0 / 7]).translate([x, y, z0 + 4.4]) for i in range(7)]
-    return _e("Lüfterrad (Lüfter 30 × 30)", [(U(nabe, *fl), DUNKEL), (etikett, "#e8c33a")], "verbaut", "angenommen", "projekt",
-              "Nur Rad und Etikett für den Lüfter 30 × 30 × 7,5, dessen Rahmen schon im Modell ist («cooler»); Schaufeln angenommen")
+def folientastatur():
+    y0, y1, z0, z1 = bt.FOLIE
+    xa = AUSSEN - bt.FOLIE_TIEF
+    s0, s1, s2, s3 = bt.FOLIE_SCHLITZ
+    folie = B(xa, xa + 0.8, y0, y1, z0, z1)
+    b = (y1 - y0) / 4
+    tasten = U(*[bt.hull(*[CX(y0 + b * i + b / 2 + a, (z0 + z1) / 2 + c, xa + 0.7, xa + 1.0, 4.0, 16) for a in (-5.0, 5.0) for c in (-5.0, 5.0)])
+                 for i in range(4)])
+    m = (s0 + s1) / 2
+    import beta7_komp_b as kb
+    fahne = kb.flachkabel([((x, m - 6.7, z), (x, m + 5.3, z)) for x, z in
+                           ((xa - 0.3, 27.6), (HINTEN - 1.0, 27.0), (154.0, 27.4), (147.0, 31.0), (143.0, 37.0), (141.0, 45.0), (141.0, 53.0))], 0.3)
+    stecker = B(139.6, 142.4, m - 6.5, m + 6.5, 52.5, 61.0)
+    return _e("Folientastatur 1 × 4 (Zusatztasten)", [(folie, "#2b2f36"), (tasten, "#d9dde2"), (fahne, ORANGE), (stecker, SCHWARZ)], "verbaut",
+              "angenommen", "projekt", "70 × 20 mm, Kabel rund 75 mm mit 5-poligem Stecker (13 mm breit) grob aus einem Foto: vor dem Druck nachmessen. "
+              "Klebt in der 1 mm tiefen Mulde der Rückwand, das Kabel geht direkt hinter der oberen Kante durch den Schlitz 15 × 4 mm")
 
 
 # ---------------------------------------------------------------- geplant, noch nicht verbaut
@@ -253,10 +259,61 @@ def usb_hub():
               "Höchstmass 56 × 22 × 14 mm laut Materialliste; in v7 keine Ablage dafür, Vorschlag hinten links über dem X1206 (muss gehalten werden)")
 
 
+# ---------------- SSD-Karte mit zwei Lüftern (Beta-4) ----------------
+SSD_PI = bt.PI_Z + 1.6                                          # Oberseite Pi
+SSD_Z = SSD_PI + 17.5                                           # Unterseite der Karte: knapp über den USB-Buchsen des Pi (16,4)
+SSD_LUEFTER = ((94.0, 95.0, 25.0), (72.0, 92.0, 20.0))          # CPU-Lüfter (bläst nach unten), SSD-Lüfter (nach oben durch die Karte): Mitte x, y, Mass
+SSD_L_H = 7.0
+
+
+def ssd_raum():
+    """Platz, der über dem Pi frei bleiben muss (Freigabe: mindestens 28 mm)"""
+    return B(bt.PI_X0, bt.PI_X0 + 85, bt.PI_Y0, bt.PI_Y0 + 56, SSD_PI, SSD_PI + bt.SSD_HOCH)
+
+
+def _luefter(x, y, a, z1):
+    z0 = z1 - SSD_L_H
+    h = a / 2
+    rahmen = D(B(x - h, x + h, y - h, y + h, z0, z1), CZ(x, y, z0 - 1, z1 + 1, a - 2.0, 40))
+    nabe = CZ(x, y, z0 + 0.6, z1 - 0.2, a * 0.44, 30)
+    blatt = B(a * 0.2, h - 1.6, -0.5, 0.5, -2.2, 2.2).rotate([38, 0, 0])
+    steg = U(B(x - h + 0.5, x + h - 0.5, y - 0.8, y + 0.8, z1 - 1.0, z1), B(x - 0.8, x + 0.8, y - h + 0.5, y + h - 0.5, z1 - 1.0, z1))
+    return rahmen, U(nabe, steg, *[blatt.rotate([0, 0, i * 360.0 / 7]).translate([x, y, z0 + 3.2]) for i in range(7)])
+
+
+def ssd_karte():
+    x0, y0 = bt.PI_X0, bt.PI_Y0
+    z0, z1 = SSD_Z, SSD_Z + 1.6
+    (cx, cy, ca), (sx, sy, sa) = SSD_LUEFTER
+    loecher = [CZ(x0 + 85 - xp, y0 + 56 - yp, z0 - 1, z1 + 1, 2.7, 14) for xp in (3.5, 61.5) for yp in (3.5, 52.5)]
+    pcb = D(bt.hull(*[CZ(x, y, z0, z1, 6.0, 16) for x in (x0 + 3, x0 + 82) for y in (y0 + 3, y0 + 53)]), *loecher,
+            CZ(sx, sy, z0 - 1, z1 + 1, sa - 2.0, 40))
+    ra, fa = _luefter(cx, cy, ca, z0)
+    rb, fb = _luefter(sx, sy, sa, z0)
+    yk = sy - 11.0                                              # SSD 2280 (22 breit) mitten über ihrem Lüfter
+    zs = z1 + 2.0
+    sockel = B(118.0, 125.5, yk - 0.5, yk + 22.5, z1, z1 + 4.2)
+    ssd = B(44.5, 120.0, yk, yk + 22.0, zs, zs + 0.9)
+    chips = U(*[B(a, b, yk + 3, yk + 19, zs + 0.9, zs + 2.3) for a, b in ((49.0, 63.0), (66.0, 80.0), (86.0, 96.0), (100.0, 112.0))])
+    halter = CZ(45.8, yk + 11.0, z1, zs + 1.6, 5.0, 20)
+    usbc = D(B(43.0, 50.4, y0 + 1.0, y0 + 10.0, z1, z1 + 3.3), B(42.0, 48.0, y0 + 1.8, y0 + 9.2, z1 + 0.7, z1 + 2.6))
+    bolzen = U(*[CZ(x0 + 85 - xp, y0 + 56 - yp, SSD_PI, z0, 5.0, 6) for xp in (3.5, 61.5) for yp in (3.5, 52.5)])
+    import beta7_komp_b as kb
+    fpc = kb.flachkabel([((x, 88.0, z), (x, 96.0, z)) for x, z in ((123.5, SSD_PI + 4.1), (124.0, 50.5), (126.5, 53.0), (129.2, 55.0), (130.2, 58.0), (130.2, 62.0),
+                                                                     (129.0, 64.6), (127.0, 65.2), (124.0, z1 + 2.2))], 0.3)
+    return _e("SSD-Karte M.2 2280 mit zwei Lüftern (geplant)",
+              [(pcb, LILA), (U(ra, rb), "#30343a"), (U(fa, fb), DUNKEL), (U(ssd, chips), LILA_H), (U(sockel, usbc, halter), METALL), (bolzen, GOLD), (fpc, ORANGE)],
+              "geplant", "angenommen", "angenommen",
+              "Karte noch nicht gekauft, der Hersteller nennt keine Masse: ALLE Masse angenommen (Platine 85 × 56 wie der Pi, 17,5 mm darüber, Lüfter "
+              "25 und 20 mm). Beide Lüfter sitzen unter der Karte: einer bläst auf den Prozessor, einer durch die Karte zur SSD. Frei sind über dem "
+              "Pi 29 mm bis zum Dreh-Servo, sonst 47 mm bis zum Deckel. Vor dem Druck an der Karte nachmessen")
+
+
 BAUTEILE = {
     "mikrofon": mikrofon, "soundkarte": soundkarte, "verstaerker": verstaerker, "pir_melder": pir, "temperaturfuehler": temperaturfuehler,
     "ladebuchse": ladebuchse, "sicherung": sicherung, "taster_hinten": taster_hinten, "lade_led": lade_led, "mosfet_module": mosfet,
-    "ir_modul": ir_modul, "luefterrad": luefterrad,
+    "ir_modul": ir_modul, "folientastatur": folientastatur,
+    "ssd_karte": ssd_karte,
     "lagesensor": lagesensor, "luftdrucksensor": luftdrucksensor, "relais": relais, "usb_hub": usb_hub,
 }
 

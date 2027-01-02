@@ -6,7 +6,7 @@ Grundlage ist das Gehäuse v6 (Runde 12, Quellcode/v6/, bleibt Byte für Byte). 
   1 Lüftung     seitlich durch (Einlass rechts, Auslass links), Z-Labyrinth: aussen Haube nach unten offen, innen Rippe
                 (Auslass) bzw. Luftkanal 21 (Einlass); Fenster für eingeklebte Edelstahl-Gaze (Falz 0,6 innen); Fensterbank
                 aussen schräg; 2 Abtropflöcher Ø4 im Boden mit Gaze. Sicht auf die Akku-LEDs entfällt (Besitzer 13.12. 15:51).
-                Der Einlass bleibt an derselben Stelle -> Lüfterhalter 20 und Luftkanal 21 bleiben unverändert.
+                Bis Beta-3 blieb der Einlass an derselben Stelle (Lüfterhalter 20, Luftkanal 21); Beta-4 siehe unten.
   2 Regen       Tropfleiste über allen Öffnungen der Stirnwand, Tropfnase über dem Taster; Regenhaube klein (Platzhalter,
                 eigenes Teil) für Buchsen weiter unten (Ladestecker) – Details später.
   3 Rahmen      Innenhalter 16: Aussparung für RJ45 des Pi; Aufnahme Temperaturfühler (DS18B20-Tasche) bleibt fest im
@@ -22,6 +22,11 @@ Beta-3 (freigegeben 29.12.2026 23:58), Innenteile:
   Weitwinkel 12° nach UNTEN (v6 und Beta-2 schauten nach oben), 2,5 mm weiter innen, 4 neue Dome, Fenster neu; Tablar K2 9 mm
   nach hinten · Deckelfuge 0,3 rundum · Loch Ø 10 in K3 über der Schraube (40/10) · 45°-Rippen unter den Lüftungshauben ·
   Kammklemme 10/11 + Dichtung 13 mit engeren Ecken (beta7_klemme.py), Kragen im Deckel passend · breitere Lippen am Innenhalter.
+
+Beta-4 (gehaeuse-6, freigegeben 02.01.2027): Rückwand mit Loch Ø 12 für die Ladebuchse + 2 Kernlöchern für die kleine Regenhaube 43,
+  Öffnung + Halter der RGB-Lade-LED, Mulde und Schlitz für die 1×4-Folientastatur (rueckwand_teile) · Pi 7 mm tiefer, damit über ihm
+  29 mm für die SSD-Karte mit zwei Lüftern frei sind · Einlass rechts 15 mm tiefer, Lüfterhalter 20 und Luftkanal 21 entfallen ·
+  Haube 43 schmaler, oben verschraubt (die alte ragte an dieser Stelle über die linke Gehäusekante).
 
 Koordinaten wie v6 (Unterteil): x ab Stirnwand innen nach hinten, y ab linker Wand innen, z ab Boden aussen; mm.
 
@@ -51,7 +56,7 @@ SPLIT, LIDTOP, TOPZ = 86.0, 94.0, 91.0
 AX, AY = 40.0, 66.0            # Pan-Achse
 PAN_Z0 = 108.3
 X12_X0, X12_Y0, X12_TOP = 44.0, 14.0, 31.0
-PI_X0, PI_Y0, PI_Z = 42.0, 66.0, 49.0
+PI_X0, PI_Y0, PI_Z = 42.0, 66.0, 42.0    # Beta-4: Pi 7 mm tiefer als v6 (49; von den 8 mm Reserve bleibt 1 mm über den Lippen des Rahmens 16)
 LID_SCREWS = [(5.0, 5.0), (155.0, 5.0), (5.0, 127.0), (155.0, 127.0), (80.0, 3.5), (80.0, 128.5)]
 V6_IN = (78.0, 118.0, 66.0, 74.0)      # Einlass rechts (x0, x1, z0, z1)
 V6_OUT = (50.0, 92.0, 42.0, 54.0)      # Auslass links
@@ -66,10 +71,11 @@ AUS_FENSTER = [(52.0, 67.5), (70.5, 90.0)]
 AUS_Z = (46.0, 54.0)
 AUS_HAUBE_X = (48.0, 94.0)
 AUS_RIPPE = (2.5, 1.6, 42.0, 50.0)     # innere Rippe: Abstand zur Wand, Dicke, z unten, z oben (Wanne darunter 45°)
-# Einlass rechts (y = LY … LY + WALL): Lage wie v6 (Luftkanal 21 unverändert: Mündung x 86,6 … 116,1, z 67,2 … 75)
+# Einlass rechts (y = LY … LY + WALL): Beta-4 15 mm tiefer (Beta-3: z 68 … 74,5) -> auf Höhe der Lüfter zwischen Pi und SSD-Karte
 EIN_FENSTER = [(87.5, 100.5), (102.5, 115.5)]
-EIN_Z = (68.0, 74.5)
+EIN_Z = (53.0, 59.5)
 EIN_HAUBE_X = (83.0, 120.0)
+EIN_HAUBE_D = 5.7                      # Beta-4: rechts flacher als HAUBE_D, sonst stiesse die tiefere Haube in die Platte des Halters 18 (ab y 140,5)
 ABTROPF = [(8.0, 66.0), (150.0, 66.0)]  # Abtropflöcher Ø4 im Boden (Gaze innen in einem Falz Ø10)
 ABTROPF_D = 4.0
 # Tropfleiste Stirnwand (über Weitwinkel, IR, PIR, Mikrofon)
@@ -84,6 +90,18 @@ TASTER_Z = 33.0                        # ANNAHME: Mitte Taster = Oberkante X1206
 TASTER_ABST = 24.0                     # Wand innen -> Taster (Besitzer, ca.)
 TASTER_LUFT = 2.0                      # Rohr endet so weit vor dem Taster
 TASTER_BOHR, TASTER_ROHR_D = 3.2, 7.0
+# Rückwand, Beta-4 (y ab linker Wand innen, z ab Boden aussen; Lage nach der Skizze des Besitzers vom 02.01.2027)
+BUCHSE_YZ, BUCHSE_D = (18.0, 49.0), 12.0       # Ladebuchse Hohlstecker 5,5 / 2,1 (ANNAHME Ø 12, Bund Ø 15, Mutter SW 14,7)
+LED_YZ, LED_BOHR = (42.0, 49.0), 5.2           # RGB-Lade-LED 5 mm; Bund Ø 5,8 liegt innen auf
+LED_BUND_X, LED_ENDE_X = LX - 3.6, LX - 5.6    # Auflage des Bundes, hinteres Ende des Halters (Kuppe steht rund 1 mm vor)
+H43 = dict(w=27.0, h=30.0, tief=22.0, t=2.0, mitte=16.0, lasche=8.0, loch_y=6.0)   # kleine Regenhaube 43: Mitte Buchse über der Unterkante
+H43_Z0 = BUCHSE_YZ[1] - H43["mitte"]
+H43_LOCH = [(BUCHSE_YZ[0] + s * H43["loch_y"], H43_Z0 + H43["h"] + H43["lasche"] / 2) for s in (-1, 1)]
+FOLIE = (10.0, 80.0, 8.5, 28.5)                # Folientastatur 1 × 4, 70 × 20 (ANNAHME aus Foto): y0, y1, z0, z1
+FOLIE_LUFT, FOLIE_TIEF = 0.5, 1.0
+FOLIE_SCHLITZ = (35.0, 50.0, 25.0, 29.0)       # Schlitz fürs Kabel: y0, y1, z0, z1 (y 52,5 ginge in den Steg des Taster-Rohrs)
+# Platz über dem Pi für die SSD-Karte mit zwei Lüftern (ANNAHME: 85 × 56, mindestens 28 mm hoch)
+SSD_HOCH = 28.0
 # Deckel: FeeTech FT90M (Masse des Besitzers 13.12.2026)
 FT = dict(A=32.5, B=23.4, C=19.0, D=6.0, E=28.5, G=12.3, H=28.4)
 FT_HOCH = 2.5                          # Laschen so viel höher als MG90S (gemessener Spalt am Drehteller 2,5)
@@ -312,18 +330,19 @@ def lueftungshaube(seite, x0, x1, fenster_z):
     """Z-Labyrinth aussen: Dach 45° von der Wand nach aussen unten, Aussenplatte senkrecht bis Z_LAB unter das Fenster, Wangen
     an den Enden; unten offen (Unterkante = Tropfkante). seite -1 = linke Wand (aussen -y), +1 = rechte Wand (aussen +y)."""
     zf0, zf1 = fenster_z
+    tief = HAUBE_D if seite < 0 else EIN_HAUBE_D
     yw = -WALL if seite < 0 else LY + WALL                      # Aussenfläche der Wand
     s = -1.0 if seite < 0 else 1.0
     zr = zf1 + 1.5 + HAUBE_T * math.sqrt(2) + 0.5              # Dach oben an der Wand (Unterseite 2 mm über dem Fenster)
-    zp = zr - HAUBE_D                                          # Aussenplatte oben (aussen)
+    zp = zr - tief                                          # Aussenplatte oben (aussen)
     zb = zf0 - Z_LAB                                           # Unterkante
-    ya, yi = yw + s * HAUBE_D, yw + s * (HAUBE_D - HAUBE_T)    # Aussenplatte aussen / innen
+    ya, yi = yw + s * tief, yw + s * (tief - HAUBE_T)    # Aussenplatte aussen / innen
     rein = 0.3                                                 # in die Wand hinein (Verbindung)
     yw_in = yw - s * rein
     aussen = [(yw_in, zr), (ya, zp), (ya, zb), (yi, zb), (yi, zp + HAUBE_T * (math.sqrt(2) - 1)),
               (yw_in, zr - HAUBE_T * math.sqrt(2))]
     dach_platte = _prisma(aussen, x0, x1, "x")
-    zk = zb - HAUBE_D - rein                                   # Beta-3: unten 45° zur Wand, die Platte beginnt nicht in der Luft
+    zk = zb - tief - rein                                   # Beta-3: unten 45° zur Wand, die Platte beginnt nicht in der Luft
     wange_poly = [(yw_in, zr), (ya, zp), (ya, zb), (yw_in, zk)]
     wangen = [_prisma(wange_poly, x0, x0 + HAUBE_T, "x"), _prisma(wange_poly, x1 - HAUBE_T, x1, "x")]
     rippe_poly = [(yw_in, zb + 0.6), (ya, zb + 0.6), (ya, zb), (yw_in, zk)]
@@ -549,6 +568,26 @@ def taster_teile():
     return U(rohr, nase), [bohr, senk]
 
 
+def rueckwand_teile():
+    """Beta-4: Ladebuchse, Kernlöcher der Haube 43, Halter und Öffnung der Lade-LED, Mulde + Schlitz der Folientastatur.
+    Ohne Stützen: LED-Halter mit 45°-Keil, alle Löcher rund (Ø ≤ 12) bzw. Brücke 15 mm am Schlitz."""
+    xa = LX + WALL_REAR
+    y, z = LED_YZ
+    r = 4.8
+    hals = hull(CX(y, z, LED_ENDE_X, LX + 0.3, 2 * r, 40), B(LX, LX + 0.3, y - 3.0, y + 3.0, z - r - 5.6, z - r))
+    nase = _prisma([(xa - 0.3, z + 4.5), (xa + 3.0, z + 7.8), (xa + 3.0, z + 8.5), (xa - 0.3, z + 9.5)], y - 6, y + 6, "y")
+    led = [CX(y, z, LED_ENDE_X - 1, xa + 1, LED_BOHR, 40), CX(y, z, LED_ENDE_X - 1, LED_BUND_X, 6.3, 40),
+           mf.Manifold.cylinder(0.81, LED_BOHR / 2, LED_BOHR / 2 + 0.8, 40).rotate([0, 90, 0]).translate([xa - 0.8, y, z])]   # Fase für die Dichtung
+    by, bz = BUCHSE_YZ
+    cut = [CX(by, bz, LX - 1, xa + 1, BUCHSE_D, 64)] + [CX(a, b, LX - 1, xa + 1, 2.5, 24) for a, b in H43_LOCH] + led
+    y0, y1, z0, z1 = FOLIE
+    l = FOLIE_LUFT
+    cut.append(B(xa - FOLIE_TIEF, xa + 1, y0 - l, y1 + l, z0 - l, z1 + l))
+    s0, s1, s2, s3 = FOLIE_SCHLITZ
+    cut.append(B(LX - 1, xa + 1, s0, s1, s2, s3))
+    return U(hals, nase), cut
+
+
 def ds_tasche_umbau():
     """v6-Tasche (x 8 … 40, Block bis 42) -> x DS_X0 … DS_X1, Block bis DS_X1 + 2; Kabelloch neu bei DS_X1 - 4."""
     x0o, x1o, yo = V6_DS
@@ -592,6 +631,9 @@ def teil_unterteil(mit_klebe=True):
     # 4 Taster
     t_add, t_cut = taster_teile()
     add.append(t_add)
+    # Beta-4: Ladebuchse, Lade-LED, Folientastatur
+    r_add, r_cut = rueckwand_teile()
+    add.append(r_add)
     # 6 Dome + Klebehalter
     add += dom_keile()
     if mit_klebe:
@@ -600,7 +642,7 @@ def teil_unterteil(mit_klebe=True):
     # 7 Regenhaube: Befestigung mit Gummiband, keine Dome / Schrauben im Unterteil (Besitzer 14.12.2026 22:21 / 22:23)
     tub = D(tub, *cut_ds)
     tub = U(tub, *add)
-    tub = D(tub, *cut, *t_cut)
+    tub = D(tub, *cut, *t_cut, *r_cut)
     # DS-Tasche (unten offen, Käfig) nach allen Anbauten nochmals frei
     tub = D(tub, B(DS_X0, DS_X1, DS_Y - DS_W / 2, DS_Y + DS_W / 2, -1, DS_TIEF))
     # Beta-3 Deckelfuge: Falz über der Trennebene aussen genau auf die Innenwand (v6-Netz steht bis 0,08 vor), an den Domen des
@@ -677,18 +719,23 @@ def teil_kaefig():
 
 
 def teil_regenhaube_klein():
-    """Platzhalter (Besitzer 13.12.: «kleine Regenhauben am Grundgehäuse z. B. für den Ladestecker … Details später»):
-    Haube 34 × 30 × 22 für eine Buchse bis Ø 16 mit Kappe, unten offen, Tropfkante, Flansch mit 2 Löchern Ø 3,4 (M3 in die
-    Wand) – Lage bohrt der Besitzer selbst (Rückwand eben). Koordinaten: Flansch an der Wand bei x 0, Haube nach -x."""
-    w, h, tief, t = 34.0, 30.0, 22.0, 2.0
-    aussen = hull(B(-0.01, 0.0, -w / 2, w / 2, 0, h), B(-tief, -tief + 0.01, -w / 2, w / 2, 0, h - tief * 0.6))
-    innen = hull(B(-0.02, 0.0, -w / 2 + t, w / 2 - t, -1, h - t), B(-tief + t, -tief + t + 0.01, -w / 2 + t, w / 2 - t, -1, h - tief * 0.6 - t))
-    haube = D(aussen, innen)
-    flansch = B(0, 3.0, -w / 2 - 9, w / 2 + 9, 0, h)
-    nase = B(-tief - 0.01, -tief + t, -w / 2, w / 2, -2.0, 0.01)          # Tropfkante vorne
-    body = U(haube, flansch, nase)
-    cut = [CX(sy * (w / 2 + 4.5), h / 2, -1, 4, 3.4, 24) for sy in (-1, 1)] + [B(-0.5, 3.5, -w / 2 + t, w / 2 - t, -1, h - t)]
-    return D(body, *cut)
+    """Haube 43 über der Ladebuchse (Beta-4; bis Beta-3 ein Platzhalter mit seitlichem Flansch): 27 breit, 30 hoch, 22 tief, unten offen,
+    Tropfkante vorne, oben eine Lasche mit 2 Löchern Ø 3,4 (2 × M3 selbstschneidend in die Kernlöcher Ø 2,5 der Rückwand).
+    Seitlich kein Flansch: links wäre er über die Gehäusekante hinaus, rechts sitzt die Lade-LED.
+    Koordinaten: Wand bei x 0, Haube nach -x, y 0 = Mitte der Buchse, z 0 = Unterkante."""
+    w, h, tief, t = H43["w"], H43["h"], H43["tief"], H43["t"]
+    vorn = h - tief * 0.6
+    aussen = hull(B(-0.01, 0.0, -w / 2, w / 2, 0, h), B(-tief, -tief + 0.01, -w / 2, w / 2, 0, vorn))
+    innen = hull(B(-0.02, 1.0, -w / 2 + t, w / 2 - t, -1, h - t), B(-tief + t, -tief + t + 0.01, -w / 2 + t, w / 2 - t, -1, vorn - t))
+    lasche = B(-3.0, 0.0, -w / 2, w / 2, h - t - 1.0, h + H43["lasche"])
+    nase = B(-tief, -tief + t, -w / 2, w / 2, -2.0, 0.01)                  # Tropfkante vorne
+    cut = [CX(s_ * H43["loch_y"], h + H43["lasche"] / 2, -4, 1, 3.4, 24) for s_ in (-1, 1)]
+    return D(U(D(aussen, innen), lasche, nase), *cut)
+
+
+def haube43_am_geraet():
+    """Haube 43 an ihrem Platz an der Rückwand (Unterteil-Koordinaten)"""
+    return teil_regenhaube_klein().rotate([0, 0, 180]).translate([LX + WALL_REAR, BUCHSE_YZ[0], H43_Z0])
 
 
 def teil_lampenhalter():
@@ -723,7 +770,7 @@ TEILE = {
            "nein", "wie v6 34 ohne Laschen (Besitzer 14.12. 20:48); Dach unten; Stopfen 35 / TPU 36 aus v6"),
     "42": ("Regenhaube", None, [0, 178, 0], 1, "PETG", "JA (unter den Fingern der Bandhaken und unter der Verstärkung)",
            "Dachfläche unten aufs Bett (umgedreht, 2° gekippt = beta7_haube.DRUCK_DREHUNG)"),
-    "43": ("Regenhaube_klein_Platzhalter", teil_regenhaube_klein, [180, -31, 0], 1, "PETG / ASA", "nein", "Dach unten, Öffnung oben"),
+    "43": ("Regenhaube_klein", teil_regenhaube_klein, [0, 90, 0], 1, "PETG / ASA", "nein", "Rückseite (Wandseite) unten; vorne Brücke 23 mm"),
     "45": ("Regenhaube_U_Teil_vorne", lambda: __import__("beta7_haube").teil_u_vorne(), [0, -90, 0], 1, "PETG", "nein",
            "auf der Stirnfläche liegend; mit 4 Kunststoffschrauben 3 × 10 an Haube 42 (Besitzer 14.12. 23:26)"),
 }
@@ -733,12 +780,12 @@ EINKAUF_BETA7 = [
      "U-Teil vorne 45 an Regenhaube 42 (Kernloch Ø 2,5, Besitzer 14.12.2026 23:26)"),
     (15, "Schrauben, die in Beta-2 fehlten: 3 × M3 × 10 Linsenkopf (Seitendeckel 07), 4 × M2 × 4 (Camera Module 3), 2 × M2 × 6 "
          "(Wärmebild), 1 × M3 × 10 (Klemmschraube 08), 5 Servo-Schrauben (liegen den Servos bei)", "Längen Wärmebild und Klemmschraube angenommen"),
-    (4, "Abstandhalter M2.5 × 18 mm", "zwischen X1206 und Pi, Länge und Gewinde ANGENOMMEN"),
+    (4, "Abstandhalter M2.5 × 11 mm", "zwischen X1206 und Pi (Beta-4: 7 mm kürzer), Länge und Gewinde ANGENOMMEN"),
     (4, "Schraube M3 × 8", "Innenhalter 16 (statt M3 × 10)"),
 ]
-# unverändert aus v6 (Beta nimmt die v6-Datei): 03, 04, 05, 12, 14, 17, 18, 19, 20, 21, 35–37; entfallen: 38–41 (fest im
+# unverändert aus v6 (Beta nimmt die v6-Datei): 03, 04, 05, 12, 14, 17, 18, 19, 35–37; entfallen: 20, 21 (Beta-4: SSD-Karte mit Lüftern), 38–41 (fest im
 # Unterteil), Spezialteile (Taster-Führung, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter). Taster-Stopfen bleibt (Teil 44).
-V6_UEBERNOMMEN = ["03", "04", "05", "12", "14", "17", "18", "19", "20", "21"]
+V6_UEBERNOMMEN = ["03", "04", "05", "12", "14", "17", "18", "19"]
 
 
 if __name__ == "__main__":

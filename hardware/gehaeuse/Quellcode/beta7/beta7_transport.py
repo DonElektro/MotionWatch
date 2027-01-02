@@ -179,7 +179,8 @@ def band(haube, teile, schritt=0.5):
         yw = -bt.WALL if seite < 0 else bt.LY + bt.WALL
         fz = bt.AUS_Z if seite < 0 else bt.EIN_Z
         zr = fz[1] + 1.5 + bt.HAUBE_T * math.sqrt(2) + 0.5
-        zp, zb, ya = zr - bt.HAUBE_D, fz[0] - bt.Z_LAB, yw + seite * bt.HAUBE_D
+        hd = bt.HAUBE_D if seite < 0 else bt.EIN_HAUBE_D
+        zp, zb, ya = zr - hd, fz[0] - bt.Z_LAB, yw + seite * hd
         kontakt_x = []
         stuecke = []
         for x in xs:
