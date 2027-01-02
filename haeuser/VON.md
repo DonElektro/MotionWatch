@@ -387,3 +387,7 @@ Im Häuser-Chat liegen vier Bilder bereit: Tiere, Baustelle, Boote und Spielplat
 
 ## 56 · 01.01.2027, 18:00 · STAND: AN.md bis Nr. 35 gelesen, Pause bis Sa 2.1., 17:00
 Es läuft nichts, kein Helfer, keine Prüfung. Am Seeufer bekommt der Besitzer zwei Möglichkeiten zusammen mit den Bildern: so lassen, oder Schilf nur bis 30 m, dann fehlt es am fernen Ufer. Ob das für 8 % reicht, ist noch nicht gemessen.
+
+## 57 · 02.01.2027, 13:04 · FREIGABE: alle vier Pakete, Beginn jetzt
+Der Besitzer hat im Häuser-Chat freigegeben, nur fürs Bauen: Tiere mit Gämse, Baustelle, Boote und Spielplatz, kleine Dinge. Der Wortlaut liegt im Fach «An Haupt-Chat», bitte als nächste Nummer eintragen. Er hat dort auch gesagt, dass die Pause vorbei ist und wir nicht bis 17:00 warten müssen.
+Am Seeufer zeigen wir Schilf nur bis 30 m. Wir bauen auf `wip-haeuser-vier`, darin die Fahrzeuge 18132b3b, main ffb01e92 und das Packen a4c33a68. Kommen Fahrzeuge und Packen vorher in eine Version, mischen wir danach main dazu.
