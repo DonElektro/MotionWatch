@@ -1,15 +1,17 @@
 extends Node3D
-## Kleine Objekte (Nr. haeuser-4): Steine, Zapfen, Laub, Pilze, Kraut, Blumen, Schilf, Treibholz und Beete in den Welten ausser dem Bergtal
-## (das hat seine eigenen: boden_streu.gd, boden_nah.gd). Aufruf nach dem Bau der Szene: bauen(main).
+## Kleine Objekte (Nr. haeuser-4): Steine, Zapfen, Laub, Pilze, Kraut, Blumen, Sträucher, Schilf, Treibholz, Heu, Becher, Bretter und Beete in
+## den Welten und an den Orten im Bergtal (das Tal selbst hat seine eigenen: boden_streu.gd, boden_nah.gd). Aufruf nach dem Bau der Szene
+## (main.gd _build_scene): bauen(main).
 ##
 ## - Nester statt gleichmässiger Streuung: je Feld von 16 m einige Nester, dazu Nester am Fuss von Hecken, Zäunen und Mauern, unter Bäumen und
 ##   am Wasser. Fest am Ort berechnet, der Zufall der Szene bleibt unberührt.
 ## - Gebaut werden nur die Felder rund um die Ansicht und um MoveEye, höchstens JE_BILD_US je Bild; je Feld und Art ein MultiMesh. Am Rand der
 ##   Sichtweite werden die Dinge einzeln kleiner (shaders/klein.gdshader).
+## - Zwei Fassungen ohne Sprung: die feine wird zwischen 4 und 7 m im Schattierer zur groben (klein_netz.gd), erst danach wechselt das Netz.
 ## - Nie auf Wegen, Plätzen, in Türen, an Sensoren, in Hindernissen (klein_orte.gd). Um MoveEye 2 m frei, danach nur so hoch wie FREI_*:
 ##   nichts ragt ihm in den Blick. Keine Hindernisse, nichts im Wärmebild.
 ## - Jahreszeit: Frühling und Sommer Blumen, Herbst Laub und Pilze, Winter nur Festes und dürre Halme, mit Schnee obenauf.
-## - Aus: --quality (Flora «alt»), MW_KLEINES=alt, Bergtal; im Testlauf und Prüfstand unsichtbar. Leichte Fassung: nur die festen Dinge bis 20 m.
+## - Aus: --quality (Flora «alt»), MW_KLEINES=alt, Bergtal ohne Ort, Ort von der Karte, Spielorte (WELTEN); im Testlauf und Prüfstand unsichtbar. Leichte Fassung: nur die festen Dinge bis 20 m.
 ## Test: werkzeuge/klein_test.gd, Bilder und Bildzeit: werkzeuge/klein_bilder.gd
 
 const Quality = preload("res://scripts/quality.gd")
@@ -21,30 +23,42 @@ const FELD := 16.0
 const WEIT := 36.0                     # m: so weit um die Ansicht werden Felder gebaut
 const WEIT_ME := 30.0                  # m: um MoveEye, immer da
 const LEICHT_WEIT := 20.0
-const NAH := 7.0                      # m bis zur Mitte einer Gruppe: näher die feine, sonst die grobe Fassung (klein_netz.gd GROB)
+const GRUPPE := 8.0                    # m: Pflanzen in kleineren Gruppen, damit nur die nächsten fein sind
+const STRAUCH_WEG := 25.0              # m: so weit vor MoveEye (±70°) kein Strauch
+const NAH := 7.0                       # m: ab hier ist jede Pflanze in der groben Form (klein_netz.gd MORPH_BIS)
 const JE_BILD_US := 1500
 const FREI_M := 2.0                    # um MoveEye gar nichts
 const FREI_H := 0.1                    # m: so hoch darf etwas gleich daneben sein …
 const FREI_STEIG := 0.045              # … und so viel mehr je Meter Abstand (bleibt weit unter dem Blick)
-const WELTEN := ["ferienpark", "daheim", "zuhause"]      # Stufe 1: zwei Welten als Probe
+const WELTEN := ["ferienpark", "camping_voll", "lustig", "velodieb", "parkplatz", "stellplatz", "hofladen", "garten", "baustelle", "zuhause", "camping",
+		"festival", "wald", "wild", "seeufer", "bauernhof", "pfadilager", "bergdorf"]
 # Boden -> [Nester je 24 × 24 m, {Art: Gewicht}]; Jahreszeiten siehe _passt
 const NESTER := {
 	"wiese": [26, {"gaense": 5.0, "kraut": 3.0, "wiese": 3.0, "fruehling": 3.5, "halme": 1.5, "kiesel": 0.7, "laub": 1.0, "duerr": 1.6, "steine": 0.25}],
 	"rasen": [12, {"gaense": 3.0, "kraut": 2.0, "kiesel": 1.0, "laub": 1.5, "fruehling": 1.0, "zapfen": 0.6}],
 	"kies": [8, {"kiesel": 3.0, "kraut": 1.2, "laub": 1.5, "zapfen": 0.6}],
+	"camp": [24, {"gaense": 4.0, "kraut": 2.5, "wiese": 2.5, "zapfen": 1.6, "kiesel": 1.6, "fruehling": 3.0, "halme": 1.0, "laub": 1.0, "duerr": 1.6}],
+	"alp": [32, {"wiese": 6.0, "gaense": 2.0, "kraut": 1.5, "halme": 1.5, "fruehling": 5.0, "steine": 0.5, "laub": 0.6, "duerr": 3.0}],
+	"hof": [20, {"heu": 4.0, "kiesel": 2.0, "kraut": 1.5, "halme": 0.8, "laub": 0.8, "duerr": 0.5}],
+	"bau": [30, {"kiesel": 4.0, "steine": 1.0, "brett": 0.8, "kraut": 1.8, "halme": 1.6, "becher": 0.3, "duerr": 1.2}],
+	"fest": [26, {"becher": 5.0, "kraut": 1.5, "kiesel": 1.0, "halme": 0.6, "laub": 0.5, "duerr": 0.6}],
+	"zeltstadt": [18, {"gaense": 3.0, "kraut": 2.0, "becher": 1.6, "halme": 1.0, "wiese": 1.0, "laub": 0.8, "duerr": 1.0}],
 	"weide": [9, {"kraut": 2.5, "halme": 2.0, "nessel": 0.6, "steine": 0.6, "laub": 1.0, "duerr": 2.0, "wiese": 1.0, "fruehling": 1.0}],
 	"sand": [6, {"rund": 1.2, "kiesel": 1.6, "treibholz": 0.5, "duerr": 0.4}],
 	"ufer": [22, {"rund": 2.0, "steine": 1.0, "treibholz": 0.8, "halme": 4.5, "kraut": 0.6, "duerr": 2.5}],
-	"wald": [64, {"farn": 4.2, "altlaub": 6.0, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
+	"wald": [110, {"farn": 5.0, "altlaub": 6.5, "streu": 13.0, "moos": 4.5, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
 # Art -> [Stück je Nest von, bis, Radius m, Grösse von, bis, Luft zu Hindernissen m]
 const ART := {
 	"kraut": [3, 9, 1.8, 0.7, 1.2, 0.12], "wiese": [3, 10, 2.0, 0.75, 1.15, 0.2], "fruehling": [3, 9, 1.5, 0.8, 1.15, 0.2], "halme": [3, 8, 0.9, 0.65, 1.1, 0.08],
 	"gaense": [3, 8, 2.2, 0.8, 1.2, 0.15], "kiesel": [2, 5, 1.0, 0.6, 1.2, 0.15], "steine": [1, 3, 0.9, 0.55, 1.1, 0.5], "rund": [2, 5, 1.3, 0.6, 1.25, 0.4], "treibholz": [1, 2, 1.0, 0.7, 1.15, 0.6],
 	"laub": [4, 11, 1.9, 0.8, 1.35, 0.1], "altlaub": [5, 11, 2.3, 0.9, 1.5, 0.1], "duerr": [2, 6, 1.1, 0.7, 1.1, 0.1], "zapfen": [1, 4, 1.4, 0.8, 1.15, 0.25],
 	"pilz": [2, 4, 0.7, 0.75, 1.2, 0.2], "farn": [2, 6, 1.9, 0.7, 1.15, 0.5], "aeste": [1, 2, 0.9, 0.7, 1.1, 0.5], "strunk": [1, 1, 0.1, 0.6, 1.0, 0.7],
-	"stamm": [1, 1, 0.1, 0.6, 0.9, 2.2], "nessel": [2, 4, 0.7, 0.7, 1.05, 0.1], "schilf": [1, 3, 1.1, 0.75, 1.1, 0.5], "apfel": [2, 4, 1.0, 0.9, 1.1, 0.2]}
-const LIEGT := ["laub", "altlaub", "kiesel", "zapfen", "stamm", "treibholz", "aeste", "apfel", "steine", "rund"]      # folgen dem Hang
+	"stamm": [1, 1, 0.1, 0.6, 0.9, 2.2], "nessel": [2, 4, 0.7, 0.7, 1.05, 0.1], "schilf": [1, 3, 1.1, 0.75, 1.1, 0.5], "apfel": [2, 4, 1.0, 0.9, 1.1, 0.2],
+	"streu": [3, 7, 2.6, 0.9, 1.35, 0.1], "moos": [1, 3, 1.3, 0.7, 1.3, 0.2], "strauch": [1, 3, 0.9, 0.75, 1.1, 0.34], "heu": [2, 6, 1.5, 0.8, 1.3, 0.1],
+	"becher": [1, 3, 1.3, 0.9, 1.1, 0.25], "brett": [1, 1, 0.3, 0.8, 1.05, 0.8]}
+const LIEGT := ["laub", "altlaub", "kiesel", "zapfen", "stamm", "treibholz", "aeste", "apfel", "steine", "rund", "streu", "moos", "heu", "becher", "brett"]      # folgen dem Hang
 
+static var _aktiv: Node3D = null         # die alte Szene wird erst nach dem Bau der neuen frei
 var m
 var orte
 var felder := {}                        # Vector2i -> [Knoten, …]
@@ -64,8 +78,7 @@ var _nz := FastNoiseLite.new()
 
 # ---- Fragen ---------------------------------------------------------------------------------------------------------------
 static func an(main) -> bool:
-	return main != null and OS.get_environment("MW_KLEINES") != "alt" and Flora.stufe(main) != "alt" and Worlds.world_of(str(main.scene)) in WELTEN \
-			and str(main.scene) != "schlafzimmer"
+	return main != null and OS.get_environment("MW_KLEINES") != "alt" and Flora.stufe(main) != "alt" and str(main.scene) in WELTEN
 
 
 static func soll_alt(main) -> bool:
@@ -76,10 +89,13 @@ static func soll_alt(main) -> bool:
 
 static func bauen(main) -> Node3D:
 	if not an(main):
+		if _aktiv != null and is_instance_valid(_aktiv):
+			_aktiv._exit_tree()                                       # Szene ohne kleine Dinge: Materialien gleich abmelden
 		return null
 	var n: Node3D = (load("res://scripts/klein_streu.gd") as GDScript).new()
 	n.name = "kleines"
 	n.m = main
+	_aktiv = n
 	main.scenes.root.add_child(n)
 	n._beginnen()
 	return n
@@ -99,11 +115,18 @@ func _beginnen() -> void:
 		if not _fest.has(k):
 			_fest[k] = []
 		_fest[k].append(e)
-	jahr = str(m.jahreszeit())
+	jahr = _jahreszeit()
 	_material()
 
 
+func _jahreszeit() -> String:
+	return str(load("res://scripts/bergtal.gd").season_of(m)) if orte != null and orte.im_tal else str(m.jahreszeit())
+
+
 func _exit_tree() -> void:
+	if _aktiv != self:                                            # die nächste Szene steht schon, ihr gehören die Materialien jetzt
+		return
+	_aktiv = null
 	for mt: ShaderMaterial in Netz.alle_mats():
 		m.ground_mats.erase(mt)
 		if m.get("wind_fx") != null:
@@ -139,7 +162,8 @@ func _process(dt: float) -> void:
 					(e[0] as MeshInstance3D).layers = e[1] if a else 0
 		for mt: ShaderMaterial in Netz.alle_mats():
 			mt.set_shader_parameter("wind", maxf(float(m.wind), 0.01))
-		if str(m.jahreszeit()) != jahr:
+			mt.set_shader_parameter("schnee_zeit", 1.0 if orte.im_tal and jahr == "winter" else 0.0)
+		if _jahreszeit() != jahr:
 			neu()
 	if alt:
 		return
@@ -152,7 +176,7 @@ func _process(dt: float) -> void:
 
 func neu() -> void:
 	"""andere Jahreszeit: alles neu"""
-	jahr = str(m.jahreszeit())
+	jahr = _jahreszeit()
 	for k: Vector2i in felder.keys():
 		_frei(k)
 	_job = {}
@@ -162,7 +186,7 @@ func neu() -> void:
 
 func jetzt() -> void:
 	"""Test, Bilder: alles Fehlende sofort bauen"""
-	if str(m.jahreszeit()) != jahr:
+	if _jahreszeit() != jahr:
 		neu()
 	_mitte = Vector2.INF
 	_suchen()
@@ -233,7 +257,7 @@ func _passt(art: String) -> float:
 			return {"herbst": 2.6, "winter": 0.35}.get(jahr, 0.0)
 		"pilz":
 			return {"herbst": 2.0, "sommer": 0.5}.get(jahr, 0.0)
-		"kiesel", "zapfen", "altlaub":
+		"kiesel", "zapfen", "altlaub", "streu", "moos", "heu", "becher":
 			return 0.25 if jahr == "winter" else 1.0                # unter dem Schnee
 		"apfel":
 			return 1.0 if jahr == "herbst" else 0.0
@@ -274,6 +298,8 @@ func _anfang(k: Vector2i) -> Dictionary:
 		var a := _waehlen(NESTER[b][1], r)
 		if a != "":
 			nester.append([a, p, 1.0, Vector2.ZERO])
+	var straeucher: bool = Worlds.world_of(str(m.scene)) == "ferienpark" or str(m.scene) == "camping"
+	var bauer: bool = str(m.scene) in ["hofladen", "bauernhof"]
 	# 2. am Fuss von Hecken, Zäunen und Mauern (lange dünne Hindernisse), an den Ecken der Häuser
 	for o: Dictionary in _hindernisse(von):
 		if not o.has("h"):
@@ -290,16 +316,22 @@ func _anfang(k: Vector2i) -> Dictionary:
 					var p2 := _aussen(o, laengs * t + quer * s * (duenn + 0.2))
 					t += r.randf_range(0.6, 1.9)
 					if _nz.get_noise_2d(p2.x * 2.0 + 70.0, p2.y * 2.0) > -0.22 and Rect2(von, Vector2(FELD, FELD)).has_point(p2):
-						var a := _waehlen({"halme": 3.2, "kraut": 1.4, "nessel": 0.7, "laub": 1.7, "duerr": 2.6, "kiesel": 0.3}, r)
+						var a := _waehlen({"halme": 3.2, "kraut": 1.4, "nessel": 3.0 if bauer else 0.7, "laub": 1.7, "duerr": 2.6, "kiesel": 0.3}, r)
 						if a != "":
 							nester.append([a, p2, 0.6, _richtung(o, laengs)])
+				var p6 := _aussen(o, laengs * (lang - 0.5) * (1.0 if r.randf() < 0.5 else -1.0) + quer * s * (duenn + 0.45))      # Sträucher am Ende der Hecke
+				if straeucher and duenn > 0.3 and r.randf() < 0.22 and Rect2(von, Vector2(FELD, FELD)).has_point(p6):
+					nester.append(["strauch", p6, 1.0, _richtung(o, laengs)])
 		elif duenn >= 1.2 and lang >= 2.0:
 			for s: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 				var p2 := _aussen(o, Vector2((h.x + 0.2) * s.x, (h.y - 0.4) * s.y))
 				if r.randf() < 0.6 and Rect2(von, Vector2(FELD, FELD)).has_point(p2):
-					var a := _waehlen({"halme": 2.5, "kraut": 1.5, "nessel": 0.5, "laub": 1.6, "duerr": 2.0}, r)
+					var a := _waehlen({"halme": 2.5, "kraut": 1.5, "nessel": 2.5 if bauer else 0.5, "laub": 1.6, "duerr": 2.0}, r)
 					if a != "":
 						nester.append([a, p2, 0.5, _richtung(o, Vector2(0, 1))])
+				var p5 := _aussen(o, Vector2((h.x + 0.5) * s.x, (h.y - 0.9) * s.y))      # Sträucher neben dem Haus
+				if straeucher and r.randf() < 0.6 and Rect2(von, Vector2(FELD, FELD)).has_point(p5):
+					nester.append(["strauch", p5, 1.0, _richtung(o, Vector2(0, 1)) * 0.8])
 	# 3. unter Bäumen
 	for t: Array in m.tree_spots:
 		var p3: Vector2 = t[0]
@@ -389,7 +421,7 @@ func _nest(n: Array) -> void:
 		var v := (fassung + (0 if r.randf() < 0.6 else 1)) % int(Netz.ARTEN[art][0])
 		if not _platz(art, p, gr, ob, pl, tabu, kopf):
 			continue
-		_dazu(art, v, _lage(art, p, gr, rot), Color(1.22, 1.2, 1.15) if hell else Color(1.3, 1.02, 0.95) if fahl else Color(1, 1, 1).darkened(0.2 * ton))
+		_dazu(art if art != "strauch" or jahr != "winter" else "reisig", v, _lage(art, p, gr, rot), Color(1.22, 1.2, 1.15) if hell else Color(1.3, 1.02, 0.95) if fahl else Color(1, 1, 1).darkened(0.2 * ton))
 
 
 func _platz(art: String, p: Vector2, gr: float, ob: Array, pl: Array, tabu: Array, kopf: Vector2) -> bool:
@@ -397,6 +429,8 @@ func _platz(art: String, p: Vector2, gr: float, ob: Array, pl: Array, tabu: Arra
 	var dk := p.distance_to(kopf)
 	var hoch: float = float(Netz.ARTEN[art][2]) * gr
 	if dk < FREI_M or hoch > FREI_H + FREI_STEIG * dk:
+		return false
+	if art == "strauch" and _vor_moveeye(p, kopf):
 		return false
 	var b: String = orte.boden(p.x, p.y)
 	if b == "" or (b == "nass" and not art in ["schilf", "rund", "steine", "treibholz"]) or (b != "nass" and b != "ufer" and art == "schilf") \
@@ -413,6 +447,16 @@ func _platz(art: String, p: Vector2, gr: float, ob: Array, pl: Array, tabu: Arra
 	return true
 
 
+func _vor_moveeye(p: Vector2, kopf: Vector2) -> bool:
+	var d := p - kopf
+	if d.length() > STRAUCH_WEG:
+		return false
+	var vorn := Vector2(0, -1)
+	if m.get("rig") != null and is_instance_valid(m.rig) and m.rig.is_inside_tree():
+		vorn = Vector2(-sin(m.rig.global_rotation.y), -cos(m.rig.global_rotation.y))
+	return absf(vorn.angle_to(d)) < deg_to_rad(70.0)
+
+
 func _lage(art: String, p: Vector2, gr: float, rot: float) -> Transform3D:
 	var y: float = orte.boden_y.call(p.x, p.y)
 	var b := Basis(Vector3.UP, rot)
@@ -425,7 +469,10 @@ func _lage(art: String, p: Vector2, gr: float, rot: float) -> Transform3D:
 
 
 func _dazu(art: String, v: int, lage: Transform3D, farbe: Color) -> void:
+	v %= int(Netz.ARTEN[art][0])
 	var key := "%s|%d" % [art, v]
+	if art in Netz.GROB and not leicht:                              # Pflanzen in Gruppen von 8 m
+		key += "|%d|%d" % [floori(lage.origin.x / GRUPPE), floori(lage.origin.z / GRUPPE)]
 	var l: Dictionary = _job["l"]
 	if not l.has(key):
 		l[key] = []
@@ -497,7 +544,8 @@ func _fertig() -> void:
 		var g := _knoten(art, mm, mitte)
 		g.visibility_range_end = _weite(art) + weit + 1.0
 		felder[k].append(g)
-		if art in Netz.GROB and not leicht:
+		var nah := NAH + weit + 1.0                                     # dann steht jede Pflanze der Gruppe schon in der groben Form
+		if art in Netz.GROB and not leicht and nah < g.visibility_range_end:
 			var fern := MultiMesh.new()
 			fern.transform_format = MultiMesh.TRANSFORM_3D
 			fern.use_colors = true
@@ -505,9 +553,9 @@ func _fertig() -> void:
 			fern.instance_count = liste.size()
 			fern.buffer = mm.buffer
 			var g2 := _knoten(art, fern, mitte)
-			g2.visibility_range_begin = NAH
+			g2.visibility_range_begin = nah
 			g2.visibility_range_end = g.visibility_range_end
-			g.visibility_range_end = NAH
+			g.visibility_range_end = nah
 			felder[k].append(g2)
 	_job = {}
 

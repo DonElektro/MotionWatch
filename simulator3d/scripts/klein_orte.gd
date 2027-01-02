@@ -1,13 +1,19 @@
 extends RefCounted
-## Kleine Objekte (Nr. haeuser-4): was für ein Boden ist wo, und was steht dort fest (Beete, Töpfe, Giesskanne)? Nur lesen: Ferienpark aus den
-## Regeln von ferienpark.gd (Wege, Plätze, Uferlinie), alle anderen Szenen aus den flachen Platten, die scenes.gd hinlegt (Strasse, Weg,
-## Terrasse, Kies). Liefert klein_streu.gd:
-##   boden(x, z) -> wiese | wald | sand | ufer | nass | kies | rasen | weide | "" (nichts hinlegen)
+## Kleine Objekte (Nr. haeuser-4): was für ein Boden ist wo, und was steht dort fest (Beete, Töpfe, Obstkisten, Holzstapel)? Nur lesen:
+## Ferienpark und die kompakten Orte (kompakt*.gd) aus ihren eigenen Regeln (Wege, Plätze, Uferlinie, Bach), Camping-Platz aus gelaende.gd,
+## alle anderen Szenen aus den flachen Platten, die scenes.gd hinlegt (Strasse, Weg, Terrasse, Kies). Liefert klein_streu.gd:
+##   boden(x, z) -> ein Boden aus klein_streu.gd NESTER, «nass» (nur Schilf und Steine) oder "" (nichts hinlegen)
 ##   fest        -> [[Art, Fassung, Lage, Farbe], …] in der Welt, nahe()  -> Uferlinie und Bach in einem Feld
 
+const Worlds = preload("res://scripts/worlds.gd")
+const Wege = preload("res://scripts/wege.gd")
 var m
 var sc
 var fp = null                            # ferienpark.gd, wenn er die Welt ist
+var k = null                             # kompakt.gd: Pfadilager, Hofladen, Bergdorf, Festival
+var szene := ""
+var im_ort := 0.0                        # Radius des Orts, wenn er in einer Welt liegt (0 = allein)
+var im_tal := false                      # die Welt ist das Bergtal: ausserhalb des Orts nichts (es hat eigene Dinge)
 var boden_y: Callable                    # Höhe genau wie gezeichnet
 var platten: Array = []                  # [Lage umgekehrt, halbe Breite, halbe Tiefe]: hier liegt nichts
 var tabu: Array = []                     # [Vector2, Radius]: Türen, Sensoren, Velo, Wege der Besucher
@@ -20,17 +26,33 @@ func _init(main) -> void:
 	m = main
 	sc = m.scenes
 	fp = sc.data.get("ferienpark")
+	k = sc.data.get("kompakt")
+	szene = str(m.scene)
+	if Worlds.is_place(szene) and not Worlds.solo(m, szene) and Worlds.world_of(szene) != "daheim":
+		im_ort = float(Worlds.PLACES[szene][5])
+		im_tal = Worlds.world_of(szene) == "bergtal"
 	boden_y = func(x: float, z: float) -> float: return float(m.ground_y(x, z))
 	if fp != null:
-		var g: Callable = load("res://scripts/wege.gd").grid_fn(Callable(fp, "H"), -fp.NEAR, 6.4 if fp.lite else 4.0)
+		var g: Callable = Wege.grid_fn(Callable(fp, "H"), -fp.NEAR, 6.4 if fp.lite else 4.0)
 		boden_y = func(x: float, z: float) -> float:
 			var q: Vector3 = fp.inv * Vector3(x, 0, z)
 			return float(g.call(q.x, q.z)) - float(fp.h0)
 		_rect = fp._paved_rects()
+	elif k != null and not k.flat:
+		var gk: Callable = Wege.grid_fn(Callable(k, "H"), -k.NEAR, 4.0 if k.lite else 2.5)
+		boden_y = func(x: float, z: float) -> float:
+			var q: Vector3 = k.inv * Vector3(x, 0, z)
+			return float(gk.call(q.x, q.z)) - float(k.h0)
+	elif m.gelaende != null and m.gelaende.on:
+		boden_y = Wege.grid_fn(Callable(m.gelaende, "height"), -m.gelaende.half, m.gelaende.step)
+	if k != null and k.flat:                                       # auf der Scheibe des Orts (kompakt.gd _ground_place)
+		var g0 := boden_y
+		boden_y = func(x: float, z: float) -> float: return float(g0.call(x, z)) + (0.035 if _von_mitte(x, z) < float(k.place_r) else 0.0)
 	_platten()
 	_tabu()
-	if fp != null:
+	if fp != null and str(fp.place) == "":
 		_park()
+	_sonstige()
 	_haus()
 	_alte_beete()
 
@@ -44,6 +66,8 @@ func _platten() -> void:
 		var s: Vector3 = (g.mesh as BoxMesh).size * g.global_transform.basis.get_scale()
 		if s.y > 0.13 or minf(s.x, s.z) < 0.4 or absf(g.global_position.y - float(m.ground_y(g.global_position.x, g.global_position.z))) > 0.2:
 			continue
+		if szene == "baustelle" and s.x > 40.0 and s.z > 20.0 and s.z < 30.0:
+			continue                                                  # der Bauplatz selbst: dort liegen Kies und Bretter
 		platten.append([g.global_transform.orthonormalized().affine_inverse(), s.x / 2.0, s.z / 2.0])
 
 
@@ -62,31 +86,102 @@ static func auf(liste: Array, x: float, z: float, luft: float) -> bool:
 
 
 func _tabu() -> void:
-	for k: String in ["door", "pir", "bike", "tent"]:
-		if m.obj.has(k) and m.obj[k] is Vector3:
-			tabu.append([Vector2(m.obj[k].x, m.obj[k].z), 1.5 if k != "pir" else 2.0])
+	for was: String in ["door", "pir", "bike", "tent"]:
+		if m.obj.has(was) and m.obj[was] is Vector3:
+			tabu.append([Vector2(m.obj[was].x, m.obj[was].z), 1.5 if was != "pir" else 2.0])
 	if sc.data.has("gate"):
 		for i in range(4):
 			tabu.append([Vector2(sc.data["gate"].x, sc.data["gate"].z + i * 1.2 - 1.2), 1.1])
 	if sc.data.has("platz"):
 		tabu.append([Vector2(sc.data["platz"][0].x, sc.data["platz"][0].z), 2.2])
-	if fp != null:
-		for d: Array in fp.bib.doors:
-			var v: Vector3 = fp.park.transform * ((d[0] as Vector3) + Basis(Vector3.UP, float(d[1])) * Vector3(0, 0, 1.1))
+	for wo: Variant in [fp, k]:
+		if wo == null:
+			continue
+		for d: Array in wo.bib.doors:
+			var v: Vector3 = wo.park.transform * ((d[0] as Vector3) + Basis(Vector3.UP, float(d[1])) * Vector3(0, 0, 1.1))
 			tabu.append([Vector2(v.x, v.z), 1.5])
+	if fp != null:
 		for e: Array in fp.ERLEBNIS:                            # dort spielen die Abläufe der Erlebniswelt
 			if float(e[5]) > 0.0:
 				var v: Vector3 = fp.WG(e[3], e[4])
 				tabu.append([Vector2(v.x, v.z), minf(float(e[5]), 3.0)])
 
 
+func _von_mitte(x: float, z: float) -> float:
+	"""m von der Mitte des Orts (kompakte Orte: MoveEye steht nicht in der Mitte)"""
+	if k != null:
+		var q: Vector3 = k.inv * Vector3(x, 0, z)
+		return Vector2(q.x, q.z).length()
+	return Vector2(x, z).length()
+
+
 func boden(x: float, z: float) -> String:
-	if fp == null:
-		return "wiese"
+	if im_ort > 0.0 and _von_mitte(x, z) > im_ort - 0.5:
+		if im_tal or fp == null:
+			return ""
+	elif im_ort > 0.0 or fp == null:
+		return _kompakt(x, z) if k != null else _ort(x, z)
 	var q: Vector3 = fp.inv * Vector3(x, 0, z)
-	if str(fp.place) != "" and Vector2(q.x, q.z).distance_to(fp.place_c) < float(fp.place_r):
-		return "wiese"
 	return park_boden(q.x, q.z)
+
+
+func _ort(x: float, z: float) -> String:
+	"""die alten Szenen von scenes.gd und szenenplus.gd; MoveEye steht im Nullpunkt"""
+	match szene:
+		"wald":
+			return "wald" if absf(z + 12.0) > 1.9 else ""
+		"wild":
+			return "wald" if z < -32.0 or absf(x) > 28.0 else "weide"
+		"seeufer":
+			return "" if z < -26.4 else ("nass" if z < -24.9 else ("ufer" if z < -21.5 else "wiese"))
+		"bauernhof":
+			return "hof" if Vector2(x - 9.0, (z + 20.0) * 1.3).length() < 11.0 else ("weide" if x < -14.0 else "wiese")
+		"baustelle":
+			return "bau" if absf(x) < 21.8 and z < -4.1 and z > -29.8 else "wiese"
+		"camping", "camping_voll", "stellplatz", "velodieb", "parkplatz":
+			if m.gelaende != null and m.gelaende.on_path(Vector2(x, z), 0.25):
+				return ""
+			if szene == "camping_voll" and absf(z + 14.8) < 1.7:
+				return ""
+			return "camp"
+	return "wiese"
+
+
+func _kompakt(x: float, z: float) -> String:
+	"""Park-Koordinaten des Orts: Wege, Bach und die gemalten Flächen (kompakt_*.gd paint)"""
+	var q3: Vector3 = k.inv * Vector3(x, 0, z)
+	var q := Vector2(q3.x, q3.z)
+	if k._on_way(q.x, q.y, 0.15):
+		return ""
+	for c: Array in k.creeks:
+		var d: float = k.seg_dist(c[0], q.x, q.y) - float(c[1]) * 0.5
+		if d < 1.6:
+			return "nass" if d > 0.1 else ""
+	match szene:
+		"pfadilager":
+			if q.length() < 6.0 or q.distance_to(Vector2(-6, -14)) < 9.0 or (q.x > -26.0 and q.x < 8.0 and q.y > 14.0 and q.y < 21.0):
+				return "rasen"
+			return "weide" if k._in_clearing(q.x, q.y) else "wald"
+		"hofladen":
+			for x0: float in k.PITCH_X:
+				if absf(q.x - x0) < 3.6 and q.y > 24.0 and q.y < 36.0:
+					return "kies"
+			if (q.x > -26.0 and q.x < 22.0 and q.y > -26.0 and q.y < 14.0) or (q.x > 18.0 and q.x < 32.0 and q.y > -30.0 and q.y < -18.0):
+				return "hof"
+			return "weide" if q.x > 20.0 and q.y > -10.0 and q.y < 20.0 else "wiese"
+		"bergdorf":
+			if q.distance_to(Vector2(10, 0)) < 15.2:
+				return ""
+			if (q.x > -6.0 and q.x < 30.0 and q.y > -58.0 and q.y < -36.0) or (q.x > -32.0 and q.x < -16.0 and q.y > -30.0 and q.y < -4.0):
+				return "kies"
+			return "alp"
+		"festival":
+			if (absf(q.x) < 34.0 and q.y > -66.0 and q.y < -24.0) or (q.x > 50.0 and q.x < 72.0 and q.y > -16.0 and q.y < 24.0) or (absf(q.x) < 30.0 and q.y > -16.0 and q.y < 0.0):
+				return "fest"
+			if q.length() > 125.0:
+				return "wald"
+			return "zeltstadt" if q.y > 38.0 and q.y < 112.0 else "wiese"
+	return "wiese"
 
 
 func park_boden(x: float, z: float) -> String:
@@ -123,7 +218,29 @@ func park_boden(x: float, z: float) -> String:
 func wasserlinien(von: Vector2, gross: float) -> Array:
 	"""[Ort in der Welt, strand | schilf | boeschung | bach] in diesem Feld"""
 	var out := []
-	if fp == null:
+	var feld := Rect2(von, Vector2(gross, gross))
+	if k != null:
+		for b: Array in k.creeks:
+			var pts: Array = b[0]
+			for i in range(pts.size() - 1):
+				var a0: Vector2 = pts[i]
+				var n: Vector2 = ((pts[i + 1] as Vector2) - a0)
+				var t := 0.6
+				while t < n.length():
+					var s_ := 1.0 if int(t / 1.2) % 2 == 0 else -1.0
+					var q := a0 + n.normalized() * t + n.normalized().orthogonal() * s_ * (float(b[1]) * 0.5 + 0.7)
+					var w: Vector3 = k.WG(q.x, q.y)
+					if feld.has_point(Vector2(w.x, w.z)):
+						out.append([w, "bach"])
+					t += 1.2
+	if szene == "seeufer":
+		for i in range(40):
+			var x := -33.0 + i * 1.7
+			if absf(x - 4.0) > 2.6:                                   # dort ist der Steg
+				for e: Array in [[Vector3(x, 0, -25.3), "schilf"], [Vector3(x, 0, -23.2 + 1.4 * _zahl(Vector3(x, 0, 0))), "boeschung"]]:
+					if feld.has_point(Vector2(x, e[0].z)):
+						out.append(e)
+	if fp == null or (str(fp.place) != "" and im_ort <= 0.0):
 		return out
 	var c: Vector3 = fp.inv * Vector3(von.x + gross / 2.0, 0, von.y + gross / 2.0)
 	var r := gross * 0.75
@@ -141,7 +258,7 @@ func wasserlinien(von: Vector2, gross: float) -> Array:
 		if absf(bx - c.x) < r and z2 > float(fp.zs(bx)) + 3.0 and z2 < 300.0:
 			out.append([fp.WG(bx + (2.2 if int(roundf(z2 / 2.3)) % 2 == 0 else -2.2), z2), "bach"])
 		z2 += 2.3
-	return out.filter(func(e: Array) -> bool: return e[0].x >= von.x and e[0].x < von.x + gross and e[0].z >= von.y and e[0].z < von.y + gross)
+	return out.filter(func(e: Array) -> bool: return feld.has_point(Vector2(e[0].x, e[0].z)))
 
 
 # ---- feste Dinge ----------------------------------------------------------------------------------------------------------
@@ -150,8 +267,8 @@ func _lage(p: Vector3, rot: float, gross := 1.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * gross), p)
 
 
-static func _zahl(p: Vector3, k := 0.0) -> float:
-	return fposmod(sin(p.x * 12.9898 + p.z * 78.233 + k * 37.719) * 43758.5453, 1.0)
+static func _zahl(p: Vector3, saat := 0.0) -> float:
+	return fposmod(sin(p.x * 12.9898 + p.z * 78.233 + saat * 37.719) * 43758.5453, 1.0)
 
 
 func beet(mitte: Vector3, rot: float, lang: float, erde := true, tief := 0.5, steine := true) -> void:
@@ -175,14 +292,12 @@ func beet(mitte: Vector3, rot: float, lang: float, erde := true, tief := 0.5, st
 			var w := mitte + b * q
 			var z := _zahl(w)
 			fest.append(["randstein", i % 2, _lage(w, z * TAU, 0.65 + 0.7 * _zahl(w, 5.0)), Color.WHITE.darkened(0.15 * z)])
-	var k := 0
 	var reihen := maxi(1, int(tief / 0.24))
 	for i in range(int(lang / 0.27)):
 		for j in range(reihen):
 			var q := Vector3(-lang / 2.0 + 0.16 + i * 0.27, 0, (j + 0.5) / reihen * tief - tief / 2.0)
 			var w := mitte + b * q
 			var z := _zahl(w, 1.0)
-			k += 1
 			if z < 0.13:
 				continue                                           # eine Lücke
 			w += b * Vector3((_zahl(w, 2.0) - 0.5) * 0.13, 0, (_zahl(w, 3.0) - 0.5) * 0.1)
@@ -223,9 +338,94 @@ func _park() -> void:
 			beet(dort.call(x, z), r0, 2.2, true, 0.7)
 
 
+func _geht(p: Vector3, luft: float) -> bool:
+	"""ist hier Platz für etwas Festes?"""
+	for o: Dictionary in m._ob_near(Vector2(p.x, p.z)):
+		if float(m._ob_closest(o, Vector2(p.x, p.z))[1]) < luft:
+			return false
+	for t: Array in tabu:
+		if Vector2(p.x, p.z).distance_to(t[0]) < float(t[1]) * 0.75:
+			return false
+	return not auf(platten_bei(p.x, p.z, 1.0), p.x, p.z, 0.1)
+
+
+func _beet_wenn(mitte: Vector3, rot: float, lang: float, tief := 0.5) -> void:
+	var b := Basis(Vector3.UP, rot)
+	for t: float in [-0.5, 0.0, 0.5]:
+		if not _geht(mitte + b * Vector3(lang * t, 0, 0), 0.1) or boden(mitte.x + (b * Vector3(lang * t, 0, 0)).x, mitte.z + (b * Vector3(lang * t, 0, 0)).z) == "":
+			return
+	beet(mitte, rot, lang, true, tief)
+
+
+func _ding(art: String, p: Vector3, rot: float, luft: float, gross := 1.0) -> bool:
+	if not _geht(p, luft):
+		return false
+	fest.append([art, int(_zahl(p, 6.0) * 7.0), _lage(p, rot, gross), Color.WHITE.darkened(0.15 * _zahl(p, 8.0))])
+	return true
+
+
+func _an_tueren(was: Callable) -> void:
+	"""was(Lage der Türe, Breite) für jede Haustüre eines kompakten Orts (keine Wohnmobile)"""
+	for d: Array in k.bib.doors:
+		var t: Transform3D = k.park.transform * Transform3D(Basis(Vector3.UP, float(d[1])), d[0])
+		for o: Dictionary in m._ob_near(Vector2(t.origin.x, t.origin.z)):
+			if o.has("h") and minf(o["h"].x, o["h"].y) > 2.2 and float(m._ob_closest(o, Vector2(t.origin.x, t.origin.z))[1]) < 0.8:
+				was.call(t, float(d[2][3]))
+				break
+
+
+func _waende(art: String, tiefe: float, je: int) -> void:
+	"""Holzstapel, Obstkisten: an die Seitenwand der Häuser (Hindernisse ab 4,5 × 4,5 m)"""
+	for o: Dictionary in m.obstacles:
+		if not o.has("h") or minf(o["h"].x, o["h"].y) < 2.2 or minf(o["h"].x, o["h"].y) > 7.0 or o.get("wasser", false):
+			continue
+		var b: Basis = o["b"]
+		var h: Vector2 = o["h"]
+		var mitte := Vector3(o["c"].x, 0, o["c"].y)
+		var n := 0
+		for s: float in [1.0, -1.0]:
+			for t: float in [-0.45, 0.4]:
+				var p := mitte + b * Vector3((h.x + tiefe) * s, 0, h.y * t)
+				if n < je and boden(p.x, p.z) != "" and _ding(art, p, b.get_euler().y + PI / 2.0 * s, tiefe * 0.5):
+					n += 1
+
+
+func _sonstige() -> void:
+	"""die übrigen Welten"""
+	match szene:
+		"bergdorf":                                              # Geranien neben den Türen, Holz an den Häusern
+			_an_tueren(func(t: Transform3D, breit: float) -> void:
+				for s: float in [-1.0, 1.0]:
+					topf(t * Vector3((breit * 0.5 + 0.5) * s, 0, 0.3), 1.15))
+			_waende("holzstapel", 0.24, 1)
+		"hofladen":                                              # Obstkisten neben den Türen und an den Wänden
+			_an_tueren(func(t: Transform3D, breit: float) -> void:
+				for i in range(2):
+					_ding("kiste", t * Vector3(-breit * 0.5 - 0.75 - 0.62 * i, 0, 0.34), t.basis.get_euler().y + 0.12 * i, -0.3))
+			_waende("kiste", 0.28, 2)
+		"bauernhof":
+			_waende("kiste", 0.28, 2)
+			_waende("holzstapel", 0.24, 1)
+		"camping":                                               # Beet vor der niedrigen Hecke, im Blick von MoveEye, aber niedrig genug
+			_beet_wenn(Vector3(7.25, 0, -9.6), -0.32, 3.2)
+			_beet_wenn(Vector3(-14.0, 0, -20.2), 0.03, 4.0)
+		"camping_voll":
+			_beet_wenn(Vector3(-22.6, 0, -24.0), PI / 2.0, 2.6)
+			_beet_wenn(Vector3(9.5, 0, -17.4), 0.0, 3.0)
+			_beet_wenn(Vector3(-11.0, 0, -17.4), 0.0, 3.0)
+		"stellplatz":
+			_beet_wenn(Vector3(8.0, 0, -13.2), 0.0, 2.6)
+			_beet_wenn(Vector3(-19.9, 0, -8.0), PI / 2.0, 2.4)
+			_beet_wenn(Vector3(-10.0, 0, -28.0), 0.0, 3.0)
+			_beet_wenn(Vector3(15.0, 0, -28.0), 0.0, 3.0)
+		"velodieb":
+			_beet_wenn(Vector3(18.0, 0, -20.1), 0.0, 4.0)
+			_beet_wenn(Vector3(-14.0, 0, -20.1), 0.0, 4.0)
+
+
 func _haus() -> void:
 	"""Garten, Mein Zuhause: Töpfe neben der Haustüre, Beet an der Hauswand, Giesskanne beim Beet"""
-	if fp != null or m.door_node == null or not is_instance_valid(m.door_node) or not str(m.scene) in ["garten", "zuhause"]:
+	if fp != null or k != null or m.door_node == null or not is_instance_valid(m.door_node) or not str(m.scene) in ["garten", "zuhause"]:
 		return
 	var h: Node3D = (m.door_node as Node3D).get_parent()
 	if h == null or not (m.door_node as Node3D).position.is_equal_approx(Vector3(-0.5, 0, 3.52)):
@@ -266,9 +466,9 @@ func _alte_beete() -> void:
 		else:
 			var von := fest.size()
 			beet(b.origin, b.basis.get_euler().y, lang, false, 0.95)
-			for k in range(von, fest.size()):                       # das zweite Beet: Salat und Kräuter zwischen den Blumen
-				if fest[k][0] == "beet" and int(fest[k][1]) % 3 != 0:
-					fest[k][0] = "salatbeet"
+			for j in range(von, fest.size()):                       # das zweite Beet: Salat und Kräuter zwischen den Blumen
+				if fest[j][0] == "beet" and int(fest[j][1]) % 3 != 0:
+					fest[j][0] = "salatbeet"
 		if i == 0:
 			var p := b * Vector3(-lang / 2.0 - 0.3, 0, 0.25)
 			fest.append(["kanne", 0, _lage(p, 2.3), Color.WHITE])
