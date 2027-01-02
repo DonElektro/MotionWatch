@@ -46,7 +46,7 @@ const NESTER := {
 	"weide": [9, {"kraut": 2.5, "halme": 2.0, "nessel": 0.6, "steine": 0.6, "laub": 1.0, "duerr": 2.0, "wiese": 1.0, "fruehling": 1.0}],
 	"sand": [6, {"rund": 1.2, "kiesel": 1.6, "treibholz": 0.5, "duerr": 0.4}],
 	"ufer": [22, {"rund": 2.0, "steine": 1.0, "treibholz": 0.8, "halme": 4.5, "kraut": 0.6, "duerr": 2.5}],
-	"wald": [150, {"farn": 8.0, "altlaub": 6.5, "streu": 13.0, "moos": 4.5, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
+	"wald": [110, {"farn": 7.0, "altlaub": 7.5, "streu": 15.0, "moos": 4.5, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
 # Art -> [Stück je Nest von, bis, Radius m, Grösse von, bis, Luft zu Hindernissen m]
 const ART := {
 	"kraut": [3, 9, 1.8, 0.7, 1.2, 0.12], "wiese": [3, 10, 2.0, 0.75, 1.15, 0.2], "fruehling": [3, 9, 1.5, 0.8, 1.15, 0.2], "halme": [3, 8, 0.9, 0.65, 1.1, 0.08],
@@ -294,11 +294,11 @@ func _anfang(k: Vector2i) -> Dictionary:
 		return job
 	var nester: Array = job["nester"]
 	# 1. Nester auf der Fläche; das Rauschen lässt ganze Flecken leer
-	for i in range(roundi(64.0 * FELD * FELD / 576.0)):
+	for i in range(roundi(120.0 * FELD * FELD / 576.0)):
 		var p := von + Vector2(r.randf(), r.randf()) * FELD
 		var wer := r.randf()
 		var b: String = orte.boden(p.x, p.y)
-		if b == "" or b == "nass" or i >= roundi(float(NESTER[b][0]) * FELD * FELD / 576.0) or wer > (1.1 if b == "wald" else 0.76) + 0.9 * _nz.get_noise_2d(p.x, p.y):
+		if b == "" or b == "nass" or i >= roundi(float(NESTER[b][0]) * FELD * FELD / 576.0) or wer > (1.25 if b == "wald" else 0.76) + 0.9 * _nz.get_noise_2d(p.x, p.y):
 			continue
 		var a := _waehlen(NESTER[b][1], r)
 		if a != "":
@@ -414,7 +414,7 @@ func _nest(n: Array) -> void:
 	var tabu: Array = orte.tabu.filter(func(t: Array) -> bool: return c.distance_to(t[0]) < float(t[1]) + 3.5)
 	var fassung := r.randi()
 	var fahl: bool = art == "schilf" and jahr == "winter"
-	var hell: bool = orte.boden(c.x, c.y) in ["sand", "nass"] and art in ["rund", "kiesel", "steine"]      # am See heller Stein
+	var hell: bool = orte.boden(c.x, c.y) in ["sand", "nass"] and art in ["rund", "kiesel", "steine"] and orte.fp != null      # am See heller Stein
 	for i in range(maxi(1, roundi(r.randi_range(w[0], w[1]) * (float(n[2]) if float(n[2]) < 1.0 else 1.0)))):
 		var d := Vector2.from_angle(r.randf() * TAU) * float(w[2]) * r.randf() * r.randf_range(0.5, 1.2)
 		if n[3] != Vector2.ZERO:                                    # am Rand: der Kante entlang
@@ -426,7 +426,7 @@ func _nest(n: Array) -> void:
 		var v := (fassung + (0 if r.randf() < 0.6 else 1)) % int(Netz.ARTEN[art][0])
 		if not _platz(art, p, gr, ob, pl, tabu, kopf):
 			continue
-		_dazu(art if art != "strauch" or jahr != "winter" else "reisig", v, _lage(art, p, gr, rot), Color(1.22, 1.2, 1.15) if hell else Color(1.3, 1.02, 0.95) if fahl else Color(1, 1, 1).darkened(0.2 * ton))
+		_dazu(art if art != "strauch" or jahr != "winter" else "reisig", v, _lage(art, p, gr, rot), Color(1.22, 1.2, 1.15) if hell else Color(1.3, 1.02, 0.95) if fahl else Color(0.8, 0.8, 0.79).darkened(0.2 * ton) if orte.im_tal and not art in Netz.GROB else Color(1, 1, 1).darkened(0.2 * ton))
 
 
 func _platz(art: String, p: Vector2, gr: float, ob: Array, pl: Array, tabu: Array, kopf: Vector2) -> bool:

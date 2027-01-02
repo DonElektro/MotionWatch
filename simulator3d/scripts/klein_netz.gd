@@ -683,7 +683,7 @@ static func _weitere(b: Bau, art: String, v: int) -> void:
 				var d := b.r.randf_range(0.1, 0.5)
 				var m := Vector3(cos(a) * d, b.r.randf_range(0.03, 0.055), sin(a) * d)
 				var rad := b.r.randf_range(0.14, 0.3)
-				var k := Color(0.25, 0.33, 0.13, 0.0).lerp(Color(0.34, 0.41, 0.17, 0.0), b.r.randf())
+				var k := Color(0.33, 0.41, 0.19, 0.0).lerp(Color(0.4, 0.47, 0.23, 0.0), b.r.randf())
 				var ring := []
 				for j in range(8):
 					var w := TAU * j / 8.0
@@ -692,7 +692,7 @@ static func _weitere(b: Bau, art: String, v: int) -> void:
 				for j in range(8):
 					var n0 := ((ring[j] as Vector3) - m + Vector3(0, rad * 1.4, 0)).normalized()
 					var n1 := ((ring[(j + 1) % 8] as Vector3) - m + Vector3(0, rad * 1.4, 0)).normalized()
-					b.dreieck([m, ring[j], ring[(j + 1) % 8]], [Vector3.UP, n0, n1], [k.lightened(0.05), k.darkened(0.3), k.darkened(0.3)], 0.3)
+					b.dreieck([m, ring[j], ring[(j + 1) % 8]], [Vector3.UP, n0, n1], [k.lightened(0.05), k.darkened(0.1), k.darkened(0.1)], 0.3)
 		"strauch", "reisig":                                    # niedriger Strauch, 45 bis 52 cm; Reisig = derselbe im Winter
 			var kahl := art == "reisig"
 			b.weich = 0.0 if kahl else 0.35
