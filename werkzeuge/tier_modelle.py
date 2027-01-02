@@ -44,6 +44,10 @@ QUELLE = {
     "Husky.gltf": "0cfd85ddfcc5c07caf1bdeb296b21017b0da4c8558a92086daf4a172e0bf8d97",
     "ShibaInu.gltf": "3236979b94a840eb72d9ce091b1361da327a96f5ce068e666680297480f30f6b",
     "Wolf.gltf": "cc02e9d128b5715f352ee8bea086f97a35f1d875d240de99b0f9f2775c37d415",
+    # haeuser-3, Punkt 5 (01.01.2027): Hoftiere, Steinbock
+    "Cow.gltf": "b04af067688d9fadf1395b4456dbf3117c2f760fb49e704ee5c8b6391fc8adb5",
+    "Horse.gltf": "3deb61550dff1d2786d04b6e8559d63ad3907d6ab606ba28ce0af074ed96341b",
+    "Stag.gltf": "170b964909d16d1ab4d428b1d714f25016913d32481acd9c3d62923192583be6",
 }
 ANIM_STD = ["Walk", "Gallop", "Gallop_Jump", "Idle", "Idle_2", "Idle_2_HeadLow", "Eating"]
 ANIM_ALIAS = {"Idle_Headlow": "Idle_2_HeadLow"}

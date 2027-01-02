@@ -416,6 +416,7 @@ func _skip(part: Array) -> bool:
 
 const Schoen = preload("res://scripts/camping_schoen.gd")
 const Haeuser = preload("res://scripts/haeuser_einbau.gd")     # schöne Gebäude (Nr. haeuser-1)
+const TierStehend = preload("res://scripts/tier_stehend.gd")   # Kuh, Ziege, Schaf als Modell (haeuser-3)
 const ParkBaeume = preload("res://scripts/park_baeume.gd")   # schöne Bäume statt Kugeln (haeuser-3)
 const AutoEinbau = preload("res://scripts/auto_einbau.gd")   # schöne Fahrzeuge (haeuser-3)
 var _neu := {}                             # "Feld|lod|Oberfläche" -> [Ecken, Normalen, Farben] (schoen_netz.gd), nur sichtbares Bild
@@ -650,6 +651,8 @@ func _node_thing(d: Dictionary, xf: Transform3D, kind: String) -> Node3D:
 			return false)
 	if AutoEinbau.hat(kind) and AutoEinbau.an(m):
 		AutoEinbau.knoten(self, n, kind, {})
+	if TierStehend.hat(kind):
+		TierStehend.bauen(self, n, kind, d)
 	return n
 
 

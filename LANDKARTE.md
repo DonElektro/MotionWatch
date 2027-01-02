@@ -5974,10 +5974,13 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `textpaare_gleich_test.py` – Textpaare gleich (Phase 2, P8d, 11.12.2026): die Auswahl-Paare der Text-Einstellungen (enum) über die Listen
 - `texturen_bauen.py` – Foto-Texturen für den 3D-Simulator (Bergtal) aufbereiten – Texturen aus eigenen Fotos von Elektro.
 - `werkzeuge/three/` (Ordner)
-- `tier_bilder.gd` – Vorher/Nachher-Bilder der Tiere (Paket 3 «Tiere echt»), ohne Fenster unter Xvfb aus dem Quelltext:
+- `tier_bilder.gd` – Tiere (haeuser-3, Punkt 5): Probebilder der Tier-Modelle, unter Xvfb aus simulator3d/. Baut nichts in die Welten ein.
 - `tier_fps.sh` – Bilder/s mit Tieren (Flora Paket 3) auf dem HP: Normal und Hoch, je mit den Grundformen (MW_TIERE=alt) und den Modellen
+- `tier_hof.py` – Kuh, Pferd, Schaf, Ziege, Steinbock, Gämse und Luchs für den Simulator (haeuser-3, Punkt 5), feiner als tier_modelle.py.
+- `tier_hof_test.gd` – Test: Kuh, Pferd, Schaf, Ziege, Steinbock, Gämse, Luchs als Modell (haeuser-3, Punkt 5, 02.01.2027; tier_modell.gd, tier_stehend.gd).
 - `tier_modelle.py` – Tier-Modelle mit Skelett und Bewegungen für den Simulator («Flora und Fauna»; Paket 3 «Tiere echt»).
 - `tier_packen_test.gd` – Test: die zehn Tier-Dateien modelle/<art>_glb.bin liegen mit gzip gepackt im Paket (haeuser-3, 01.01.2027), der Inhalt ist
+- `tier_welt_bilder.gd` – Tiere von haeuser-3 in den echten Welten: Bilder _alt / _neu (MW_HOFTIERE=alt) und Bildzeit, unter Xvfb aus simulator3d/:
 - `tipps_ausblenden_test.py` – Test «Tipps & Tricks ausblenden» (Besitzer 07.12.2026).
 - `ton_ausgang_test.gd` – Test «Ton hörbar» (Nr. sim-61), ohne Bild und ohne Soundkarte (der Ersatz-Treiber mischt mit, gemessen wird auf «Master»):
 - `tote_links_test.py` – Tote Links (Besitzer 29.11.2026: «Bei MoveEye führen viele Klicks ins Leere, seit die Menüs umgestellt wurden»).
@@ -6540,6 +6543,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `testrun.gd` – Test run with evaluation (from 3D-2.6): a fixed sequence of phases (day, wind and clouds, night with insects, rain at
 - `thermsensor.gd` – «Wärmebild wie echt» – das Wärmebild-Modul wie das echte (Paket P2, 31.10.2026, Besitzer).
 - `tier_modell.gd` – «Flora und Fauna»: Tiere als echte Modelle mit Skelett und eigenen Bewegungen (Phase 1: der Fuchs; Paket 3 «Tiere echt»:
+- `tier_stehend.gd` – Die stehenden Tiere der Höfe (bib_objekte.gd «cow», «goat», «sheep»: Ferienpark, Hofladen) als Modell mit Skelett (haeuser-3,
 - `tiere.gd` – Paket «Tiere» (Realismus, 31.10.2026): die Tiere verhalten sich wie echte - wichtig für die Fehlalarme von MoveEye.
 - `ton_ausgang.gd` – Ton-Ausgang (Nr. sim-61): eine Zeile unter Licht & Ton → Lautsprecher, nur sichtbar, wenn der PC keinen Ton-Ausgang hat.
 - `toolbar.gd` – 3D-3.61: the tool bar at the bottom of the simulator window - everything of «Erkunden», «Patrouille» and the view

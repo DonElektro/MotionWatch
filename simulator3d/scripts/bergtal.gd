@@ -3017,9 +3017,13 @@ func is_kind(k: String) -> bool:
 
 func _recolor(v: Node3D, col: Color, temp = null) -> void:
 	"""another fur colour (and surface temperature) for an animal of actor.gd"""
+	var tm = v.get_node_or_null("tier_modell")
+	var eigen: bool = tm != null and tm.faerben(col)            # haeuser-3: the model colours its fur itself (eyes, hooves, horns stay)
 	for mi in v.find_children("*", "MeshInstance3D", true, false):
 		var g := mi as MeshInstance3D
 		if g.layers == 1:
+			if eigen and tm.gehoert(g):
+				continue
 			var old: Color = (g.material_override as StandardMaterial3D).albedo_color if g.material_override is StandardMaterial3D else Color.WHITE
 			var lum := (old.r + old.g + old.b) / 3.0
 			if lum > 0.04:                                      # (eyes, nose stay)

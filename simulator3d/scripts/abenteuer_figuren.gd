@@ -926,6 +926,8 @@ func _show_tier(tier: String) -> void:
 		return
 	_puppet(v, wa, wl)
 	b._recolor(v, td[1], float(td[2]))
+	if tier == "ziege":
+		load("res://scripts/tier_modell.gd").als(v, "goat")      # haeuser-3: sieht aus wie eine Ziege, Art und Verhalten bleiben «sheep»
 	_tier = v
 	if not ab.fast and ab.step == 4:
 		ab._fly_view(wl + Vector3(0, 1.7, 0), wa + Vector3(0, 0.6, 0))

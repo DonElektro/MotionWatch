@@ -108,6 +108,15 @@ Wildschwein aus dem Wolf, Dachs und Feldhase aus dem Fuchs umgeformt (`werkzeuge
 `scripts/vogel_modell.gd`) sind im Code gebaut, keine fremde Datei. Im Pi-Paket (Lite) fehlen die neuen Modell-Dateien
 (`export_presets.cfg`, «Linux Pi»): dort bleiben die Grundformen.
 
+Kuh, Pferd, Schaf, Ziege, Steinbock, Gämse, Luchs (haeuser-3, Zweig wip-haeuser-tiere) –
+`modelle/{kuh,pferd,schaf,ziege,steinbock,gaemse,luchs}_glb.bin`, `scripts/tier_modell.gd`, `scripts/tier_stehend.gd`: Kuh aus
+«Cow» (`glTF/Cow.gltf`, SHA-256 `b04af067…8adb5`), Pferd aus «Horse» (`glTF/Horse.gltf`, `3deb6155…6341b`), Schaf, Ziege,
+Steinbock und Gämse aus «Stag» umgeformt (`glTF/Stag.gltf`, `170b9649…83be6`), Luchs aus «Fox» (`2f36e3c9…64c7`). Gleiche
+Sammlung **Quaternius «Ultimate Animated Animals»** (Juli 2021), Lizenz **CC0 1.0 Universal** (gemeinfrei,
+<https://creativecommons.org/publicdomain/zero/1.0/>), bezogen am 01.01.2027 aus derselben öffentlichen GitHub-Kopie
+(laoniutoushx/TD-demo-2024-04-03). Umformung, Hörner, Mähne, Wolle, Bärte, Farben (`werkzeuge/tier_hof.py`) und der Shader
+`shaders/tier_fell.gdshader` sind selbst gebaut. Nicht im Pi-Paket.
+
 Blatt- und Nadelbilder der Baumkronen, Blätterbüschel, Gras-Farben (`scripts/flora.gd`, `shaders/blatt_karten.gdshader`,
 `shaders/foliage.gdshader`, `shaders/gras_halme.gdshader`): **selbst gebaut**, beim Start im Code erzeugt, keine fremde Datei.
 Der Wiesenboden nutzt die eigenen Fotos von Elektro (`texturen/wiese_alp_01.jpg`, `texturen/wiese_alp_steinig_01.jpg`,
