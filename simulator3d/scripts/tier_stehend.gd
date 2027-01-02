@@ -13,6 +13,7 @@ const WEIT := 120.0                                                # m: Sichtwei
 
 var m
 var art := ""
+var schlag := 0                                                    # Nummer des Farbschlags
 var kopf: Node3D
 var ap: AnimationPlayer
 var mi: MeshInstance3D
@@ -23,6 +24,7 @@ var kisten: Array = []
 var eigene: Array = []
 var amp := 0.6
 var alt := false
+var ir := false
 var _t := 0.0
 var _n := 1
 var _bild := 0
@@ -48,6 +50,7 @@ static func bauen(bib, n: Node3D, kind: String, d: Dictionary) -> Node:
 		return null
 	var s = load("res://scripts/tier_stehend.gd").new()
 	s.name = "tier_stehend"
+	s.schlag = vi
 	s._aufbauen(bib.m, n, kind, v, e, sc, float(d.get("nod", 0.6)))
 	return s
 
@@ -130,6 +133,14 @@ func _alt_stellen(a: bool) -> void:
 		c.visible = a
 
 
+func _ir_stellen(an: bool) -> void:
+	ir = an
+	var fm := mi.get_surface_override_material(0) as ShaderMaterial
+	if an:
+		fm.set_shader_parameter("ir_ziel", TierModell.ir_ziel(kisten, "hof_" + art, schlag))
+	fm.set_shader_parameter("infrarot", 1.0 if an else 0.0)
+
+
 func _process(dt: float) -> void:
 	_t -= dt
 	if _t <= 0.0:
@@ -137,6 +148,8 @@ func _process(dt: float) -> void:
 		var soll: bool = TierModell.soll_alt(m)
 		if soll != alt:
 			_alt_stellen(soll)
+		if TierModell.infrarot(m) != ir:
+			_ir_stellen(not ir)
 		var d := INF
 		for c in [m.get("head"), m.get("view_cam")]:
 			if c != null and (not (c is Camera3D) or (c as Camera3D).current):

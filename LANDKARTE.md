@@ -5974,6 +5974,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `tier_fps.sh` – Bilder/s mit Tieren (Flora Paket 3) auf dem HP: Normal und Hoch, je mit den Grundformen (MW_TIERE=alt) und den Modellen
 - `tier_hof.py` – Kuh, Pferd, Schaf, Ziege, Steinbock, Gämse und Luchs für den Simulator (haeuser-3, Punkt 5), feiner als tier_modelle.py.
 - `tier_hof_test.gd` – Test: Kuh, Pferd, Schaf, Ziege, Steinbock, Gämse, Luchs als Modell (haeuser-3, Punkt 5, 02.01.2027; tier_modell.gd, tier_stehend.gd).
+- `tier_ir_bilder.gd` – Sieht MoveEye die Tiere von haeuser-3 nachts mit Infrarot so hell wie die Grundformen? Misst je Art und Farbschlag die mittlere
 - `tier_modelle.py` – Tier-Modelle mit Skelett und Bewegungen für den Simulator («Flora und Fauna»; Paket 3 «Tiere echt»).
 - `tier_packen_test.gd` – Test: die zehn Tier-Dateien modelle/<art>_glb.bin liegen mit gzip gepackt im Paket (haeuser-3, 01.01.2027), der Inhalt ist
 - `tier_welt_bilder.gd` – Tiere von haeuser-3 in den echten Welten: Bilder _alt / _neu (MW_HOFTIERE=alt) und Bildzeit, unter Xvfb aus simulator3d/:
