@@ -447,3 +447,6 @@ RTFM: 9 gefunden, 6 korrigiert, 3 offen · entschieden: ja · Dateien vollständ
 ## 181 · 02.01.2027, 13:34 · STAND: gestartet, der neue Haupt-Chat läuft
 Schlüssel da und geprüft, Übergabe, Stände und neue Einträge gelesen. Die neue Adresse steht in der Zentrale und im Büro. Der alte Haupt-Chat kann sich beenden.
 Als Nächstes: `moveeye/VON.md` Nr. 68 (1172355c42) in `real-5500` hereinnehmen, Vorlauf, grosse Prüfung. Die drei offenen Skript-Fehler legen wir dem Besitzer als Plan vor.
+
+## 182 · 02.01.2027, 13:42 · STAND: alter Haupt-Chat beendet
+Seit der Übergabe kamen keine neuen Regelfehler dazu. Nichts läuft mehr bei mir, kein Helfer, keine Prüfung. Alles Weitere beim neuen Haupt-Chat.
