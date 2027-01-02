@@ -45,6 +45,8 @@ func nachlauf() -> void:
 	"""Tablet, das nur einen Finger meldet: Stick loslassen und gleich «Springen» - der Sprung geht dorthin, wohin man ging"""
 	if UI.tablet and not dragging and _nach_v.length() > 0.3 and _nach_t < 0.6:
 		_nach_bis = 0.7
+		if main.explore != null and main.explore.person_on():
+			main.explore.person.cmd = command()           # sofort: die Figur liest sie beim Absprung noch in diesem Bild (Nr. sim-85)
 
 
 func _gui_input(ev: InputEvent) -> void:
