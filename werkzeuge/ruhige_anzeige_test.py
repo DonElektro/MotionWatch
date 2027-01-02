@@ -4,7 +4,8 @@ Schnellschalter (🎧 Mithören kam und ging, alle Knöpfe rutschten).
 
 Prüft auf der Live-Seite (iPad 1180 × 820 und Handy 390 × 844), mit einer gestellten Uhr und gestellten Antworten von /api/state:
   - ein Schnellschalter, der gerade nicht geht (Mikrofon liefert keinen Ton), bleibt grau AN SEINEM PLATZ; Antippen = Hinweis
-  - das Mikrofon flackert 2 s weg -> 🎧 bleibt (grau), kein Knopf rutscht; 12 s weg -> 🎧 ist weg
+  - das Mikrofon flackert 2 s weg -> 🎧 bleibt (grau), kein Knopf rutscht; 12 s weg -> 🎧 bleibt grau
+    (seit 02.01.2027, Besitzer, Nr. moveeye-19: «Graue Tasten bleiben stehen»; vorher verschwand er)
   - Chip «🎤 –» ist 2 s weg -> bleibt sichtbar; 12 s weg -> verschwindet; Erscheinen sofort
   - ein kürzerer Text behält 10 s seine Breite (3 → 1 Hinweis), danach die eigene
   - die neuen Texte in fr / it / rm (/i18n/<sprache>.js)
@@ -151,11 +152,11 @@ def lauf(pg, name, pruef, base):
     pg.evaluate(MIC, True); pg.wait_for_timeout(1600)
     c = pg.evaluate(QS)
     pruef(c == a, "%s: Ton wieder da -> wie vorher (%s)" % (name, c))
-    # 12 s ohne Mikrofon -> 🎧 weg
+    # 12 s ohne Mikrofon -> 🎧 bleibt grau an seinem Platz
     pg.evaluate(MIC, None); pg.wait_for_timeout(1500)
     pg.evaluate("() => { window.__rz.off += 12000; }"); pg.wait_for_timeout(1600)
     d = pg.evaluate(QS)
-    pruef("qs-listen" not in [x.split(":")[0] for x in d], "%s: 12 s ohne Mikrofon -> 🎧 weg (%s)" % (name, d))
+    pruef("qs-listen:grau" in d and [x.split(":")[0] for x in a] == [x.split(":")[0] for x in d], "%s: 12 s ohne Mikrofon -> 🎧 grau am gleichen Platz (%s)" % (name, d))
     # ---- Chip «🎤 –» oben (iPad: Chips sichtbar; am Handy nur mit «alle Werte») ----
     if name == "Handy":
         pg.evaluate("() => { const S = document.getElementById('mwb-sum'); if (S && !document.body.classList.contains('mwb-sum-open')) S.click(); }")

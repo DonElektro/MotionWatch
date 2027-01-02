@@ -193,9 +193,10 @@ KNW_JS = r"""(function () {                                 // 639zzzzzzzzxt: a 
   }
   const tempo = () => { const s = D.getElementById("stick-speed"); return s ? parseFloat(s.value) || 30 : 30; };
   const kopf = {t: 0, still: true}, r3 = v => Math.round(Math.max(-1, Math.min(1, v)) * 1000) / 1000;
+  const stick = (x, y) => window.mwStick ? mwStick(x, y, tempo(), {via: "pad"}) : senden("/api/stick", {x: x, y: y, speed: tempo(), via: "pad"});   // moveeye-19: one way for every stick (530)
   function drehen(v, now) {
-    if (v[0] || v[1]) { if (now - kopf.t < 100) return; kopf.t = now; kopf.still = false; senden("/api/stick", {x: r3(v[0]), y: r3(-v[1]), speed: tempo(), via: "pad"}); }
-    else if (!kopf.still) { kopf.still = true; senden("/api/stick", {x: 0, y: 0, speed: tempo(), via: "pad"}); }
+    if (v[0] || v[1]) { if (now - kopf.t < 100) return; kopf.t = now; kopf.still = false; stick(r3(v[0]), r3(-v[1])); }
+    else if (!kopf.still) { kopf.still = true; stick(0, 0); }
   }
   // zoom: the magnifier of the live picture (639zzzl), the only zoom of the camera there is today - also in the controller view
   let zT = 0; function zoom(s, now) { const v = s.r2 - s.l2; if (Math.abs(v) < .15 || !window.mwLupe || !mwLupe.zoom) return; const dt = Math.min(100, now - zT); if (now - zT < 50) return; zT = now; mwLupe.zoom(Math.exp(v * dt / 1000 * 1.4)); }

@@ -4,11 +4,11 @@
 #@   Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/puls_test.py, werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/ruhige_anzeige_test.py
+#@ Tests: werkzeuge/puls_test.py, werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/ruhige_anzeige_test.py, werkzeuge/stick_langsam_test.py
 #@ Entscheide: Puls (Besitzer 26.12.2026, haupt-26): Linie unter der Versionsnummer und Punkt bei LIVE schlagen nur mit einer guten Antwort von
 #@   /api/state (MWP.frag = refresh); der Puls selbst steht seit 5.41.0 im gemeinsamen Kopf (510) · Powermodus in Akku & Strom › Stromsparen, Autostart in System & Updates › Pi-System (Besitzer 26.12.2026 «Umziehen», tabsArrange;
 #@   Test: verbindung_test.py) · 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady),
-#@   Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg
+#@   Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg; Graue Tasten bleiben stehen, auch ohne ihr Gerät (Besitzer 02.01.2027, moveeye-19)
 #@   eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 #@   5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs-
 #@   bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator-
@@ -730,6 +730,13 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
 const $ = s => document.querySelector(s);
 const post = (u, b) => fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b || {})})
     .then(r => r.json()).catch(() => ({ok: false, error: "connection"}));
+// moveeye-19: one way to /api/stick for every stick of this page. Up to 3 samples are on the way at once, so the head turns normally over a
+// slow connection too; the release always goes at once. p = this page, n = number of the sample (the server drops what was overtaken), g = the touch
+const mwStick = (() => { const p = Math.random().toString(36).slice(2, 12); let n = 0, g = 0, on = false, weg = 0;
+  return (x, y, speed, mehr) => { const halt = !x && !y; if (!halt && weg >= 3) return Promise.resolve(null);
+    if (!halt && !on) g++; on = !halt; weg++; const fertig = r => { weg--; return r; };
+    return post("/api/stick", Object.assign({x: x, y: y, speed: speed, p: p, n: ++n, g: g}, mehr || {})).then(fertig, fertig); }; })();
+window.mwStick = mwStick;
 const ctrl = {};
 // a value that was just set: an answer of /api/state that was asked for before it arrived there still has the old one (x.neu = from when on it counts)
 const ctrlSend = (k, v) => { const x = ctrl[k] || {}, n = x.nr = (x.nr || 0) + 1; x.neu = Infinity;
@@ -2088,7 +2095,6 @@ const QS = [
   {id: "ir", ic: "🔴", lb: "IR light", tip: "Infrared light on / off", on: (c, s) => !!(s.lights && s.lights.ir), ok: (c, s) => !!(s.light_cfg && s.light_cfg.ir_out),
    go: (c, s) => post("/api/light", {light: "ir", mode: (s.lights && s.lights.ir) ? "off" : "on"})},
   {id: "listen", ic: "🎧", lb: "Listen", tip: "Listen to the microphone", on: () => typeof AU !== "undefined" && AU.on, ok: () => !!window.LISTEN_CAN || (typeof AU !== "undefined" && AU.on),
-   has: (c, s) => !!(s.audio && s.audio.mic) || (typeof AU !== "undefined" && AU.on),   /* 5.12.0: a microphone at all (else hidden after 10 s) */
    go: () => { listenToggle(); return Promise.resolve({ok: true}); }},
   {id: "talk", ic: "🎙", lb: "Talk", tip: "Talk through the loudspeaker: tap once to unlock, then hold the button while you talk",
    on: () => false, ok: (c, s) => !!(s.audio && s.audio.spk) || TK.on, talk: true},
@@ -2178,9 +2184,9 @@ function qsPaint(j) {
     const on = !!q.on(c, s); b.classList.toggle(q.cls || "on", on);
     if (q.lbf) { const sm = b.querySelector("small"), tx = t(q.lbf(c, s)); if (sm.textContent !== tx) sm.textContent = tx; }
     if (q.icf) { const sp = b.querySelector("span"), ic = q.icf(c, s); if (sp.textContent !== ic) sp.textContent = ic; }
-    // 5.12.0 (owner 20.12.2026 «Grau bleiben, Platz behalten»): only what this device does not have at all is hidden (2.98.6) - and
-    // that judgement changes only after 10 s; what is there but not just now (no sound from the microphone, detection off ...)
-    // stays in its place, grey, a tap says why. Before, «🎧 Mithören» came and went with the simulator and all switches moved.
+    // 5.12.0 (owner 20.12.2026 «Grau bleiben, Platz behalten») and moveeye-19 (owner 02.01.2027 «Graue Tasten bleiben stehen»): a switch that
+    // does nothing just now - or whose device is missing - stays in its place, grey, a tap says why. Hidden is only what has its
+    // button somewhere else (QS_GONE, has), and that judgement changes only after 10 s.
     const ok = q.ok ? !!q.ok(c, s) : true; if (!b.dataset.busy) b.disabled = false;
     const has = qsSteady(q.id, q.has ? !!q.has(c, s) : (QS_GONE.includes(q.id) ? ok : true));
     b.classList.toggle("na", !has);
@@ -2189,10 +2195,10 @@ function qsPaint(j) {
     b.title = t(q.tip) + (ok ? "" : " – " + t(qsWhyTx(q))); });
   talkTilePaint();
 }
-// 5.12.0: switches whose ok() = false means «this device has none» (thermal camera, lamp, IR light, loudspeaker, head, second
-// camera) - the others are only «not just now» and stay grey in their place. A part that adds a switch of the first kind: id here.
-const QS_GONE = ["therm", "white", "ir", "talk", "recal", "view", "pano", "demo"];   // 5.12.0: «▶ Demo» ohne Simulator ganz weg (Besitzer 20.12.2026)
-const QS_WHY = {mask: "the detection is off", listen: "the microphone delivers no sound just now", demo: "only while the simulator is connected"};
+// moveeye-19: hidden while ok() = false, because the same button is somewhere else then («Kalibrieren»: with a head it is beside the
+// joystick). Everything else stays grey in its place, also without its device (before: 8 switches vanished 10 s after opening the page)
+const QS_GONE = ["recal"];
+const QS_WHY = {mask: "the detection is off", listen: "the microphone delivers no sound just now", demo: "only while the simulator is connected", view: "only one camera view", pano: "no pan / tilt head"};
 const QS_HOLD = {}, QS_HOLD_MS = 10000;
 function qsSteady(id, has) {                     // shown / hidden changes only when the new state stood 10 s without a break
   const now = Date.now(), h = QS_HOLD[id];
@@ -4534,13 +4540,11 @@ function moverExtras(d) {
 // ---- joystick: deflection is sent ~10x per second, the server moves the camera proportionally ----
 (function () {
   const pad = $("#stick"), knob = $("#knob");
-  let id = null, vx = 0, vy = 0, timer = null, busy = false, ox = 0, oy = 0;
+  let id = null, vx = 0, vy = 0, timer = null, ox = 0, oy = 0;
   const radius = () => pad.clientWidth / 2 - knob.clientWidth / 2;
   function show(px, py) { knob.style.transform = "translate(" + px + "px," + py + "px)"; }
   function send() {
-    if (busy) return;
-    busy = true;
-    post("/api/stick", {x: vx, y: vy, speed: parseFloat($("#stick-speed").value)}).then(r => { busy = false; if (r && r.ok) showPos(r.pan, r.tilt); });
+    mwStick(vx, vy, parseFloat($("#stick-speed").value)).then(r => { if (r && r.ok && !r.late) showPos(r.pan, r.tilt); });
   }
   // the point where the finger lands is the middle (a finger never hits the exact centre - and phones report the touch a bit
   // above the finger): only the movement from there counts; a small dead zone keeps the camera still while the finger rests
@@ -4558,13 +4562,13 @@ function moverExtras(d) {
     if (id === null) return;
     id = null; vx = vy = 0; clearInterval(timer); timer = null;
     pad.classList.remove("on"); show(0, 0);
-    busy = false; send();                                       // tell the server the stick is back in the middle
+    send();                                                     // tell the server the stick is back in the middle
   }
   pad.addEventListener("pointerdown", e => {
     if (id !== null) return;
     e.preventDefault(); id = e.pointerId; pad.setPointerCapture(id);
     ox = e.clientX; oy = e.clientY;
-    pad.classList.add("on"); track(e); busy = false; send();
+    pad.classList.add("on"); track(e); send();
     timer = setInterval(send, 100);
   });
   pad.addEventListener("pointermove", e => { if (e.pointerId === id) { e.preventDefault(); track(e); } });

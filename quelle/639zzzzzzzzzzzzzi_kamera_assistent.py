@@ -994,8 +994,8 @@ KAS_WEB_JS = r"""
   const i = QS.findIndex(q => q.id === "track");
   QS.splice(i < 0 ? QS.length : i + 1, 0, {id: "kassist", ic: "🎥", lb: "Camera assistant", after: "track",
     tip: "Camera assistant: tap a person or a thing in the live picture - the camera follows it (to film yourself)",
-    on: () => active(), has: () => !S || (S.head !== false && !S.denied),
-    ok: () => !S || S.on || !S.can, get why() { return (S && S.can) || "not connected"; },
+    on: () => active(), has: () => !S || !S.denied,
+    ok: () => !S || S.on || (!S.can && S.head !== false), get why() { return (S && S.can) || "no pan / tilt head"; },
     go: () => toggle()});
   async function toggle() {
     if (S && S.on) { pick = false; await send({action: "stop"}); toast("🎥 " + T("Camera assistant off")); paint(); tick(); return {ok: true}; }

@@ -486,12 +486,13 @@ body.lv #vcard>:not(.vwrap){zoom:var(--lv-ui,1)}
     if (hide && favsBase().includes(id)) V.favs = favsBase().filter(x => x !== id);
     V.preset = ""; save();
   }
-  function qMove(id, d) {                               // ▲ ▼ in the list of the available switches (the others keep their place)
-    const vis = qsIds(), L = qorder(); vis.forEach(x => { if (!L.includes(x)) L.push(x); });
+  function qMove(id, d, ohne) {                         // ▲ ▼ in the list of the available switches (the others keep their place; ohne = not in this list)
+    const vis = qsIds().filter(x => !(ohne || []).includes(x)), L = qorder(), da = qsIds(); da.forEach((x, n) => { if (!L.includes(x)) L.splice(n ? L.indexOf(da[n - 1]) + 1 : 0, 0, x); });     // new ones where they stand now
     const order = L.filter(x => vis.includes(x)), i = order.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= order.length) return;
     const a = L.indexOf(order[i]), b = L.indexOf(order[j]); [L[a], L[b]] = [L[b], L[a]];
     V.qorder = L; V.preset = ""; save(); reQs();
   }
+  window.lvQsMove = qMove;                              // «Reihenfolge der Tasten» in the Sim-Ansicht (639zt)
   function qsRows(box, after) {                         // the list ★ name ▲ ▼ ✕ - the same in the Ansicht panel and in the edit mode
     box.textContent = "";
     const F = favs(), H = qhideL(), ids = qsIds();

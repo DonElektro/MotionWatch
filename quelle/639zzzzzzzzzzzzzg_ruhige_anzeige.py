@@ -14,6 +14,8 @@
 #   Anzeigen: «Erst nach ca. 10 s weg verschwinden (Empfohlen)» – kurzes Flackern löst nichts aus
 #   Ursache:  «Ja, mitsuchen (Empfohlen)» – echter Fehler → zuerst melden (nicht selbst beheben)
 #   Wer:      «Du hier (mit Helfern) (Empfohlen)», in MoveEye 5.12.0 gebündelt; Webseite (Handy und iPad) und Desktop-Fenster.
+# Dazu am 02.01.2027 (Codewort, Nr. moveeye-19): «Graue Tasten bleiben stehen, Reihenfolge einstellbar.» – gilt jetzt auch für Schalter, deren
+#   Gerät fehlt (Lampe, IR-Licht, Wärmebild, Sprechen, Ansicht, Panorama, Demo, Mithören); vorher verschwanden sie nach 10 s.
 
 _HX_RUHIG = {
     "the detection is off": ("die Erkennung ist aus", "la détection est coupée", "il rilevamento è spento", "la renconuschientscha è ora"),

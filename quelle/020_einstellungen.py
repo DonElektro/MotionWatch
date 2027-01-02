@@ -3,8 +3,8 @@
 #@ Einstieg: CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: log_quiet_selftest, werkzeuge/stille_fehler_test.py
-#@ Entscheide: Relais ab Werk aus (Besitzer 01.11.2026, GPIO 22)
+#@ Tests: log_quiet_selftest, werkzeuge/stille_fehler_test.py, werkzeuge/stick_langsam_test.py
+#@ Entscheide: Relais ab Werk aus (Besitzer 01.11.2026, GPIO 22); Stick dreht auch bei langsamer Verbindung normal (Besitzer 02.01.2027, Nr. moveeye-19)
 # ----------------------------------------------------------------------------
 # Configuration (everything here is adjustable from the GUI)
 # ----------------------------------------------------------------------------
@@ -420,13 +420,37 @@ def move_camera(cmd, step=3.0, who="window"):
     return True
 
 
-STICK = {"t": 0.0}                 # time of the last joystick sample (0 = stick released)
+STICK = {"t": 0.0, "press": ""}    # time of the last joystick sample (0 = stick released), id of the touch it belongs to
+STICK_SEEN = {}                    # page -> highest number of its joystick samples so far (moveeye-19)
 
 
-def stick_camera(x, y, speed=30.0, who="window"):
+def stick_late(page, nr):
+    """moveeye-19: over a slow connection several samples are on the way at the same time and may overtake each other. True = this
+    one is older than one that is here already (e.g. a movement after the release): it must not move the head any more."""
+    try:
+        page, nr = str(page or "")[:24], int(nr)
+    except (TypeError, ValueError, OverflowError):
+        return False                                             # a sender without numbers (older page, program)
+    if not page:
+        return False
+    with STICK_LOCK:
+        if nr <= STICK_SEEN.get(page, 0):
+            return True
+        STICK_SEEN.pop(page, None); STICK_SEEN[page] = nr        # the newest page at the end
+        while len(STICK_SEEN) > 40:
+            STICK_SEEN.pop(next(iter(STICK_SEEN)))
+    return False
+
+
+STICK_LOCK = threading.Lock()
+
+
+def stick_camera(x, y, speed=30.0, who="window", press=""):
     """Joystick: x/y = deflection -1..1 (right / up are positive), speed = full-deflection speed in % per second.
     The camera moves by deflection * speed * time since the last sample, so it can never run away: no sample, no movement.
-    A small dead zone and a quadratic curve make slow, precise moves easy near the centre."""
+    A small dead zone and a quadratic curve make slow, precise moves easy near the centre.
+    press = id of the touch (web page): within one touch a gap of up to 1 s counts in full, so the head turns with the normal speed over
+    a slow connection too (moveeye-19, before: everything over 0.5 s counted as 0.1 s)."""
     try:
         x, y = float(x), float(y)
         speed = max(5.0, min(100.0, float(speed)))
@@ -436,13 +460,15 @@ def stick_camera(x, y, speed=30.0, who="window"):
         return False
     now = time.time()
     last, STICK["t"] = STICK["t"], now
+    same, STICK["press"] = bool(press) and press == STICK["press"], press
     mag = math.hypot(x, y)
     if mag < 0.08:
         STICK["t"] = 0.0
         return True
     if servo_blocked():                                          # 2.98.35: Not-Aus / fault (072): the stick does nothing
         return False
-    dt = now - last if 0.0 < now - last < 0.5 else 0.1          # first sample after a pause counts as one 100 ms tick
+    gap = now - last
+    dt = gap if 0.0 < gap < 0.5 else min(gap, 1.0) if same and last and gap > 0.0 else 0.1   # the first sample after a pause counts as one 100 ms tick
     k = min(1.0, (mag - 0.08) / 0.92) ** 2 * speed * dt / mag
     # 2.98.35: the target runs at most ~0.3 s ahead of the real position (planner 072) - letting go stops the head soon,
     # it does not drive on to a target far ahead

@@ -3,8 +3,8 @@
 #@ Einstieg: SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/sim_ansicht_test.py, werkzeuge/sim_spielen_test.py, simv_selftest
-#@ Entscheide: Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»); mit Simulator öffnet immer die Sim-Ansicht, einfach und gross (Besitzer 30.12.2026, Nr. moveeye-7)
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/sim_ansicht_test.py, werkzeuge/sim_spielen_test.py, werkzeuge/stick_langsam_test.py, simv_selftest
+#@ Entscheide: Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»); mit Simulator öffnet immer die Sim-Ansicht, einfach und gross (Besitzer 30.12.2026, Nr. moveeye-7); Stick dreht auch bei langsamer Verbindung normal, Tasten unter «Mehr» ordnen (Besitzer 02.01.2027, Nr. moveeye-19)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (02.11.2026, Paket «spielmodus»): am iPad war das Spielen «nicht spielbar», obwohl alles da ist -
 # der Spiel-Assistent kam als kleines, abgeschnittenes PC-Bild im Stream, die Knöpfe waren Fernbedienung eines PC-Bilds, die
@@ -124,6 +124,8 @@ SIMV_JS = r"""
 .sv-sb .mut{color:var(--mut,#8b9bb0);font-size:13px;margin:4px 0 10px}
 #sv-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;margin-bottom:14px}
 #sv-mgrid .svb{width:auto}
+.sv-ord{margin-bottom:14px;font-size:16px}
+.sv-ord .lvqs-row button{min-width:48px;min-height:44px;font-size:16px}
 .sv-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .sv-links button{min-height:48px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:15px}
 #sv-cards,.sv-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
@@ -289,8 +291,9 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   prob.onclick = () => { if (prob.dataset.go === "health") location.href = "/settings?health=1"; else location.href = "/sim"; };
 
   // ---- the two sticks: head (/api/stick like the joystick of the live page) and mover (/api/mover like its mover stick), ~10 × per second ----
-  function drive(el, send0) { let id = null, vx = 0, vy = 0, ox = 0, oy = 0, tm = null, busy = false; const kn = el.querySelector("i");
-    const send = () => { if (busy) return; busy = true; send0(vx, vy).then(() => { busy = false; }); };
+  function drive(el, send0, viele) { let id = null, vx = 0, vy = 0, ox = 0, oy = 0, tm = null, busy = false; const kn = el.querySelector("i");
+    const send = () => { if (busy && !viele) return; busy = true;      // viele: mwStick (530) itself limits what is on the way
+      send0(vx, vy).then(() => { busy = false; }); };
     const track = e => { const Rr = el.clientWidth * 0.3; let dx = e.clientX - ox, dy = e.clientY - oy; const m = Math.hypot(dx, dy);
       if (m > Rr) { dx *= Rr / m; dy *= Rr / m; } kn.style.transform = "translate(" + dx + "px," + dy + "px)";
       const dz = Rr * 0.12, mm = Math.min(m, Rr), k = mm <= dz ? 0 : (mm - dz) / (Rr - dz) / (mm || 1) * Rr;
@@ -302,7 +305,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
     el.addEventListener("pointermove", e => { if (e.pointerId === id) { e.preventDefault(); track(e); } });
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => el.addEventListener(n, e => { if (e.pointerId === id) rel(); }));
     addEventListener("blur", rel); addEventListener("pagehide", rel); document.addEventListener("visibilitychange", () => { if (document.hidden) rel(); }); }
-  drive(stick, (x, y) => { const sp = document.getElementById("stick-speed"); return P("/api/stick", {x: x, y: y, speed: sp ? parseFloat(sp.value) : 30}); });
+  drive(stick, (x, y) => { const sp = document.getElementById("stick-speed"); return mwStick(x, y, sp ? parseFloat(sp.value) : 30); }, true);
   drive(mst, (x, y) => P("/api/mover", {v: y, w: x}));
   stick.addEventListener("dblclick", () => { try { move("center"); } catch (e) {} });
 
@@ -351,6 +354,16 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   bSet.onclick = () => { only(eS); eS.hidden = !eS.hidden; if (!eS.hidden) setBuild(); };
 
   // ---- «⋯ Mehr»: every quick switch of the live page (same order) + the other screens - nothing is left out ----
+  // moveeye-19 (owner 02.01.2027): the order of the small buttons, with ▲ ▼ - the same order as on the classic live page (536 qMove), per device
+  let ORD = false;
+  const weg = id => { const o = document.getElementById("qs-" + id); return !!o && o.classList.contains("na"); };
+  function orderRows(g, L) {
+    g.textContent = ""; const fix = Object.keys(bigB);
+    L.forEach((q, i) => { const r = E("div", "lvqs-row"); r.dataset.id = q.id; r.appendChild(E("span", "", q.ic + " " + (q.raw ? q.lb : T(q.lb))));
+      [["▲", "Up", -1, i === 0], ["▼", "Down", 1, i === L.length - 1]].forEach(([z, tip, d, aus]) => { const b = E("button", "sec", z); b.type = "button"; b.title = T(tip); b.setAttribute("aria-label", T(tip) + ": " + (q.raw ? q.lb : T(q.lb)));
+        b.disabled = aus; b.onclick = () => { window.lvQsMove(q.id, d, fix); moreBuild(); }; r.appendChild(b); });
+      g.appendChild(r); });
+  }
   function moreBuild() {
     mB.textContent = ""; const J = typeof QSJ !== "undefined" ? QSJ : null;
     const kl = E("div", "sv-links"), kb = E("button", "", "▦ " + T("Classic live screen (everything)")); kb.type = "button"; kb.id = "sv-klass"; kb.onclick = () => klass(true); kl.style.marginBottom = "14px"; kl.appendChild(kb); mB.appendChild(kl);
@@ -359,7 +372,8 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
     const siren = B("svb", "🚨", T("Siren")); siren.id = "sv-b-siren"; const son = !!(J && J.state.audio && J.state.audio.playing); siren.classList.toggle("on", son);
     siren.onclick = async () => { siren.disabled = true; const r = await P("/api/audio", {action: son ? "stop" : "siren", lang: LANG}); if (r && r.ok === false) say("⚠ " + (r.error || "error")); try { refresh(); } catch (e) {} setTimeout(moreBuild, 900); };
     g.appendChild(siren);
-    L.filter(q => !bigB[q.id]).forEach(q => { const o = document.getElementById("qs-" + q.id), b = B("svb", q.ic, q.raw ? q.lb : T(q.lb)); b.title = T(q.tip || "");
+    if (ORD) { orderRows(g, L.filter(q => !bigB[q.id] && !weg(q.id))); g.id = "sv-ord"; g.className = "sv-ord"; }      // moveeye-19
+    else L.filter(q => !bigB[q.id]).forEach(q => { const o = document.getElementById("qs-" + q.id), b = B("svb", q.ic, q.raw ? q.lb : T(q.lb)); b.title = T(q.tip || "");
       if (J) { try { const ok = q.ok ? q.ok(J.cfg, J.state) : true; b.disabled = !ok; if (q.on(J.cfg, J.state)) b.classList.add(q.cls || "on"); } catch (e) {} }
       if (q.id === "view") b.dataset.v3btn = "1";      // 639zv: long press = the menu of the three views
       b.onclick = () => { if (q.talk) { klass(true); say("🎙 " + T("Talk: hold the button on the usual live screen")); return; }
@@ -367,6 +381,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
       g.appendChild(b); });
     mB.appendChild(g);
     const lk = E("div", "sv-links"), add = (tx, f) => { const b = E("button", "", tx); b.type = "button"; b.onclick = f; lk.appendChild(b); };
+    if (typeof window.lvQsMove === "function") add(ORD ? "✓ " + T("Done") : "↕ " + T("Order of the buttons"), () => { ORD = !ORD; moreBuild(); mB.scrollTop = 0; });
     add("🕹 " + T("Sticks fly / look around") + (SV.sticks ? " ✓" : ""), () => { SV.sticks = !SV.sticks; LS.set("mw-simv-sticks", SV.sticks ? "1" : "0"); moreBuild(); });
     if (typeof window.pvOpen === "function") add("🎮 " + T("Controller view"), () => { mS.hidden = true; window.pvOpen(true); });
     add("🛡 " + T("Protection"), () => { location.href = "/protect"; });
@@ -657,6 +672,8 @@ _HX_SIMV = {
     'Settings': ('Einstellungen', 'Réglages', 'Impostazioni', 'Parameters'),
     'History': ('Verlauf', 'Historique', 'Cronologia', 'Cronologia'),
     'More (tab)': ('Mehr (Reiter)', 'Plus (onglet)', 'Altro (scheda)', 'Dapli (register)'),
+    'Order of the buttons': ('Reihenfolge der Tasten', 'Ordre des boutons', 'Ordine dei pulsanti', 'Successiun dals buttuns'),
+    'only one camera view': ('nur eine Ansicht', 'une seule vue', 'una sola vista', 'mo ina vista'),
     'Screens': ('Ansichten', 'Écrans', 'Schermate', 'Visurs'),
     'loading the games …': ('lade die Spiele …', 'chargement des jeux …', 'caricamento dei giochi …', 'chargia ils gieus …'),
     'simulator not reachable': ('Simulator nicht erreichbar', 'simulateur injoignable', 'simulatore non raggiungibile', 'simulatur betg cuntanschibel'),
@@ -721,7 +738,7 @@ def simv_selftest():
     assert html.find("function simTouchPad", 0, i) > 0 and html.find("function simViewPoll", 0, i) > 0, "Sim-Ansicht before the stream functions (470)"
     js = SIMV_JS
     for need in ('action: "gamewiz"', 'op: "quick"', 'id: "game_local"', 'op: "next"', 'action: "pad"', 'action: "localplay", do: "stop"',
-                 'action: "game"', '"/api/stick"', '"/api/mover"', '"/snapshot.jpg', 'dataset.dock = "1"', "S_.on && S_.ok",
+                 'action: "game"', 'mwStick(', '"/api/mover"', '"/snapshot.jpg', 'dataset.dock = "1"', "S_.on && S_.ok",
                  'dataset.tab !== "live"', "qsArrange(qsList(J)", '"/sim#gw"', "object-fit:cover", 'klass: false', '"/api/audio"', '"sv-klass"'):
         assert need in js, ("Sim-Ansicht: missing " + need)
     for need in ("scene", "hour", "weather", "ambient", "wind", "jahr_tag", "visit_preset", "mover_on", "mast_h", "clear", "auto"):   # «Einstellen»
@@ -752,7 +769,8 @@ _HELP_SIMV = {
            '<li><b>🎛 Einstellen:</b> Szene, Uhrzeit, Wetter, Temperatur, Wind, Jahreszeit, Besuch, Mover und Kamerahöhe; das Bild darüber zeigt es sofort. '
            '«⚙ Alle Einstellungen» öffnet die Seite Simulator.</li>'
            '<li><b>⋯ Mehr:</b> Sirene, alle anderen Schalter der Live-Seite und die anderen Seiten. <b>▦ Klassische Live-Seite</b> zeigt die gewohnte Live-Seite, '
-           'bis du sie verlässt; dort führt «📱 Sim-Ansicht» (Karte Simulator-Steuerung) zurück.</li>'
+           'bis du sie verlässt; dort führt «📱 Sim-Ansicht» (Karte Simulator-Steuerung) zurück. '
+           'Was gerade nicht geht, steht grau an seinem Platz. «↕ Reihenfolge der Tasten» ordnet sie mit ▲ ▼, für dieses Gerät.</li>'
            '<li><b>🎮 Spielen:</b> Spiel antippen – alles ist eingestellt, die Runde startet, du spielst mit den Knöpfen im Browser '
            '(Stick links gehen, rechts umschauen, Ducken, Kriechen, Stein, Lampe, Rennen; als Wächter Auslöser, «Erwischt!», Licht, Scan, Sirene, Zoom). '
            '<b>⚙ Anpassen</b> öffnet den ganzen Spiel-Assistenten, <b>× Beenden</b> verlässt das Spiel.</li>'
@@ -768,7 +786,8 @@ _HELP_SIMV = {
            '<li><b>🎛 Adjust:</b> scene, clock time, weather, temperature, wind, season, visit, mover and camera height; the picture above shows it at once. '
            '«⚙ All settings of the simulator» opens the page Simulator.</li>'
            '<li><b>⋯ More:</b> siren, all other switches of the live page and the other pages. <b>▦ Classic live screen</b> shows the usual live page '
-           'until you leave it; there «📱 Sim view» (card Simulator control) leads back.</li>'
+           'until you leave it; there «📱 Sim view» (card Simulator control) leads back. '
+           'What does not work just now stays grey in its place. «↕ Order of the buttons» arranges them with ▲ ▼, for this device.</li>'
            '<li><b>🎮 Play:</b> tap a game – everything is set, the round starts and you play with the buttons in the browser '
            '(left stick walk, right look around, crouch, crawl, stone, lamp, run; as the guard shutter, «Caught!», light, scan, siren, zoom). '
            '<b>⚙ Customise</b> opens the whole game wizard, <b>× Quit</b> leaves the game.</li>'
@@ -784,7 +803,8 @@ _HELP_SIMV = {
            '<li><b>🎛 Régler :</b> scène, heure, météo, température, vent, saison, visite, Mover et hauteur de la caméra ; l’image au-dessus le montre tout de suite. '
            '«⚙ Tous les réglages» ouvre la page Simulateur.</li>'
            '<li><b>⋯ Plus :</b> sirène, tous les autres interrupteurs de la page live et les autres pages. <b>▦ Écran live classique</b> montre la page live habituelle '
-           'jusqu’à ce que tu la quittes ; là, «📱 Vue simulateur» (carte Commande du simulateur) y ramène.</li>'
+           'jusqu’à ce que tu la quittes ; là, «📱 Vue simulateur» (carte Commande du simulateur) y ramène. '
+           'Ce qui ne marche pas en ce moment reste gris à sa place. «↕ Ordre des boutons» les range avec ▲ ▼, pour cet appareil.</li>'
            '<li><b>🎮 Jouer :</b> toucher un jeu – tout est réglé, la manche commence et tu joues avec les boutons du navigateur. '
            '<b>⚙ Personnaliser</b> ouvre tout l’assistant de jeu, <b>× Quitter</b> quitte le jeu.</li>'
            '<li><b>Histoires et lieux</b> sont dans le même choix. Au départ, l’image devient grande, ✕ ramène à la vue normale, l’histoire continue.</li>'
@@ -799,7 +819,8 @@ _HELP_SIMV = {
            '<li><b>🎛 Regola:</b> scena, ora, meteo, temperatura, vento, stagione, visita, Mover e altezza della telecamera; l’immagine sopra lo mostra subito. '
            '«⚙ Tutte le impostazioni» apre la pagina Simulatore.</li>'
            '<li><b>⋯ Altro:</b> sirena, tutti gli altri interruttori della pagina live e le altre pagine. <b>▦ Schermata live classica</b> mostra la solita pagina live '
-           'finché non la lasci; lì «📱 Vista simulatore» (scheda Comando del simulatore) riporta indietro.</li>'
+           'finché non la lasci; lì «📱 Vista simulatore» (scheda Comando del simulatore) riporta indietro. '
+           'Ciò che ora non funziona resta grigio al suo posto. «↕ Ordine dei pulsanti» li ordina con ▲ ▼, per questo dispositivo.</li>'
            '<li><b>🎮 Gioca:</b> tocca un gioco – è tutto impostato, il round parte e giochi con i pulsanti nel browser. '
            '<b>⚙ Personalizza</b> apre tutto l’assistente di gioco, <b>× Esci</b> lascia il gioco.</li>'
            '<li><b>Storie e luoghi</b> sono nella stessa scelta. All’avvio l’immagine diventa grande, ✕ riporta alla vista normale, la storia continua.</li>'
@@ -814,7 +835,8 @@ _HELP_SIMV = {
            '<li><b>🎛 Regular:</b> scena, ura, aura, temperatura, vent, stagiun, visita, Mover ed autezza da la camera; il maletg survart al mussa immediat. '
            '«⚙ Tut ils parameters» avra la pagina Simulatur.</li>'
            '<li><b>⋯ Dapli:</b> sirena, tut ils auters interruttus da la pagina live e las autras paginas. <b>▦ Visur live classic</b> mussa la pagina live usitada '
-           'fin che ti la bandunas; là maina «📱 Vista dal simulatur» (carta Commond dal simulatur) enavos.</li>'
+           'fin che ti la bandunas; là maina «📱 Vista dal simulatur» (carta Commond dal simulatur) enavos. '
+           'Quai che na va betg gist ussa resta grisch a ses lieu. «↕ Successiun dals buttuns» als ordinescha cun ▲ ▼, per quest apparat.</li>'
            '<li><b>🎮 Giugar:</b> tutgar in gieu – tut è endrizzà, la runda cumenza e ti giogas cun ils buttuns en il navigatur. '
            '<b>⚙ Adattar</b> avra l’entir assistent da gieu, <b>× Terminar</b> banduna il gieu.</li>'
            '<li><b>Istorgias e lieus</b> èn en la medema tscherna. Cun cumenzar vegn il maletg grond, ✕ maina enavos a la vista normala, l’istorgia va vinavant.</li>'

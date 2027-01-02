@@ -1917,7 +1917,9 @@ class WebStream:
         @app.route("/api/stick", methods=["POST"])
         def api_stick():
             d = body()
-            if not stick_camera(d.get("x", 0), d.get("y", 0), d.get("speed", 30), servo_client(request, d)):
+            if stick_late(d.get("p"), d.get("n")):         # moveeye-19: overtaken on the way (slow connection)
+                return reply({"ok": True, "late": True, "pan": CFG["pan"], "tilt": CFG["tilt"]})
+            if not stick_camera(d.get("x", 0), d.get("y", 0), d.get("speed", 30), servo_client(request, d), str(d.get("p") or "")[:24] + ":" + str(d.get("g") or "")[:12] if d.get("g") else ""):
                 if servo_blocked():
                     return reply({"ok": False, "error": servo_blocked_text(norm_lang(d.get("lang") or CFG["lang"])), "blocked": servo_blocked()}, 423)
                 return reply({"ok": False, "error": "invalid values"}, 400)

@@ -328,11 +328,11 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     if (GP.mute && !L.some(g => [...g.buttons].some(b => b && b.pressed))) GP.mute = false;   // left with Start held: let go first
     if (!PV.open || !L.length || document.hidden) {
       if (PV.open && !L.length && padsAll().length) {           // the controller changed to the other part (pvPadSkip) while a stick was held: stop
-        if (!GP.headZero) { GP.headZero = true; post("/api/stick", {x: 0, y: 0, speed: spd()}); }
+        if (!GP.headZero) { GP.headZero = true; mwStick(0, 0, spd()); }
         if (!GP.rZero) { GP.rZero = true; post("/api/mover", {v: 0, w: 0}); } }
       return; }
     if (PV_PAD_HOOKS.some(f => { try { return !!f(); } catch (e) { return false; } })) {   // 639zzzzzzzzxq «An PS5»: the controller is the PS5's
-      if (!GP.headZero) { GP.headZero = true; post("/api/stick", {x: 0, y: 0, speed: spd()}); }
+      if (!GP.headZero) { GP.headZero = true; mwStick(0, 0, spd()); }
       if (!GP.rZero) { GP.rZero = true; post("/api/mover", {v: 0, w: 0}); }
       GP.R.forEach(R => R && R.read(null)); return;
     }
@@ -351,8 +351,8 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     if (l2 && !GP.l2 && window.mwKiOn && window.mwKiOn() && window.mwKiCycle) window.mwKiCycle();
     GP.l2 = l2;
     // left stick = head (the same as the joystick of the live page: /api/stick, real servos and the simulator)
-    if (head[0] || head[1]) { if (now - GP.lastHead >= 100) { GP.lastHead = now; GP.headZero = false; post("/api/stick", {x: r3(Math.max(-1, Math.min(1, head[0]))), y: r3(Math.max(-1, Math.min(1, -head[1]))), speed: spd(), via: "pad"}); } }
-    else if (!GP.headZero) { GP.headZero = true; post("/api/stick", {x: 0, y: 0, speed: spd()}); }
+    if (head[0] || head[1]) { if (now - GP.lastHead >= 100) { GP.lastHead = now; GP.headZero = false; mwStick(r3(Math.max(-1, Math.min(1, head[0]))), r3(Math.max(-1, Math.min(1, -head[1]))), spd(), {via: "pad"}); } }
+    else if (!GP.headZero) { GP.headZero = true; mwStick(0, 0, spd()); }
     // R1 held + right stick = turn the view · right stick = rover (MoveEye's mover) · no rover = move the view
     if (orbit[0] || orbit[1]) { if (now - GP.lastR >= 100 && simOn()) { GP.lastR = now; sim({look: [r3(orbit[0]), r3(orbit[1])], dt: 0.1}); } }
     if (move[0] || move[1]) {
@@ -404,7 +404,7 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     } else {
       document.body.classList.remove("pv-on"); W.hidden = true; MORE.hidden = true; HELP.hidden = true;
       if (v && vHome) vHome.insertBefore(v, vHome.firstChild);
-      if (!GP.headZero) post("/api/stick", {x: 0, y: 0, speed: spd()}); if (!GP.rZero) post("/api/mover", {v: 0, w: 0}); GP.headZero = GP.rZero = true;
+      if (!GP.headZero) mwStick(0, 0, spd()); if (!GP.rZero) post("/api/mover", {v: 0, w: 0}); GP.headZero = GP.rZero = true;
       if (PV.view) sim({view: "off"}); PV.view = "";
       simTick();
       try { if (document.fullscreenElement === W) document.exitFullscreen().catch(() => {}); } catch (e) {}
@@ -453,7 +453,7 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
       layout(); paintBar(); simTick();
     }
   }, 1000);
-  addEventListener("pagehide", () => { if (PV.open) { if (!GP.headZero) post("/api/stick", {x: 0, y: 0}); if (!GP.rZero) post("/api/mover", {v: 0, w: 0}); } });
+  addEventListener("pagehide", () => { if (PV.open) { if (!GP.headZero) mwStick(0, 0, spd()); if (!GP.rZero) post("/api/mover", {v: 0, w: 0}); } });
   document.addEventListener("visibilitychange", simTick);
   addEventListener("keydown", e => { if (PV.open && e.key === "Escape" && !document.fullscreenElement) open(false); });
   toolBtn();
