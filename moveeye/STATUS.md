@@ -1,14 +1,15 @@
-Zeit: 02.01. 14:05
+Zeit: 02.01. 15:02
 Teil: Homepage neu geordnet
-Ampel: 🟡
-Prozent: 15
-Macht gerade: die zwei Bilder der Homepage sind bereit, gebaut wird nach der Wahl
-Fertig: 3 bis 5 Std. nach der Wahl, Unsicherheit mittel
-Assistenten: 0
-Wartet auf Besitzer: eines der zwei Bilder der neuen Homepage aussuchen, 2 Min., hält den Bau auf
+Ampel: 🟢
+Prozent: 20
+Macht gerade: Homepage mit der Auswahl «Gamen» oder «MoveEye testen» wird gebaut
+Fertig: 02.01. 18:00–20:00, Unsicherheit mittel
+Assistenten: 2
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: bauen, wenn dem Besitzer eines der Bilder passt
+Danach: prüfen und FERTIG melden
 Zusammengefasst: 2
 Freigabe: übernommen, Nr. moveeye-17
-Teile: Bilder zum Aussuchen | 100 | bereit, warten auf die Wahl
+Teile: Seite umbauen | 5 | 02.01. 17:30–19:30
+Teile: Aktuelle Bilder | 5 | 02.01. 16:00–17:00
