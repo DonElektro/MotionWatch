@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.158.0",
-  "size": 71559670,
-  "sha256": "178be6db95d2ab91dbe52f0988be6978295c50bfe861977d350dcf4e39c36d8c",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.158.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.159.0",
+  "size": 71574687,
+  "sha256": "1e3c6be699ca62af157522f8c73e669b1eaf149417d87305cc4c4a6318cdaafd",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.159.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.158.0",
-  "version": "3D-5.158.0",
-  "name": "MoveEye Sim 3.158.0",
-  "notes": "Neuer Schnee, Finger-Tasten mit «Tablet», zweiter Finger auf iPad und Handy",
+  "ver": "3.159.0",
+  "version": "3D-5.159.0",
+  "name": "MoveEye Sim 3.159.0",
+  "notes": "Echte Bäume statt Kugeln, Häuser bauen sicherer",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.158.0",
-   "size": 191627726,
-   "sha256": "7a7485b38dd77ed6f0d8554b142d74da8ed04679d0adb8366657463767ea1c50",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.158.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.159.0",
+   "size": 191644968,
+   "sha256": "334c6f53b84b782dff9362a53a7ea9d8bb8d7eab92e478c07f547b9d1dbf0023",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.159.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.158.0",
-   "size": 210976878,
-   "sha256": "7c49b393f101743aa9f8ee1cac01c8ec65e149d7fc6d742b2bc77f0983319880",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.158.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.159.0",
+   "size": 210995960,
+   "sha256": "3d3529b357bb3fe881f80d95ae8b714269080a6cf700722d837dacd9b5b984ac",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.159.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.158.0",
-   "size": 147042404,
-   "sha256": "caca5fc87bd6f3218c2fd8161036a9bc4ea616760ebfc1be726d742dcdcba893",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.158.0/sim-web.zip"
+   "ver": "3.159.0",
+   "size": 147078408,
+   "sha256": "060387101b8e02a48ecd00ba2c12358485808fad5040d11835318e5458e870b4",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.159.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.158.0",
-   "size": 14359185,
-   "sha256": "690a2ce5546bdcf962787f3bd0b22fdd1a5834a5354f963cb3dc528141515683",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.158.0/roboter-web.zip"
+   "ver": "3.159.0",
+   "size": 14358304,
+   "sha256": "4ea4223dbd3fdd818323ff38422bcabd374804e48d86691136a3eb2f374eada9",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.159.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.158.0",
-   "size": 137385941,
-   "sha256": "bd316eeb81347ddb768a753ae577f01857a11664cc35e44c17b62637381cf1e8",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.158.0/grossvater-web.zip"
+   "ver": "3.159.0",
+   "size": 137422435,
+   "sha256": "6550a70916fb08dfaed9c9520c9697cb0a3d84395662596f9feea934c0e358fe",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.159.0/grossvater-web.zip"
   }
  }
 }

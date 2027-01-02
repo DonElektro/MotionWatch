@@ -10,6 +10,7 @@ extends RefCounted
 
 const Netz = preload("res://scripts/haeuser_netz.gd")
 const Einbau = preload("res://scripts/haeuser_einbau.gd")
+const Sperre = preload("res://scripts/faden_sperre.gd")          # nie zwei Fäden über denselben festen Listen
 const ZELLE := 60.0                          # Häuser in Feldern von 60 m, je Feld ein Netz
 const SCHRITT_MS := 4.0                      # Browser ohne Fäden: so lange höchstens je Bild rechnen
 const NAH := 110.0                           # bis hier (Mitte des Felds) die nahe Fassung
@@ -1069,6 +1070,7 @@ class Felder extends Node3D:
 
 	func fuellen(l: Array, boden_: Callable) -> void:
 		boden = boden_
+		Sperre.haupt("haus")                                        # rechnet noch ein Faden an Häusern, erst fertig werden lassen
 		var z := {}
 		for e in l:
 			var k := Vector2i((e[0][0] / ZELLE).floor())
@@ -1111,7 +1113,7 @@ class Felder extends Node3D:
 
 	func _exit_tree() -> void:
 		if _faden >= 0:
-			WorkerThreadPool.wait_for_task_completion(_faden)
+			Sperre.warten(_faden)
 			_faden = -1
 
 	func _process(dt: float) -> void:
@@ -1119,9 +1121,8 @@ class Felder extends Node3D:
 			_schritt()
 			return
 		if _faden >= 0:
-			if not WorkerThreadPool.is_task_completed(_faden):
+			if not Sperre.fertig(_faden):
 				return
-			WorkerThreadPool.wait_for_task_completion(_faden)
 			_faden = -1
 			_bau["f"]["nah"] = _bau["n"].netz()
 			_bau = {}
@@ -1146,6 +1147,7 @@ class Felder extends Node3D:
 			var mi: MeshInstance3D = f["mi"]
 			var nah: bool = not leicht and d < NAH + (Einbau.LUFT if mi.mesh == f["nah"] else 0.0)
 			if nah and f["nah"] == null and sofort:
+				Sperre.haupt("haus")
 				f["nah"] = rechnen(f["l"], 2).netz()
 			if nah and f["nah"] == null and d < nd:
 				nd = d
@@ -1160,7 +1162,9 @@ class Felder extends Node3D:
 				_bau = {"f": naechst, "n": Netz.new(2, 0.0), "i": 0}
 				return
 			_bau = {"f": naechst}
-			_faden = WorkerThreadPool.add_task(_im_faden)
+			_faden = Sperre.los("haus", _im_faden)
+			if _faden < 0:                                            # gerade rechnet jemand anders: beim nächsten Takt wieder
+				_bau = {}
 
 	func _im_faden() -> void:
 		_bau["n"] = rechnen(_bau["f"]["l"], 2)
