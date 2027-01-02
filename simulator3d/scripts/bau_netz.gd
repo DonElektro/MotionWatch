@@ -248,7 +248,7 @@ static func aus_daten(d: Array, lack := Color(0.95, 0.68, 0.1), welche: Array = 
 	for i: int in welche:
 		if d[i] != null:
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d[i])
-			var mt: Material = Haus.stoff() if i == 0 else (Auto.material(lack) if i == 1 else (Auto.glas() if i == 2 else maschen(i - 3)))
+			var mt: Material = Haus.stoff() if i == 0 else (Auto.material(lack, false) if i == 1 else (Auto.glas() if i == 2 else maschen(i - 3)))
 			am.surface_set_material(am.get_surface_count() - 1, mt)
 	return am if am.get_surface_count() > 0 else null
 

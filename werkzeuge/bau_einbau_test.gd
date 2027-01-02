@@ -274,10 +274,11 @@ func _schnee(v) -> void:
 	d.stellen(1.0, Vector3(0, 2, -14))
 	v.stand()
 	var b: Array = v.teile.filter(func(e: Dictionary) -> bool: return e["art"] == "bagger")
-	ok("Schnee liegt auf dem Bagger, nicht auf Scheiben und Netzen", b[0]["auto"].material_overlay != null and v.teile.all(func(e: Dictionary) -> bool: return e["klar"].material_overlay == null and e["haus"].material_overlay == null))
+	ok("Schnee liegt auf dem Bagger, nicht auf Scheiben und Netzen", b[0]["schnee"].visible and b[0]["schnee"].mesh != null and (b[0]["schnee"].layers & (1 | 2)) == 0
+			and v.teile.all(func(e: Dictionary) -> bool: return e["klar"].material_overlay == null and e["haus"].material_overlay == null and e["auto"].material_overlay == null))
 	d.weg()
 	v.stand()
-	ok("Schnee weg", v.teile.all(func(e: Dictionary) -> bool: return e["auto"].material_overlay == null))
+	ok("Schnee weg", v.teile.all(func(e: Dictionary) -> bool: return not e["schnee"].visible and e["schnee"].layers == main.HELPER_LAYER))
 	main.schnee.dinge = davor
 	d.queue_free()
 

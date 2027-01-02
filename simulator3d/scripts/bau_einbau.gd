@@ -33,11 +33,11 @@ const SCHEIBE_Z := 1.145                       # die leuchtende Scheibe sitzt je
 const DRIN := {"bagger": [Vector3(-1.2, 1.0, 0.0), Vector3(0.1, 2.30, 1.2)], "kran": [Vector3(-1.0, 19.4, 0.55), Vector3(0.3, 21.05, 1.48)]}
 
 var m
-var teile: Array = []                          # {node, art, netze, stufe, alte, haus, auto, klar, scheibe}
+var teile: Array = []                          # {node, art, netze, stufe, alte, haus, auto, klar, schatten, schnee, scheibe}
 var alt := false
 var ist_platz := false                         # hier steht die Baustelle selbst
 var _t := 0.0
-static var _netze := {}                        # Form -> [je Stufe [haus, auto, klar]]
+static var _netze := {}                        # Form -> [je Stufe [haus, auto, klar, Schneefläche der runden Teile, Schatten]]
 static var gebaut := 0                         # Zähler (Test)
 
 
@@ -196,7 +196,9 @@ static func netze_fuer(art: String, q: Dictionary, stufen: int) -> Array:
 		Sperre.warten(Sperre._nr)                                  # gleich welcher Art: dieselben Baukästen, dieselben Listen
 	while l.size() < stufen:
 		var d := _rechne(art, q, l.size()).daten()
-		l.append([Netz.aus_daten(d, LACK, [0]), Netz.aus_daten(d, LACK, [1]), Netz.aus_daten(d, LACK, [2, 3, 4])])
+		var weiss := Auto.schnee_daten([d[1], null])
+		l.append([Netz.aus_daten(d, LACK, [0]), Netz.aus_daten(d, LACK, [1]), Netz.aus_daten(d, LACK, [2, 3, 4]),
+				Auto.aus_daten(weiss) if weiss[0] != null else null, Netz.aus_daten(d, LACK, [0, 1]) if l.is_empty() else l[0][4]])
 		gebaut += 1
 	return l
 
@@ -207,13 +209,16 @@ func _dazu(eltern: Node3D, xf: Transform3D, art: String, q: Dictionary, alte: Ar
 	h.transform = xf
 	eltern.add_child(h, true)
 	var e := {"node": h, "art": art, "q": q, "stufe": -1, "alte": alte, "scheibe": null}
-	for k: String in ["haus", "auto", "klar"]:
+	for k: String in ["haus", "auto", "klar", "schatten", "schnee"]:
 		var mi := MeshInstance3D.new()
 		mi.name = k
 		mi.layers = 1
 		h.add_child(mi)
 		e[k] = mi
-	(e["klar"] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(e["schatten"] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY      # immer die leichte Fassung
+	(e["schnee"] as MeshInstance3D).layers = int(m.HELPER_LAYER)   # nie für MoveEye; auf der Foto-Ebene nur, solange Schnee liegt (_wetter)
+	(e["schnee"] as MeshInstance3D).visible = false
 	e["netze"] = netze_fuer(art, q, 1 if leicht(m) else 3)
 	teile.append(e)
 	_stellen(e, 0)
@@ -229,6 +234,8 @@ func _stellen(e: Dictionary, s: int) -> void:
 	(e["haus"] as MeshInstance3D).mesh = l[0]
 	(e["auto"] as MeshInstance3D).mesh = l[1]
 	(e["klar"] as MeshInstance3D).mesh = l[2]
+	(e["schnee"] as MeshInstance3D).mesh = l[3]
+	(e["schatten"] as MeshInstance3D).mesh = l[4]
 
 
 func _alt_zeigen(e: Dictionary) -> void:
@@ -318,16 +325,19 @@ func _wetter() -> void:
 	var da: bool = dinge != null and bool(dinge._soll) and not alt
 	var weit: float = float(dinge.grenzen()[0]) if da else 0.0
 	for e: Dictionary in teile:
-		var b: MeshInstance3D = e["auto"]
+		var b: MeshInstance3D = e["schnee"]
 		if da and b.mesh != null and abstand(e, [dinge._mitte]) < weit:
-			if b.material_overlay == null:
-				b.material_overlay = _schnee(e)
-		elif b.material_overlay != null:
-			b.material_overlay = null
+			if not b.visible:
+				b.material_override = _schnee(e)
+				b.layers = int(m.HELPER_LAYER) | int(m.FOTO_LAYER)           # wie die Hauben: nur im Fenster
+				b.visible = true
+		elif b.visible:
+			b.visible = false
+			b.layers = int(m.HELPER_LAYER)
 
 
 func _schnee(e: Dictionary) -> ShaderMaterial:
-	if not e.has("schnee"):
+	if not e.has("decke"):
 		var s := ShaderMaterial.new()
 		s.shader = load("res://shaders/schnee_ding.gdshader")
 		s.set_shader_parameter("noise_tex", m.noise_tex)
@@ -338,5 +348,5 @@ func _schnee(e: Dictionary) -> ShaderMaterial:
 			s.set_shader_parameter("raum_inv", [Projection((e["node"] as Node3D).global_transform.affine_inverse()), null_, null_, null_, null_, null_])
 			s.set_shader_parameter("raum_min", PackedVector3Array([r[0]]))
 			s.set_shader_parameter("raum_max", PackedVector3Array([r[1]]))
-		e["schnee"] = s
-	return e["schnee"]
+		e["decke"] = s
+	return e["decke"]
